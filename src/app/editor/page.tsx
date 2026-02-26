@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { generateProjectFromPrompt, type GenerateProjectFromPromptOutput } from '@/ai/flows/generate-ui-layout-from-prompt';
+import { refineUILayout } from '@/ai/flows/refine-ui-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,12 +30,12 @@ import {
   FolderOpen,
   FileCode,
   Smartphone,
-  Tablet
+  Tablet,
+  Plus
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-// Virtual File System Item
 interface VFile {
   id: string;
   name: string;
@@ -67,7 +68,6 @@ export default function EditorPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
   
-  // Virtual Project State
   const [projectName, setProjectName] = useState('New Mobile Project');
   const [files, setFiles] = useState<VFile[]>([
     { id: 'pkg', name: 'package.json', path: 'package.json', type: 'json', content: JSON.stringify({
@@ -77,16 +77,13 @@ export default function EditorPage() {
         "expo": "~55.0.0",
         "react": "18.3.1",
         "react-native": "0.76.1",
-        "expo-status-bar": "~2.0.0",
-        "react-navigation": "^6.0.0"
+        "expo-status-bar": "~2.0.0"
       }
     }, null, 2) },
-    { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0", sdkVersion: "55.0.0" } }, null, 2) },
-    { id: 'ts-cfg', name: 'tsconfig.json', path: 'tsconfig.json', type: 'json', content: JSON.stringify({ extends: "expo/tsconfig.base" }, null, 2) }
+    { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0", sdkVersion: "55.0.0" } }, null, 2) }
   ]);
   const [activeFileId, setActiveFileId] = useState<string | null>('pkg');
   
-  // UI State
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview'>('design');
@@ -122,8 +119,7 @@ export default function EditorPage() {
     if (!prompt.trim() && !githubUrl.trim()) return;
     setIsGenerating(true);
     setForgeLogs([]);
-    addLog(isClone ? `Cloning from ${githubUrl}...` : "Initiating Gemini 2.5 Flash...");
-    addLog("Architecting SDK 55 File Tree...");
+    addLog(isClone ? `Cloning ${githubUrl}...` : "Contacting Gemini Forge...");
     
     try {
       const result = await generateProjectFromPrompt({ 
@@ -139,7 +135,7 @@ export default function EditorPage() {
         type: f.path.endsWith('.tsx') ? 'screen' : 'logic'
       }));
 
-      setFiles(prev => [...prev.filter(f => ['package.json', 'app.json', 'tsconfig.json'].includes(f.path)), ...newFiles]);
+      setFiles(prev => [...prev.filter(f => ['package.json', 'app.json'].includes(f.path)), ...newFiles]);
       setProjectName(result.projectName);
       updatePackageJson(result.dependencies);
       
@@ -147,12 +143,38 @@ export default function EditorPage() {
       if (firstScreen) setActiveFileId(firstScreen.id);
       
       setSidebarTab('files');
-      addLog("Project Forge Complete.");
-      toast({ title: "Forge Success", description: `Project "${result.projectName}" generated with ${newFiles.length} files.` });
+      addLog("Project Architected Successfully.");
+      toast({ title: "Forge Success", description: `Project "${result.projectName}" generated.` });
     } catch (err) {
-      console.error(err);
-      addLog("ERROR: Project ingestion failed.");
-      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini couldn't build this project structure. Please simplify the prompt." });
+      addLog("ERROR: Project generation timed out or failed.");
+      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini is busy. Try a shorter prompt." });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleRefineWithAtom = async (atomName: string, atomDeps: Record<string, string>) => {
+    if (!activeFile || activeFile.type !== 'screen') {
+      toast({ variant: "destructive", title: "Select a Screen", description: "Open a .tsx screen file to add atoms." });
+      return;
+    }
+
+    setIsGenerating(true);
+    addLog(`Integrating ${atomName}...`);
+    
+    try {
+      if (Object.keys(atomDeps).length > 0) updatePackageJson(atomDeps);
+      
+      const result = await refineUILayout({
+        currentFileContent: activeFile.content,
+        refinementPrompt: `Add a ${atomName} component with appropriate styling and layout.`
+      });
+
+      setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
+      addLog(`${atomName} Integrated.`);
+      toast({ title: "Atom Added", description: `${atomName} has been injected into ${activeFile.name}` });
+    } catch (err) {
+      addLog("ERROR: Refinement failed.");
     } finally {
       setIsGenerating(false);
     }
@@ -166,18 +188,8 @@ export default function EditorPage() {
     { name: 'Camera', icon: <CameraIcon className="w-3.5 h-3.5" />, dep: { "expo-camera": "~16.0.0" } },
   ];
 
-  const handleAddAtom = (atom: any) => {
-    if (Object.keys(atom.dep).length > 0) {
-      updatePackageJson(atom.dep);
-      addLog(`Added dependency: ${Object.keys(atom.dep).join(', ')}`);
-      toast({ title: "Package Updated", description: "Native dependency added to package.json" });
-    }
-    toast({ title: "Atom Ready", description: `Use Gemini to integrate ${atom.name} into ${activeFile?.name}.` });
-  };
-
   return (
     <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
-      {/* Header */}
       <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0 z-50">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2 pr-4 border-r border-border/50">
@@ -188,10 +200,6 @@ export default function EditorPage() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest px-2">{projectName}</span>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10">
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Expo SDK 55 Engine</span>
-            </div>
           </div>
         </div>
 
@@ -205,21 +213,19 @@ export default function EditorPage() {
           <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg" onClick={() => {
              const fullZip = files.map(f => `// FILE: ${f.path}\n${f.content}`).join('\n\n');
              navigator.clipboard.writeText(fullZip);
-             toast({ title: "Project Bundled", description: "Full project structure copied to clipboard." });
+             toast({ title: "Project Bundled", description: "Copied to clipboard." });
           }}>
-            <Download className="h-4 w-4 mr-2" /> Download Project
+            <Download className="h-4 w-4 mr-2" /> Download
           </Button>
         </div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Sidebar */}
         <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b border-border/50 h-12">
             {[
               { id: 'ai', icon: <Sparkles className="w-3.5 h-3.5" /> },
-              { id: 'files', icon: <FolderOpen className="w-3.5 h-3.5" /> },
-              { id: 'theme', icon: <Settings className="w-3.5 h-3.5" /> }
+              { id: 'files', icon: <FolderOpen className="w-3.5 h-3.5" /> }
             ].map(tab => (
               <Button 
                 key={tab.id}
@@ -239,49 +245,42 @@ export default function EditorPage() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
-                      <Github className="w-3 h-3" /> GitHub Clone
+                      <Github className="w-3 h-3" /> GitHub URL
                     </label>
                     <div className="flex gap-2">
-                      <Input 
-                        placeholder="https://github.com/user/repo" 
-                        className="h-9 bg-muted/10 text-xs" 
-                        value={githubUrl}
-                        onChange={(e) => setGithubUrl(e.target.value)}
-                      />
-                      <Button size="sm" className="h-9 px-3" onClick={() => handleGenerate(true)} disabled={isGenerating}>
-                        Clone
-                      </Button>
+                      <Input placeholder="https://github.com/..." className="h-9 bg-muted/10 text-xs" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
+                      <Button size="sm" className="h-9 px-3" onClick={() => handleGenerate(true)} disabled={isGenerating}>Clone</Button>
                     </div>
                   </div>
                   
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Generate Vision</label>
-                    <Textarea 
-                      placeholder="e.g. Build a Netflix-style UI with multiple screens..." 
-                      className="min-h-[120px] text-xs bg-muted/10"
-                      value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
-                    />
-                    <Button className="w-full bg-primary h-11 font-bold" onClick={() => handleGenerate(false)} disabled={isGenerating || (!prompt && !githubUrl)}>
+                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">New App Vision</label>
+                    <Textarea placeholder="Describe your mobile app..." className="min-h-[120px] text-xs bg-muted/10" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+                    <Button className="w-full bg-primary h-11 font-bold" onClick={() => handleGenerate(false)} disabled={isGenerating}>
                       {isGenerating ? "FORGING..." : "GENERATE PROJECT"}
                     </Button>
                   </div>
                 </div>
 
                 <div className="space-y-3 pt-4 border-t border-border/30">
-                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Native Atoms</label>
+                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Drag & Drop Atoms</label>
                   <div className="grid grid-cols-2 gap-2">
                     {projectAtoms.map(item => (
-                      <button 
+                      <div 
                         key={item.name} 
-                        onClick={() => handleAddAtom(item)}
-                        className="flex items-center gap-2 p-2 rounded-lg border border-border/50 bg-muted/5 hover:bg-muted/10 transition-all text-[10px] font-bold uppercase tracking-tight"
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('atomName', item.name);
+                          e.dataTransfer.setData('atomDeps', JSON.stringify(item.dep));
+                        }}
+                        className="flex items-center gap-2 p-3 rounded-lg border border-border/50 bg-muted/5 hover:bg-primary/10 cursor-grab active:cursor-grabbing transition-all text-[10px] font-bold uppercase tracking-tight"
                       >
-                        <span className="text-primary">{item.icon}</span>
+                        <Plus className="w-3 h-3 text-primary" />
                         {item.name}
-                      </button>
+                      </div>
                     ))}
                   </div>
+                  <p className="text-[9px] text-muted-foreground italic text-center">Drag an atom onto the device to inject code</p>
                 </div>
 
                 <div className="pt-4 border-t border-border/30">
@@ -295,7 +294,7 @@ export default function EditorPage() {
 
             {sidebarTab === 'files' && (
               <div className="p-4 space-y-4">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Project Files</label>
+                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">File Tree</label>
                 <div className="space-y-1">
                   {files.map(file => (
                     <div 
@@ -316,7 +315,6 @@ export default function EditorPage() {
           </ScrollArea>
         </aside>
 
-        {/* Main Viewport Area */}
         <main className="flex-1 bg-[#161418] relative overflow-hidden flex flex-col">
           <div className="h-12 border-b bg-card/50 backdrop-blur-md flex items-center px-4 justify-between shrink-0">
              <div className="flex items-center gap-2">
@@ -341,21 +339,39 @@ export default function EditorPage() {
              </div>
           </div>
 
-          <div className="flex-1 relative overflow-auto p-12 flex justify-center items-start canvas-grid">
+          <div 
+            className="flex-1 relative overflow-auto p-12 flex justify-center items-start canvas-grid"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const name = e.dataTransfer.getData('atomName');
+              const deps = JSON.parse(e.dataTransfer.getData('atomDeps'));
+              if (name) handleRefineWithAtom(name, deps);
+            }}
+          >
             {viewTab === 'design' && (
               <div 
-                className="bg-[#121014] shadow-2xl transition-all duration-500 rounded-[40px] border-[12px] border-[#333] relative overflow-hidden"
+                className={cn(
+                  "bg-[#121014] shadow-2xl transition-all duration-500 rounded-[40px] border-[12px] border-[#333] relative overflow-hidden",
+                  isGenerating && "opacity-50 grayscale"
+                )}
                 style={{ width: currentDevice.width, minHeight: currentDevice.height }}
               >
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-[#333] rounded-b-2xl z-50 flex items-center justify-center">
                   <div className="w-12 h-1 bg-white/10 rounded-full" />
                 </div>
                 <div className="relative w-full h-full p-8 flex flex-col items-center justify-center text-center gap-4">
-                  <MonitorSmartphone className="w-12 h-12 opacity-10" />
+                  {isGenerating ? (
+                    <Cpu className="w-12 h-12 text-primary animate-spin" />
+                  ) : (
+                    <MonitorSmartphone className="w-12 h-12 opacity-10" />
+                  )}
                   <p className="text-[10px] font-bold uppercase tracking-widest opacity-30">
-                    {activeFile?.type === 'screen' ? `Visual Preview: ${activeFile.name}` : 'Configuration View'}
+                    {activeFile?.type === 'screen' ? `Preview: ${activeFile.name}` : 'Config View'}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/60 italic">Interactive design canvas rendering active...</p>
+                  <p className="text-[9px] text-muted-foreground/60 max-w-[200px]">
+                    Drop components here to integrate them into the screen via Gemini.
+                  </p>
                 </div>
               </div>
             )}
@@ -385,35 +401,22 @@ export default function EditorPage() {
             {viewTab === 'overview' && (
               <div className="w-full max-w-6xl grid grid-cols-3 gap-8">
                 {files.filter(f => f.type === 'screen').map(screen => (
-                  <div key={screen.id} className="group relative">
-                    <div className="aspect-[9/16] bg-card border border-border/50 rounded-2xl overflow-hidden shadow-lg transition-all group-hover:border-primary/50 flex flex-col">
-                       <div className="p-3 border-b border-border/50 flex justify-between items-center">
-                         <span className="text-[10px] font-bold uppercase">{screen.name}</span>
-                         <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setActiveFileId(screen.id)}>
-                            <Eye className="w-3 h-3" />
-                         </Button>
-                       </div>
-                       <div className="flex-1 flex items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity">
-                         <Smartphone className="w-12 h-12" />
-                       </div>
-                    </div>
+                  <div key={screen.id} className="aspect-[9/16] bg-card border border-border/50 rounded-2xl overflow-hidden shadow-lg transition-all hover:border-primary/50 flex flex-col">
+                     <div className="p-3 border-b border-border/50 flex justify-between items-center">
+                       <span className="text-[10px] font-bold uppercase">{screen.name}</span>
+                       <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setActiveFileId(screen.id)}>
+                          <Eye className="w-3 h-3" />
+                       </Button>
+                     </div>
+                     <div className="flex-1 flex items-center justify-center opacity-20">
+                       <Smartphone className="w-12 h-12" />
+                     </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
         </main>
-
-        {/* Right Sidebar: Properties */}
-        <aside className="w-[300px] border-l bg-card flex flex-col shrink-0">
-          <div className="h-12 border-b border-border/50 flex items-center px-4">
-            <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">Inspector</span>
-          </div>
-          <div className="p-8 text-center text-[10px] text-muted-foreground opacity-30 flex flex-col items-center gap-4 uppercase font-bold tracking-widest mt-20">
-            <Layers className="w-10 h-10" />
-            <p>Select an element in the code or preview to edit its properties</p>
-          </div>
-        </aside>
       </div>
     </div>
   );

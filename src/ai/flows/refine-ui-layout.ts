@@ -6,7 +6,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-// Simplified schema to avoid nesting depth errors in GenAI API
+export const maxDuration = 60;
+
 const RefineUILayoutInputSchema = z.object({
   currentFileContent: z.string().describe('The current content of the active file.'),
   refinementPrompt: z.string().describe('The refinement request.'),
@@ -28,7 +29,7 @@ Rules:
 - Keep existing code where possible.
 - Update styles using StyleSheet.create.
 - Add or modify components like Camera, Video, or Blur if requested.
-- Maintain consistency with the project theme.
+- If the request is to "add" a component, find a logical place in the JSX and insert it.
 - Return the full updated code.
 
 Current File Content:
