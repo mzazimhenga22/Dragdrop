@@ -31,6 +31,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { cn } from '@/lib/utils';
 
 // Dynamically import Three.js scene to avoid hydration issues
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
