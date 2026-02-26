@@ -1,9 +1,10 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Github, Sparkles, Cpu, Plus, Zap, Box, Video, Camera, Info } from 'lucide-react';
+import { Github, Sparkles, Cpu, Plus, Zap, Box, Video, Camera, Info, Terminal, Layout, Layers, List, Image as ImageIcon, Search } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SidebarAIProps {
@@ -17,15 +18,17 @@ interface SidebarAIProps {
 }
 
 const PROJECT_ATOMS = [
-  { name: 'Row', icon: <Box className="w-3.5 h-3.5" />, dep: {} },
+  { name: 'Row', icon: <Layout className="w-3.5 h-3.5" />, dep: {} },
+  { name: 'Column', icon: <Layout className="w-3.5 h-3.5 rotate-90" />, dep: {} },
   { name: 'Card', icon: <Box className="w-3.5 h-3.5" />, dep: {} },
-  { name: 'Blur View', icon: <Zap className="w-3.5 h-3.5" />, dep: { "expo-blur": "~13.0.0" } },
-  { name: 'Video Player', icon: <Video className="w-3.5 h-3.5" />, dep: { "expo-av": "~15.0.0" } },
+  { name: 'FlatList', icon: <List className="w-3.5 h-3.5" />, dep: {} },
+  { name: 'Blur View', icon: <Layers className="w-3.5 h-3.5" />, dep: { "expo-blur": "~14.0.0" } },
+  { name: 'Video', icon: <Video className="w-3.5 h-3.5" />, dep: { "expo-video": "~2.0.0" } },
   { name: 'Camera', icon: <Camera className="w-3.5 h-3.5" />, dep: { "expo-camera": "~16.0.0" } },
+  { name: 'Icon', icon: <Zap className="w-3.5 h-3.5" />, dep: { "@expo/vector-icons": "^14.0.0" } },
+  { name: 'Image', icon: <ImageIcon className="w-3.5 h-3.5" />, dep: { "expo-image": "~2.0.0" } },
   { name: 'Native Mod', icon: <Terminal className="w-3.5 h-3.5" />, dep: {} },
 ];
-
-import { Terminal } from 'lucide-react';
 
 export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs }: SidebarAIProps) {
   return (
@@ -60,7 +63,7 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
           <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">App Vision</label>
           <Textarea 
             placeholder="e.g., 'A Netflix clone with movie categories, search, and details...'" 
-            className="min-h-[140px] text-xs bg-muted/10 border-white/5 focus:ring-primary" 
+            className="min-h-[140px] text-xs bg-muted/10 border-white/5 focus:ring-primary leading-relaxed" 
             value={prompt} 
             onChange={(e) => setPrompt(e.target.value)} 
           />
@@ -77,7 +80,7 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
 
       <div className="space-y-3 pt-6 border-t border-white/5">
         <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2">
-          <Zap className="w-3 h-3 text-yellow-500" /> Native SDK Components
+          <Zap className="w-3 h-3 text-yellow-500" /> Native Atoms
         </label>
         <div className="grid grid-cols-2 gap-2">
           {PROJECT_ATOMS.map(item => (

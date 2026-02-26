@@ -6,7 +6,7 @@ import { generateProjectFromPrompt } from '@/ai/flows/generate-ui-layout-from-pr
 import { refineUILayout } from '@/ai/flows/refine-ui-layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Sparkles, FolderOpen, Palette, Image as ImageIcon, Settings, History, Command as CommandIcon, Search } from 'lucide-react';
+import { Sparkles, FolderOpen, Palette, Image as ImageIcon, Settings, History, Command as CommandIcon, Search, LayoutPanelLeft, ListMusic, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,6 +21,7 @@ import { CanvasDesign } from '@/components/editor/canvas-design';
 import { CanvasCode } from '@/components/editor/canvas-code';
 import { CanvasOverview } from '@/components/editor/canvas-overview';
 import { CommandPalette } from '@/components/editor/command-palette';
+import { InspectorPanel } from '@/components/editor/inspector-panel';
 
 export default function EditorPage() {
   const { toast } = useToast();
@@ -38,7 +39,10 @@ export default function EditorPage() {
         "expo": "~55.0.0",
         "react": "18.3.1",
         "react-native": "0.76.1",
-        "expo-status-bar": "~2.0.0"
+        "expo-status-bar": "~2.0.0",
+        "react-native-safe-area-context": "4.12.0",
+        "@react-navigation/native": "^7.0.0",
+        "@react-navigation/stack": "^7.0.0"
       }
     }, null, 2) },
     { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0", sdkVersion: "55.0.0" } }, null, 2) }
@@ -57,6 +61,7 @@ export default function EditorPage() {
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview'>('design');
   const [sidebarTab, setSidebarTab] = useState<'ai' | 'files' | 'theme' | 'assets'>('ai');
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [showInspector, setShowInspector] = useState(true);
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
   
@@ -137,7 +142,7 @@ export default function EditorPage() {
       toast({ title: "Forge Success", description: `Project "${result.projectName}" generated.` });
     } catch (err) {
       addLog("ERROR: Project generation failed.");
-      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini is busy." });
+      toast({ variant: "destructive", title: "Forge Failed", description: "Generation timed out or rejected." });
     } finally {
       setIsGenerating(false);
     }
@@ -213,6 +218,7 @@ export default function EditorPage() {
       />
 
       <div className="flex flex-1 overflow-hidden">
+        {/* Left Sidebar: Forge & Files */}
         <aside className="w-[320px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b border-border/50 h-12">
             {[
@@ -232,7 +238,7 @@ export default function EditorPage() {
                 )}
               >
                 {tab.icon}
-                <span className="text-[8px] uppercase font-black tracking-widest">{tab.label}</span>
+                <span className="text-[8px] font-black uppercase tracking-widest">{tab.label}</span>
               </Button>
             ))}
           </div>
@@ -270,6 +276,7 @@ export default function EditorPage() {
           </div>
         </aside>
 
+        {/* Center Canvas */}
         <main className="flex-1 bg-[#050505] relative overflow-hidden flex flex-col">
           <DeviceControls 
             selectedDeviceId={selectedDeviceId} setSelectedDeviceId={setSelectedDeviceId}
@@ -302,6 +309,17 @@ export default function EditorPage() {
              </div>
           </div>
         </main>
+
+        {/* Right Sidebar: Inspector */}
+        {showInspector && (
+          <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
+            <div className="flex items-center gap-2 border-b border-border/50 h-12 px-4 bg-muted/20">
+              <Layers className="w-4 h-4 text-primary" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Inspector</span>
+            </div>
+            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={handleRefine} />
+          </aside>
+        )}
       </div>
       
       <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} onAction={(a) => addLog(`Running command: ${a}`)} />

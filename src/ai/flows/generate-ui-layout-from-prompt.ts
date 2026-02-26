@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A professional Expo SDK 55 Project Architect.
@@ -41,9 +42,9 @@ PROJECT STANDARDS:
 - **High-Fidelity UI**: Screens MUST contain rich UI. If it's a "Netflix Clone", generate a hero banner with "Play/Info" buttons, multiple horizontal scrolling movie rows with category titles, a bottom tab bar, and a details screen.
 - **TypeScript & React Native**: Use functional components with 'React.FC' types and 'StyleSheet.create'.
 - **Modularization**: Separate screens into 'src/screens/' and shared components into 'src/components/'.
-- **Navigation**: Always include a navigation setup (e.g., 'src/navigation/AppNavigator.tsx') using React Navigation patterns.
+- **Navigation**: Always include a navigation setup (e.g., 'src/navigation/AppNavigator.tsx') using React Navigation patterns (Stack/Tabs).
 - **Realistic Mock Data**: Populate the UI with realistic mock content (movie titles, descriptions, ratings) so the app looks "finished".
-- **Formatting**: Code must be pretty-printed with 2-space indentation and vertical spacing between logical blocks.
+- **Formatting**: Code must be pretty-printed with 2-space indentation and vertical spacing between logical blocks. NO SINGLE-LINE EXPORTS.
 
 User Request: {{{prompt}}}
 {{#if cloneContext}}Clone Context: {{{cloneContext}}}{{/if}}
