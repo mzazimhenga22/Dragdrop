@@ -177,7 +177,7 @@ export default function EditorPage() {
     const nativeImports = Array.from(new Set(layout.map(c => c.type))).filter(t => !['Camera', 'Video'].includes(t));
 
     return `import React from 'react';
-import { StyleSheet, ${nativeImports.join(', ')}, SafeAreaView } from 'react-native';
+import { StyleSheet, ${nativeImports.join(', ')}, SafeAreaView, ScrollView } from 'react-native';
 ${hasCamera ? "import { Camera } from 'expo-camera';" : ""}
 ${hasVideo ? "import { Video } from 'expo-av';" : ""}
 
@@ -619,6 +619,22 @@ function MobileRenderer({ component, selectedId, onSelect }: { component: Mobile
           </div>
         )}
       </div>
+    );
+  }
+
+  if (component.type === 'TextInput') {
+    return (
+      <input
+        readOnly
+        className={cn(
+          isSelected ? "selected-element" : "hover-element",
+          "transition-all duration-200 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm"
+        )}
+        style={style}
+        value={component.text || ""}
+        placeholder="Enter text..."
+        onClick={(e: React.MouseEvent) => onSelect(e, component.id)}
+      />
     );
   }
 
