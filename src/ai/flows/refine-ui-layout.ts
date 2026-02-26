@@ -6,22 +6,15 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const UiComponentSchema = z.object({
-  type: z.string(),
-  text: z.string().optional(),
-  src: z.string().optional(),
-  style: z.record(z.string(), z.any()).optional(),
-  children: z.array(z.lazy(() => UiComponentSchema)).optional(),
-});
-
+// Simplified schema to avoid nesting depth errors in GenAI API
 const RefineUILayoutInputSchema = z.object({
-  currentLayout: z.array(UiComponentSchema).describe('Current layout.'),
+  currentFileContent: z.string().describe('The current content of the active file.'),
   refinementPrompt: z.string().describe('The refinement request.'),
 });
 export type RefineUILayoutInput = z.infer<typeof RefineUILayoutInputSchema>;
 
 const RefineUILayoutOutputSchema = z.object({
-  layout: z.array(UiComponentSchema).describe('The updated layout.'),
+  updatedContent: z.string().describe('The full updated TypeScript code for the file.'),
 });
 export type RefineUILayoutOutput = z.infer<typeof RefineUILayoutOutputSchema>;
 
@@ -29,16 +22,17 @@ const refineUILayoutPrompt = ai.definePrompt({
   name: 'refineUILayoutPrompt',
   input: {schema: RefineUILayoutInputSchema},
   output: {schema: RefineUILayoutOutputSchema},
-  prompt: `You are an expert React Native developer. Modify the provided JSON layout based on the refinement request.
+  prompt: `You are an expert React Native developer. Modify the provided TypeScript code based on the refinement request.
 
 Rules:
-- Keep existing structure where possible.
-- Support "Camera" and "Video" components.
-- Maintain consistency with Forge Mobile theme (#D54AF7 primary, #121014 background).
-- Return the full updated layout.
+- Keep existing code where possible.
+- Update styles using StyleSheet.create.
+- Add or modify components like Camera, Video, or Blur if requested.
+- Maintain consistency with the project theme.
+- Return the full updated code.
 
-Current Layout:
-{{{currentLayout}}}
+Current File Content:
+{{{currentFileContent}}}
 
 Refinement Request:
 {{{refinementPrompt}}}

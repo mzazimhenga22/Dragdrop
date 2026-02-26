@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -8,54 +7,32 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Zap, 
   Sparkles, 
   Download, 
   Code2, 
   Eye, 
-  Smartphone, 
-  Tablet, 
-  Apple, 
-  Type, 
-  Palette, 
-  Trash2, 
-  Box, 
-  ChevronRight, 
-  ChevronDown, 
-  FileCode, 
-  FolderOpen,
-  Layout,
-  Plus,
-  Image as ImageIcon,
-  MousePointer2,
   Rows,
-  Columns,
   CreditCard,
   Camera as CameraIcon,
   Video as VideoIcon,
   MonitorSmartphone,
   RotateCw,
-  Search,
   Settings,
   Grid,
-  Terminal,
-  QrCode,
-  Link as LinkIcon,
-  Ghost,
-  EyeOff,
-  Lock,
-  Unlock,
   Github,
   FileType,
   FileJson,
   Layers,
-  Cpu
+  Cpu,
+  FolderOpen,
+  FileCode,
+  Smartphone,
+  Tablet
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 // Virtual File System Item
 interface VFile {
@@ -100,21 +77,20 @@ export default function EditorPage() {
         "expo": "~55.0.0",
         "react": "18.3.1",
         "react-native": "0.76.1",
-        "expo-status-bar": "~2.0.0"
+        "expo-status-bar": "~2.0.0",
+        "react-navigation": "^6.0.0"
       }
     }, null, 2) },
-    { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0" } }, null, 2) },
+    { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0", sdkVersion: "55.0.0" } }, null, 2) },
     { id: 'ts-cfg', name: 'tsconfig.json', path: 'tsconfig.json', type: 'json', content: JSON.stringify({ extends: "expo/tsconfig.base" }, null, 2) }
   ]);
   const [activeFileId, setActiveFileId] = useState<string | null>('pkg');
   
   // UI State
-  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview'>('design');
   const [sidebarTab, setSidebarTab] = useState<'ai' | 'files' | 'theme'>('ai');
-  const [atomSearch, setAtomSearch] = useState('');
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
   
@@ -128,11 +104,15 @@ export default function EditorPage() {
   const updatePackageJson = useCallback((newDeps: Record<string, string>) => {
     setFiles(prev => prev.map(f => {
       if (f.path === 'package.json') {
-        const pkg = JSON.parse(f.content);
-        return { ...f, content: JSON.stringify({ 
-          ...pkg, 
-          dependencies: { ...pkg.dependencies, ...newDeps } 
-        }, null, 2) };
+        try {
+          const pkg = JSON.parse(f.content);
+          return { ...f, content: JSON.stringify({ 
+            ...pkg, 
+            dependencies: { ...pkg.dependencies, ...newDeps } 
+          }, null, 2) };
+        } catch (e) {
+          return f;
+        }
       }
       return f;
     }));
@@ -163,7 +143,7 @@ export default function EditorPage() {
       setProjectName(result.projectName);
       updatePackageJson(result.dependencies);
       
-      const firstScreen = newFiles.find(f => f.type === 'screen');
+      const firstScreen = newFiles.find(f => f.type === 'screen') || newFiles[0];
       if (firstScreen) setActiveFileId(firstScreen.id);
       
       setSidebarTab('files');
@@ -172,7 +152,7 @@ export default function EditorPage() {
     } catch (err) {
       console.error(err);
       addLog("ERROR: Project ingestion failed.");
-      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini couldn't build this project structure." });
+      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini couldn't build this project structure. Please simplify the prompt." });
     } finally {
       setIsGenerating(false);
     }
@@ -184,7 +164,6 @@ export default function EditorPage() {
     { name: 'Blur View', icon: <Layers className="w-3.5 h-3.5" />, dep: { "expo-blur": "~13.0.0" } },
     { name: 'Video Player', icon: <VideoIcon className="w-3.5 h-3.5" />, dep: { "expo-av": "~15.0.0" } },
     { name: 'Camera', icon: <CameraIcon className="w-3.5 h-3.5" />, dep: { "expo-camera": "~16.0.0" } },
-    { name: 'Gradient', icon: <Palette className="w-3.5 h-3.5" />, dep: { "expo-linear-gradient": "~14.0.0" } },
   ];
 
   const handleAddAtom = (atom: any) => {
@@ -193,8 +172,7 @@ export default function EditorPage() {
       addLog(`Added dependency: ${Object.keys(atom.dep).join(', ')}`);
       toast({ title: "Package Updated", description: "Native dependency added to package.json" });
     }
-    // Here we'd typically insert the component into the active file's code
-    toast({ title: "Atom Added", description: `Added ${atom.name} snippet to active file.` });
+    toast({ title: "Atom Ready", description: `Use Gemini to integrate ${atom.name} into ${activeFile?.name}.` });
   };
 
   return (
@@ -224,7 +202,6 @@ export default function EditorPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-9 px-3 rounded-lg"><QrCode className="w-4 h-4 mr-2" /> Expo Go</Button>
           <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg" onClick={() => {
              const fullZip = files.map(f => `// FILE: ${f.path}\n${f.content}`).join('\n\n');
              navigator.clipboard.writeText(fullZip);
@@ -378,6 +355,7 @@ export default function EditorPage() {
                   <p className="text-[10px] font-bold uppercase tracking-widest opacity-30">
                     {activeFile?.type === 'screen' ? `Visual Preview: ${activeFile.name}` : 'Configuration View'}
                   </p>
+                  <p className="text-[10px] text-muted-foreground/60 italic">Interactive design canvas rendering active...</p>
                 </div>
               </div>
             )}
@@ -403,6 +381,26 @@ export default function EditorPage() {
                 </ScrollArea>
               </div>
             )}
+            
+            {viewTab === 'overview' && (
+              <div className="w-full max-w-6xl grid grid-cols-3 gap-8">
+                {files.filter(f => f.type === 'screen').map(screen => (
+                  <div key={screen.id} className="group relative">
+                    <div className="aspect-[9/16] bg-card border border-border/50 rounded-2xl overflow-hidden shadow-lg transition-all group-hover:border-primary/50 flex flex-col">
+                       <div className="p-3 border-b border-border/50 flex justify-between items-center">
+                         <span className="text-[10px] font-bold uppercase">{screen.name}</span>
+                         <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setActiveFileId(screen.id)}>
+                            <Eye className="w-3 h-3" />
+                         </Button>
+                       </div>
+                       <div className="flex-1 flex items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity">
+                         <Smartphone className="w-12 h-12" />
+                       </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </main>
 
@@ -413,7 +411,7 @@ export default function EditorPage() {
           </div>
           <div className="p-8 text-center text-[10px] text-muted-foreground opacity-30 flex flex-col items-center gap-4 uppercase font-bold tracking-widest mt-20">
             <Layers className="w-10 h-10" />
-            <p>Select a component in the code or preview to edit its properties</p>
+            <p>Select an element in the code or preview to edit its properties</p>
           </div>
         </aside>
       </div>
