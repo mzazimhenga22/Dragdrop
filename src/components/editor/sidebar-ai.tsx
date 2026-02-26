@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Github, Sparkles, Cpu, Plus, Zap, Box, Video, Camera, Info, Terminal, Layout, Layers, List, Image as ImageIcon, Search } from 'lucide-react';
+import { Github, Sparkles, Cpu, Plus, Zap, Box, Video, Camera, Info, Terminal, Layout, Layers, List, Image as ImageIcon, Search, Shield, Database, LayoutTemplate } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SidebarAIProps {
@@ -13,9 +13,16 @@ interface SidebarAIProps {
   githubUrl: string;
   setGithubUrl: (url: string) => void;
   isGenerating: boolean;
-  onGenerate: (isClone?: boolean) => void;
+  onGenerate: (customPrompt?: string, isClone?: boolean) => void;
   logs: string[];
 }
+
+const QUICK_PROMPTS = [
+  { id: 'auth', label: 'Auth Flow', icon: <Shield className="w-3 h-3" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery screens using Expo and TypeScript.' },
+  { id: 'netflix', label: 'Netflix Clone', icon: <Video className="w-3 h-3" />, prompt: 'Create a high-fidelity Netflix clone with a hero banner, horizontal scrolling movie categories, and a search screen.' },
+  { id: 'data', label: 'Data API', icon: <Database className="w-3 h-3" />, prompt: 'Integrate a mock data API service and generate a dashboard to visualize user statistics and activity.' },
+  { id: 'nav', label: 'Tab Nav', icon: <LayoutTemplate className="w-3 h-3" />, prompt: 'Architect a 5-tab navigation system with Home, Explore, Notifications, Messages, and Profile screens.' },
+];
 
 const PROJECT_ATOMS = [
   { name: 'Row', icon: <Layout className="w-3.5 h-3.5" />, dep: {} },
@@ -42,6 +49,27 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
           </p>
         </div>
 
+        <div className="space-y-3">
+          <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+            <Sparkles className="w-3 h-3 text-primary" /> Quick Forge
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {QUICK_PROMPTS.map(item => (
+              <Button 
+                key={item.id}
+                variant="outline" 
+                size="sm" 
+                className="h-9 px-2 text-[9px] font-bold uppercase border-white/5 bg-white/[0.02] hover:bg-primary/10"
+                onClick={() => onGenerate(item.prompt)}
+                disabled={isGenerating}
+              >
+                {item.icon}
+                <span className="ml-2">{item.label}</span>
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-2">
           <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2">
             <Github className="w-3 h-3" /> GitHub Repository
@@ -53,7 +81,7 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
               value={githubUrl} 
               onChange={(e) => setGithubUrl(e.target.value)} 
             />
-            <Button size="sm" className="h-9 px-3 bg-white/5 hover:bg-white/10" onClick={() => onGenerate(true)} disabled={isGenerating}>
+            <Button size="sm" className="h-9 px-3 bg-white/5 hover:bg-white/10" onClick={() => onGenerate(undefined, true)} disabled={isGenerating}>
               Clone
             </Button>
           </div>
@@ -69,7 +97,7 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
           />
           <Button 
             className="w-full bg-primary hover:bg-primary/90 h-12 font-black shadow-xl shadow-primary/20 rounded-xl transition-all active:scale-95" 
-            onClick={() => onGenerate(false)} 
+            onClick={() => onGenerate()} 
             disabled={isGenerating}
           >
             {isGenerating ? <Cpu className="w-4 h-4 animate-spin mr-2" /> : <Sparkles className="w-4 h-4 mr-2" />}
@@ -84,28 +112,15 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
         </label>
         <div className="grid grid-cols-2 gap-2">
           {PROJECT_ATOMS.map(item => (
-            <TooltipProvider key={item.name}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div 
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('atomName', item.name);
-                      e.dataTransfer.setData('atomDeps', JSON.stringify(item.dep));
-                    }}
-                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-primary/10 hover:border-primary/20 cursor-grab active:cursor-grabbing transition-all text-[9px] font-black uppercase tracking-widest group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                      {item.icon}
-                    </div>
-                    {item.name}
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="text-[9px] uppercase font-bold bg-black border-white/10">
-                  Drag to active screen
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div 
+              key={item.name}
+              className="flex flex-col items-center justify-center gap-2 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-primary/10 hover:border-primary/20 cursor-grab transition-all text-[9px] font-black uppercase tracking-widest group"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                {item.icon}
+              </div>
+              {item.name}
+            </div>
           ))}
         </div>
       </div>
@@ -113,7 +128,7 @@ export function SidebarAI({ prompt, setPrompt, githubUrl, setGithubUrl, isGenera
       <div className="pt-6 border-t border-white/5">
         <div className="bg-black/40 rounded-xl p-4 font-mono text-[9px] text-primary/60 min-h-[120px] max-h-[120px] overflow-auto space-y-1.5 scrollbar-hide border border-white/5">
           {logs.map((log, i) => <div key={i} className="opacity-80">{log}</div>)}
-          {isGenerating && <div className="animate-pulse text-primary">_ SYSTEM_BUSY: Generating code chunks...</div>}
+          {isGenerating && <div className="animate-pulse text-primary">_ SYSTEM_BUSY: Generating code...</div>}
         </div>
       </div>
     </div>

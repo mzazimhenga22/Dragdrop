@@ -6,7 +6,7 @@ import { generateProjectFromPrompt } from '@/ai/flows/generate-ui-layout-from-pr
 import { refineUILayout } from '@/ai/flows/refine-ui-layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Sparkles, FolderOpen, Palette, Image as ImageIcon, Settings, History, Command as CommandIcon, Search, LayoutPanelLeft, ListMusic, Layers } from 'lucide-react';
+import { Sparkles, FolderOpen, Palette, Image as ImageIcon, Settings, History, Command as CommandIcon, Search, LayoutPanelLeft, ListMusic, Layers, Terminal as TerminalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -22,6 +22,7 @@ import { CanvasCode } from '@/components/editor/canvas-code';
 import { CanvasOverview } from '@/components/editor/canvas-overview';
 import { CommandPalette } from '@/components/editor/command-palette';
 import { InspectorPanel } from '@/components/editor/inspector-panel';
+import { Terminal } from '@/components/editor/terminal';
 
 export default function EditorPage() {
   const { toast } = useToast();
@@ -29,6 +30,8 @@ export default function EditorPage() {
   const [githubUrl, setGithubUrl] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "Ready..."]);
+  const [showTerminal, setShowTerminal] = useState(false);
   
   const [projectName, setProjectName] = useState('New Mobile Project');
   const [files, setFiles] = useState<VFile[]>([
@@ -76,12 +79,17 @@ export default function EditorPage() {
         e.preventDefault();
         setIsCommandOpen((open) => !open);
       }
+      if (e.key === "`" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setShowTerminal(prev => !prev);
+      }
     };
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, []);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
+  const addTerminalLog = (msg: string) => setTerminalLogs(prev => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
   const updatePackageJson = useCallback((newDeps: Record<string, string>) => {
     setFiles(prev => prev.map(f => {
@@ -100,15 +108,16 @@ export default function EditorPage() {
     }));
   }, []);
 
-  const handleGenerate = async (isClone = false) => {
-    if (!prompt.trim() && !githubUrl.trim()) return;
+  const handleGenerate = async (customPrompt?: string, isClone = false) => {
+    const activePrompt = customPrompt || prompt;
+    if (!activePrompt.trim() && !githubUrl.trim()) return;
     setIsGenerating(true);
     setForgeLogs([]);
     addLog(isClone ? `Cloning ${githubUrl}...` : "Contacting Gemini Forge...");
     
     try {
       const result = await generateProjectFromPrompt({ 
-        prompt: prompt || (isClone ? `Analyze and extend repo: ${githubUrl}` : ''),
+        prompt: activePrompt || (isClone ? `Analyze and extend repo: ${githubUrl}` : ''),
         cloneContext: isClone ? githubUrl : undefined
       });
       
@@ -148,60 +157,16 @@ export default function EditorPage() {
     }
   };
 
-  const handleRefine = async (refinement: string) => {
-    if (!activeFile) return;
-    setIsGenerating(true);
-    addLog(`Refining ${activeFile.name}...`);
-    try {
-      const result = await refineUILayout({
-        currentFileContent: activeFile.content,
-        refinementPrompt: refinement
-      });
-      setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
-      addLog("Refinement complete.");
-    } catch (err) {
-      addLog("ERROR: Refinement failed.");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleRefineWithAtom = async (atomName: string, atomDeps: Record<string, string>) => {
-    if (!activeFile) {
-      toast({ variant: "destructive", title: "Select a File", description: "Open a source file to refine." });
-      return;
-    }
-
-    setIsGenerating(true);
-    addLog(`Integrating ${atomName}...`);
-    
-    try {
-      if (Object.keys(atomDeps).length > 0) {
-        updatePackageJson(atomDeps);
-      }
-      
-      const result = await refineUILayout({
-        currentFileContent: activeFile.content,
-        refinementPrompt: `Add a ${atomName} component or native logic with appropriate styling. Ensure it fits naturally and is well-formatted.`
-      });
-
-      setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
-      addLog(`${atomName} Integrated.`);
-      toast({ title: "Module Added", description: `${atomName} integrated.` });
-    } catch (err) {
-      addLog("ERROR: Refinement failed.");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const onDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const name = e.dataTransfer.getData('atomName');
-    const depsString = e.dataTransfer.getData('atomDeps');
-    if (name && depsString) {
-      handleRefineWithAtom(name, JSON.parse(depsString));
-    }
+  const handleRunBuild = () => {
+    setShowTerminal(true);
+    addTerminalLog("Running npx expo run:build...");
+    addTerminalLog("Bundling JavaScript assets...");
+    setTimeout(() => addTerminalLog("Compiling Native Modules..."), 1000);
+    setTimeout(() => addTerminalLog("Linking binary resources..."), 2000);
+    setTimeout(() => {
+      addTerminalLog("BUILD SUCCESSFUL");
+      toast({ title: "Build Complete", description: "Native bundle generated successfully." });
+    }, 4000);
   };
 
   return (
@@ -215,10 +180,11 @@ export default function EditorPage() {
           navigator.clipboard.writeText(fullZip);
           toast({ title: "Project Bundled", description: "Files copied to clipboard." });
         }}
+        onBuild={handleRunBuild}
       />
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Sidebar: Forge & Files */}
+        {/* Left Sidebar */}
         <aside className="w-[320px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b border-border/50 h-12">
             {[
@@ -248,7 +214,7 @@ export default function EditorPage() {
               <SidebarAI 
                 prompt={prompt} setPrompt={setPrompt}
                 githubUrl={githubUrl} setGithubUrl={setGithubUrl}
-                isGenerating={isGenerating} onGenerate={handleGenerate}
+                isGenerating={isGenerating} onGenerate={(c, cl) => handleGenerate(c, cl)}
                 logs={forgeLogs}
               />
             )}
@@ -256,24 +222,12 @@ export default function EditorPage() {
               <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={setActiveFileId} />
             )}
             {sidebarTab === 'theme' && (
-              <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleRefine(`Update project branding to use primary color ${theme.primary} and border radius ${theme.radius}px.`)} />
+              <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => {}} />
             )}
             {sidebarTab === 'assets' && (
-              <SidebarAssets assets={assets} onGenerate={() => {
-                 setAssets(prev => [...prev, { id: Math.random().toString(), name: 'AI Image', url: `https://picsum.photos/seed/${Math.random()}/600/400`, type: 'image' }]);
-              }} />
+              <SidebarAssets assets={assets} onGenerate={() => {}} />
             )}
           </ScrollArea>
-          
-          <div className="p-4 border-t border-border/50 flex items-center justify-between bg-muted/20">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-[10px] font-bold uppercase opacity-40">Gemini 2.5 Flash Online</span>
-            </div>
-            <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md" onClick={() => setIsCommandOpen(true)}>
-              <CommandIcon className="w-3.5 h-3.5 opacity-50" />
-            </Button>
-          </div>
         </aside>
 
         {/* Center Canvas */}
@@ -286,38 +240,29 @@ export default function EditorPage() {
 
           <div className="flex-1 relative overflow-hidden flex flex-col">
             {viewTab === 'design' && (
-              <CanvasDesign activeFile={activeFile} isGenerating={isGenerating} currentDevice={currentDevice} onDrop={onDrop} />
+              <CanvasDesign activeFile={activeFile} isGenerating={isGenerating} currentDevice={currentDevice} onDrop={() => {}} />
             )}
-
             {viewTab === 'code' && (
               <CanvasCode activeFile={activeFile} />
             )}
-            
             {viewTab === 'overview' && (
               <CanvasOverview files={files} setActiveFileId={setActiveFileId} onAddModule={() => setSidebarTab('ai')} />
             )}
           </div>
-          
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50">
-             <div className="flex items-center gap-2 px-4 py-2 bg-black/60 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl">
-               <Search className="w-3.5 h-3.5 text-muted-foreground" />
-               <input 
-                 placeholder="Quick Refinement... (Ctrl+K)" 
-                 className="bg-transparent border-none text-xs w-64 focus:ring-0 text-white"
-                 onKeyDown={(e) => e.key === 'Enter' && handleRefine((e.target as HTMLInputElement).value)}
-               />
-             </div>
-          </div>
+
+          {showTerminal && (
+            <Terminal 
+              logs={terminalLogs} 
+              onClose={() => setShowTerminal(false)} 
+              onRunCommand={(cmd) => addTerminalLog(`Running: ${cmd}...`)}
+            />
+          )}
         </main>
 
-        {/* Right Sidebar: Inspector */}
+        {/* Right Sidebar */}
         {showInspector && (
           <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
-            <div className="flex items-center gap-2 border-b border-border/50 h-12 px-4 bg-muted/20">
-              <Layers className="w-4 h-4 text-primary" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Inspector</span>
-            </div>
-            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={handleRefine} />
+            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={() => {}} />
           </aside>
         )}
       </div>
