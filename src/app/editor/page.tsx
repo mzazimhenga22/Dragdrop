@@ -93,6 +93,7 @@ const DEVICE_PRESETS: DevicePreset[] = [
   { id: 'pixel-8', name: 'Pixel 8', platform: 'android', width: 412, height: 915 },
   { id: 's24-ultra', name: 'S24 Ultra', platform: 'android', width: 450, height: 980 },
   { id: 'ipad-mini', name: 'iPad Mini', platform: 'apple', width: 768, height: 1024 },
+  { id: 'pixel-tablet', name: 'Pixel Tablet', platform: 'android', width: 800, height: 1280 },
 ];
 
 export default function EditorPage() {
@@ -104,7 +105,6 @@ export default function EditorPage() {
   // Project State
   const [screens, setScreens] = useState<Screen[]>([]);
   const [activeScreenId, setActiveScreenId] = useState<string | null>(null);
-  const [navigationType, setNavigationType] = useState<'tabs' | 'stack' | 'none'>('none');
   const [projectName, setProjectName] = useState('New Mobile Project');
   const [projectTheme, setProjectTheme] = useState({
     primary: '#D54AF7',
@@ -162,7 +162,6 @@ export default function EditorPage() {
 
       setScreens(newScreens);
       setActiveScreenId(newScreens[0].id);
-      setNavigationType(result.navigationType);
       setProjectName(result.projectName);
       setSidebarTab('files');
       
@@ -234,6 +233,7 @@ export default function EditorPage() {
         const styleName = `style_${el.id}`;
         let propsStr = ` style={styles.${styleName}}`;
         if (el.src) propsStr += ` source={{ uri: '${el.src}' }}`;
+        if (el.type === 'TextInput') propsStr += ` placeholder="${el.text || ''}" placeholderTextColor="rgba(255,255,255,0.4)"`;
         if (el.navigationLink) {
           const target = screens.find(s => s.id === el.navigationLink);
           if (target) propsStr += ` onPress={() => navigation.navigate('${target.name}')}`;
@@ -241,7 +241,7 @@ export default function EditorPage() {
         
         const childrenStr = el.children && el.children.length > 0 
           ? `\n${serializeRN(el.children)}` 
-          : (el.text || '');
+          : (el.type === 'Text' ? (el.text || '') : '');
 
         return `      <${el.type}${propsStr}>${childrenStr}</${el.type}>`;
       }).join('\n');
@@ -803,11 +803,7 @@ function MobileRenderer({ component, selectedId, onSelect }: any) {
   if (!component.isVisible) return null;
   
   const isSelected = selectedId === component.id;
-  const tagMap: Record<string, string> = {
-    'View': 'div', 'Text': 'p', 'TouchableOpacity': 'button', 'Image': 'img', 'ScrollView': 'div', 'TextInput': 'input', 'Camera': 'div', 'Video': 'div', 'LinearGradient': 'div'
-  };
-
-  const Tag = (tagMap[component.type] || 'div') as any;
+  
   const baseStyle: any = { 
     display: 'flex', 
     flexDirection: 'column', 
@@ -816,7 +812,14 @@ function MobileRenderer({ component, selectedId, onSelect }: any) {
   };
 
   if (component.type === 'Image') {
-    return <img className={cn(isSelected ? "selected-element" : "hover-element", "object-cover")} style={baseStyle} src={component.src} onClick={(e) => onSelect(e, component.id)} />;
+    return (
+      <img 
+        className={cn(isSelected ? "selected-element" : "hover-element", "object-cover")} 
+        style={baseStyle} 
+        src={component.src} 
+        onClick={(e) => onSelect(e, component.id)} 
+      />
+    );
   }
 
   if (component.type === 'Camera' || component.type === 'Video') {
@@ -852,9 +855,15 @@ function MobileRenderer({ component, selectedId, onSelect }: any) {
     );
   }
 
+  // Map RN components to standard HTML tags for preview
+  const tagMap: Record<string, string> = {
+    'View': 'div', 'Text': 'p', 'TouchableOpacity': 'button', 'ScrollView': 'div'
+  };
+  const Tag = (tagMap[component.type] || 'div') as any;
+
   return (
     <Tag className={cn(isSelected ? "selected-element" : "hover-element")} style={baseStyle} onClick={(e: any) => onSelect(e, component.id)}>
-      {component.text}
+      {component.type === 'Text' && component.text}
       {component.children?.map((child: any) => <MobileRenderer key={child.id} component={child} selectedId={selectedId} onSelect={onSelect} />)}
       {component.navigationLink && (
         <div className="absolute top-1 right-1"><LinkIcon className="w-2 h-2 text-primary opacity-50" /></div>
