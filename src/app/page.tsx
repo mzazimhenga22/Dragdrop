@@ -3,7 +3,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Sparkles, ArrowRight, Zap, Box, Cpu, Layers, Globe, MousePointer2, Command, MessageSquare, Send } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -16,6 +16,7 @@ const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), {
 
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const promptRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
@@ -24,9 +25,20 @@ export default function LandingPage() {
   const [promptValue, setPromptValue] = useState('');
   const [mounted, setMounted] = useState(false);
 
+  // Mouse tracking for prompt bar glow
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!promptRef.current) return;
+    const { left, top } = promptRef.current.getBoundingClientRect();
+    mouseX.set(e.clientX - left);
+    mouseY.set(e.clientY - top);
+  };
 
   // Cinematic transforms
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -49,8 +61,8 @@ export default function LandingPage() {
 
   return (
     <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[600vh]">
-      {/* Fixed Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl border-b border-white/5">
+      {/* Fixed Navigation with Refined Glassmorphism */}
+      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl backdrop-saturate-[1.8] border-b border-white/5">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
             <Zap className="text-white w-6 h-6 fill-white" />
@@ -99,15 +111,26 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* GLASSY MESSAGE INPUT */}
+          {/* DYNAMIC PROMPT INPUT WITH MOUSE GLOW */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5 }}
             className="relative max-w-2xl mx-auto group"
+            onMouseMove={handleMouseMove}
+            ref={promptRef}
           >
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500" />
-            <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl">
+            {/* Dynamic Interactive Glow */}
+            <motion.div 
+              className="absolute pointer-events-none -inset-20 bg-primary/20 blur-[100px] opacity-0 group-hover:opacity-60 transition-opacity"
+              style={{
+                left: mouseX,
+                top: mouseY,
+                transform: 'translate(-50%, -50%)',
+              }}
+            />
+            
+            <div className="relative bg-white/5 backdrop-blur-3xl backdrop-saturate-[1.8] border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
               <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
                 <Command className="w-5 h-5 text-muted-foreground" />
               </div>
@@ -132,7 +155,7 @@ export default function LandingPage() {
         >
           <div className="text-center space-y-4">
              <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">AI Neural Forge</h2>
-             <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Processing prompt structure...</p>
+             <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Mapping conceptual geometry...</p>
           </div>
         </motion.div>
 
@@ -171,8 +194,9 @@ export default function LandingPage() {
                </Button>
             </div>
             <div className="relative aspect-square">
-               <div className="h-full w-full bg-white/5 border border-white/10 rounded-[4rem] relative overflow-hidden flex items-center justify-center">
-                  <Cpu className="w-48 h-48 text-primary opacity-20" />
+               <div className="h-full w-full bg-white/5 border border-white/10 rounded-[4rem] relative overflow-hidden flex items-center justify-center group">
+                  <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+                  <Cpu className="w-48 h-48 text-primary opacity-20 group-hover:opacity-40 transition-all group-hover:scale-110" />
                </div>
             </div>
           </div>
@@ -180,8 +204,9 @@ export default function LandingPage() {
           {/* Block 2 */}
           <div className="grid md:grid-cols-2 gap-32 items-center">
              <div className="relative aspect-square order-2 md:order-1">
-               <div className="h-full w-full bg-white/5 border border-white/10 rounded-[4rem] relative overflow-hidden flex items-center justify-center">
-                  <Layers className="w-48 h-48 text-secondary opacity-20" />
+               <div className="h-full w-full bg-white/5 border border-white/10 rounded-[4rem] relative overflow-hidden flex items-center justify-center group">
+                  <div className="absolute inset-0 bg-secondary/5 group-hover:bg-secondary/10 transition-colors" />
+                  <Layers className="w-48 h-48 text-secondary opacity-20 group-hover:opacity-40 transition-all group-hover:scale-110" />
                </div>
             </div>
             <div className="space-y-10 order-1 md:order-2">

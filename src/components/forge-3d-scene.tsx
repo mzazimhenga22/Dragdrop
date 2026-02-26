@@ -3,41 +3,45 @@
 
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, PerspectiveCamera, Stars, MeshDistortMaterial, Sphere, useScroll } from '@react-three/drei';
+import { Float, PerspectiveCamera, Stars, MeshDistortMaterial, Sphere, Box as DreiBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { MotionValue, useTransform } from 'framer-motion';
+import { MotionValue } from 'framer-motion';
 
 function ForgeCore({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
   const meshRef = useRef<THREE.Mesh>(null);
   
-  // Transform scroll progress to rotation and scale
   useFrame((state) => {
     const progress = scrollProgress.get();
     if (meshRef.current) {
-      meshRef.current.rotation.y = progress * Math.PI * 4;
-      meshRef.current.rotation.x = progress * Math.PI * 2;
-      const scale = 1 + progress * 0.5;
+      // Rotate and morph based on scroll
+      meshRef.current.rotation.y = progress * Math.PI * 6;
+      meshRef.current.rotation.x = progress * Math.PI * 3;
+      const scale = 1 + progress * 0.8;
       meshRef.current.scale.set(scale, scale, scale);
     }
     
-    // Camera movement
-    state.camera.position.z = 5 - progress * 3;
-    state.camera.position.y = progress * 2;
-    state.camera.lookAt(0, 0, 0);
+    // ADVANCED CAMERA PATHING
+    // Cinematic "fly-through" path
+    const targetZ = 5 - progress * 25; // Zooming deep into the scene
+    const targetX = Math.sin(progress * Math.PI * 2) * 2; // Oscillating side to side
+    const targetY = Math.cos(progress * Math.PI) * 1.5; // Slight vertical wave
+    
+    state.camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.1);
+    state.camera.lookAt(0, 0, targetZ - 5); // Looking ahead into the path
   });
 
   return (
     <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
-      <Sphere ref={meshRef} args={[1, 64, 64]}>
+      <Sphere ref={meshRef} args={[1.2, 128, 128]}>
         <MeshDistortMaterial
           color="#D54AF7"
           attach="material"
           distort={0.4}
-          speed={4}
-          roughness={0.1}
-          metalness={0.8}
+          speed={3}
+          roughness={0.05}
+          metalness={0.9}
           emissive="#5538E0"
-          emissiveIntensity={0.5}
+          emissiveIntensity={0.6}
         />
       </Sphere>
     </Float>
@@ -45,15 +49,16 @@ function ForgeCore({ scrollProgress }: { scrollProgress: MotionValue<number> }) 
 }
 
 function DataNodes({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
+  // Create a field of "flying" nodes to fly through
   const nodes = useMemo(() => {
-    return Array.from({ length: 40 }).map((_, i) => ({
+    return Array.from({ length: 80 }).map((_, i) => ({
       position: [
-        (Math.random() - 0.5) * 15,
-        (Math.random() - 0.5) * 15,
-        (Math.random() - 0.5) * 15,
+        (Math.random() - 0.5) * 25,
+        (Math.random() - 0.5) * 25,
+        -Math.random() * 50, // Scattered along the depth
       ] as [number, number, number],
-      speed: Math.random() * 0.01,
-      offset: Math.random() * 10,
+      size: Math.random() * 0.08 + 0.02,
+      opacity: Math.random() * 0.5 + 0.2,
     }));
   }, []);
 
@@ -62,19 +67,32 @@ function DataNodes({ scrollProgress }: { scrollProgress: MotionValue<number> }) 
   useFrame(() => {
     const progress = scrollProgress.get();
     if (groupRef.current) {
-      groupRef.current.rotation.y = progress * 2;
-      groupRef.current.position.z = progress * 10;
+      // Slight parallax rotation
+      groupRef.current.rotation.z = progress * 0.5;
     }
   });
 
   return (
     <group ref={groupRef}>
       {nodes.map((node, i) => (
-        <mesh key={i} position={node.position}>
-          <boxGeometry args={[0.05, 0.05, 0.05]} />
-          <meshStandardMaterial color="#D54AF7" emissive="#D54AF7" emissiveIntensity={2} />
-        </mesh>
+        <DreiBox key={i} position={node.position} args={[node.size, node.size, node.size]}>
+          <meshStandardMaterial 
+            color="#D54AF7" 
+            emissive="#D54AF7" 
+            emissiveIntensity={1.5} 
+            transparent 
+            opacity={node.opacity}
+          />
+        </DreiBox>
       ))}
+      
+      {/* Visual background Grid for perspective */}
+      <gridHelper 
+        args={[100, 50, '#5538E0', '#201B22']} 
+        rotation={[Math.PI / 2, 0, 0]} 
+        position={[0, 0, -25]}
+        visible={true}
+      />
     </group>
   );
 }
@@ -84,16 +102,17 @@ export default function Forge3DScene({ scrollProgress }: { scrollProgress: Motio
     <div className="absolute inset-0 z-0">
       <Canvas shadows dpr={[1, 2]}>
         <PerspectiveCamera makeDefault position={[0, 0, 5]} fov={75} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1.5} color="#D54AF7" />
-        <pointLight position={[-10, -10, -10]} intensity={1} color="#5538E0" />
+        <ambientLight intensity={0.4} />
+        <pointLight position={[10, 10, 10]} intensity={2} color="#D54AF7" />
+        <pointLight position={[-10, -10, -10]} intensity={1.5} color="#5538E0" />
+        <spotLight position={[0, 5, 10]} angle={0.15} penumbra={1} intensity={2} color="#ffffff" castShadow />
         
-        <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+        <Stars radius={100} depth={50} count={7000} factor={4} saturation={0} fade speed={1.5} />
         
         <ForgeCore scrollProgress={scrollProgress} />
         <DataNodes scrollProgress={scrollProgress} />
         
-        <fog attach="fog" args={['#020202', 5, 15]} />
+        <fog attach="fog" args={['#020202', 2, 35]} />
       </Canvas>
     </div>
   );
