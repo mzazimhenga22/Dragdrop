@@ -13,7 +13,7 @@ const RefineUILayoutInputSchema = z.object({
 export type RefineUILayoutInput = z.infer<typeof RefineUILayoutInputSchema>;
 
 const RefineUILayoutOutputSchema = z.object({
-  updatedContent: z.string().describe('The full updated source code for the file.'),
+  updatedContent: z.string().describe('The full updated source code for the file. MUST be well-formatted with 2-space indentation.'),
 });
 export type RefineUILayoutOutput = z.infer<typeof RefineUILayoutOutputSchema>;
 
@@ -24,10 +24,10 @@ const refineUILayoutPrompt = ai.definePrompt({
   prompt: `You are an expert React Native and Native Module developer. Modify the provided source code based on the refinement request.
 
 Rules:
+- **IMPORTANT**: Return only the full source code, perfectly formatted with standard line breaks and 2-space indentation. Do NOT return single-line code.
 - Keep existing logic and imports where possible.
 - If editing TypeScript (.tsx), update styles using StyleSheet.create and ensure correct typing.
-- If editing Kotlin (.kt) or Swift (.swift), maintain proper Expo Module syntax and class structures.
-- Ensure all components are correctly integrated with the bridging logic.
+- If editing Kotlin (.kt) or Swift (.swift), maintain proper Expo Module syntax.
 
 Current File Content:
 {{{currentFileContent}}}

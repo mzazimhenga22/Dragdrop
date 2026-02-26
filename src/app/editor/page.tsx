@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useCallback, useMemo } from 'react';
@@ -105,7 +104,10 @@ export default function EditorPage() {
       updatePackageJson(result.dependencies);
       
       const firstScreen = newFiles.find(f => f.type === 'screen') || newFiles[0];
-      if (firstScreen) setActiveFileId(firstScreen.id);
+      if (firstScreen) {
+        setActiveFileId(firstScreen.id);
+        setViewTab('design');
+      }
       
       setSidebarTab('files');
       addLog("Project Architected Successfully.");
@@ -134,7 +136,7 @@ export default function EditorPage() {
       
       const result = await refineUILayout({
         currentFileContent: activeFile.content,
-        refinementPrompt: `Add a ${atomName} component or native logic with appropriate styling. Ensure it fits naturally.`
+        refinementPrompt: `Add a ${atomName} component or native logic with appropriate styling. Ensure it fits naturally and is well-formatted.`
       });
 
       setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
@@ -211,17 +213,19 @@ export default function EditorPage() {
             currentDevice={currentDevice}
           />
 
-          {viewTab === 'design' && (
-            <CanvasDesign activeFile={activeFile} isGenerating={isGenerating} currentDevice={currentDevice} onDrop={onDrop} />
-          )}
+          <div className="flex-1 relative overflow-hidden flex flex-col">
+            {viewTab === 'design' && (
+              <CanvasDesign activeFile={activeFile} isGenerating={isGenerating} currentDevice={currentDevice} onDrop={onDrop} />
+            )}
 
-          {viewTab === 'code' && (
-            <CanvasCode activeFile={activeFile} />
-          )}
-          
-          {viewTab === 'overview' && (
-            <CanvasOverview files={files} setActiveFileId={setActiveFileId} onAddModule={() => setSidebarTab('ai')} />
-          )}
+            {viewTab === 'code' && (
+              <CanvasCode activeFile={activeFile} />
+            )}
+            
+            {viewTab === 'overview' && (
+              <CanvasOverview files={files} setActiveFileId={setActiveFileId} onAddModule={() => setSidebarTab('ai')} />
+            )}
+          </div>
         </main>
       </div>
     </div>
