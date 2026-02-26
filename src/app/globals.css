@@ -1,27 +1,28 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 285 11% 12%;
+    --background: 285 11% 7%;
     --foreground: 0 0% 98%;
-    --card: 285 11% 15%;
+    --card: 285 11% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 285 11% 12%;
+    --popover: 285 11% 7%;
     --popover-foreground: 0 0% 98%;
     --primary: 289 91% 63%;
     --primary-foreground: 0 0% 100%;
     --secondary: 250 73% 55%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 285 5% 25%;
+    --muted: 285 5% 20%;
     --muted-foreground: 285 5% 65%;
     --accent: 250 73% 55%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 285 10% 20%;
-    --input: 285 10% 20%;
+    --border: 285 10% 18%;
+    --input: 285 10% 18%;
     --ring: 289 91% 63%;
     --radius: 0.75rem;
   }
@@ -32,21 +33,57 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
 }
 
+/* Studio Canvas Grid */
 .canvas-grid {
-  background-size: 40px 40px;
-  background-image: radial-gradient(circle, hsl(var(--muted) / 0.2) 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-image: 
+    linear-gradient(to right, hsl(var(--border) / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.1) 1px, transparent 1px);
 }
 
 .selected-element {
   outline: 2px solid hsl(var(--primary));
   outline-offset: -2px;
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.1);
+  z-index: 10;
 }
 
 .hover-element:hover {
-  outline: 1px dashed hsl(var(--primary) / 0.5);
+  outline: 1.5px dashed hsl(var(--primary) / 0.4);
   outline-offset: -1px;
+}
+
+/* Custom Scrollbars for Studio feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+}
+
+/* Animations */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease infinite;
 }

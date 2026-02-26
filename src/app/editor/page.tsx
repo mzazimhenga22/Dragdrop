@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { generateUILayoutFromPrompt } from '@/ai/flows/generate-ui-layout-from-prompt';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,9 +24,16 @@ import {
   Maximize2,
   Plus,
   Trash2,
-  Play,
   Layers,
-  Search
+  Search,
+  Box,
+  Eye,
+  Code2,
+  ChevronRight,
+  ChevronDown,
+  Layout,
+  Component,
+  Zap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -49,9 +57,10 @@ export default function EditorPage() {
   const [layout, setLayout] = useState<UIComponent[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [viewportWidth, setViewportWidth] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [activeRightTab, setActiveRightTab] = useState('design');
   
-  // Flatten layout to find selected element easily
-  const findElement = (elements: UIComponent[], id: string): UIComponent | null => {
+  // Find element recursively
+  const findElement = useCallback((elements: UIComponent[], id: string): UIComponent | null => {
     for (const el of elements) {
       if (el.id === id) return el;
       if (el.children) {
@@ -60,7 +69,7 @@ export default function EditorPage() {
       }
     }
     return null;
-  };
+  }, []);
 
   const selectedElement = selectedElementId ? findElement(layout, selectedElementId) : null;
 
@@ -69,7 +78,6 @@ export default function EditorPage() {
     setIsGenerating(true);
     try {
       const result = await generateUILayoutFromPrompt({ prompt });
-      // Add unique IDs recursively
       const addIds = (items: any[]): UIComponent[] => {
         return items.map((item) => ({
           ...item,
@@ -78,10 +86,10 @@ export default function EditorPage() {
         }));
       };
       setLayout(addIds(result.layout));
-      toast({ title: "UI Generated Successfully", description: "Your new layout is ready for editing." });
+      toast({ title: "UI Forged Successfully", description: "Your AI-generated layout is ready for fine-tuning." });
     } catch (err) {
       console.error(err);
-      toast({ variant: "destructive", title: "Generation Failed", description: "There was an error generating your UI." });
+      toast({ variant: "destructive", title: "Generation Failed", description: "The forge encountered an error. Please try a different prompt." });
     } finally {
       setIsGenerating(false);
     }
@@ -98,6 +106,14 @@ export default function EditorPage() {
     setLayout(updateRecursive(layout));
   };
 
+  const updateStyle = (id: string, styleKey: string, value: string) => {
+    const element = findElement(layout, id);
+    if (!element) return;
+    updateElement(id, {
+      style: { ...element.style, [styleKey]: value }
+    });
+  };
+
   const deleteElement = (id: string) => {
     const filterRecursive = (elements: UIComponent[]): UIComponent[] => {
       return elements
@@ -112,7 +128,6 @@ export default function EditorPage() {
   };
 
   const handleExport = () => {
-    // Basic HTML export logic
     const serialize = (elements: UIComponent[]): string => {
       return elements.map(el => {
         const styleStr = el.style ? Object.entries(el.style).map(([k, v]) => `${k.replace(/[A-Z]/g, m => "-" + m.toLowerCase())}: ${v}`).join('; ') : '';
@@ -128,8 +143,7 @@ export default function EditorPage() {
       }).join('\n');
     };
 
-    const htmlContent = `
-<!DOCTYPE html>
+    const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
@@ -137,7 +151,7 @@ export default function EditorPage() {
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; background-color: #201B22; color: white; }
   </style>
 </head>
 <body>
@@ -152,110 +166,119 @@ export default function EditorPage() {
     a.download = 'forge-ai-export.html';
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "Project Exported", description: "Your site files are ready." });
+    toast({ title: "Project Exported", description: "Static HTML/CSS files have been downloaded." });
   };
 
   return (
-    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
-      {/* Top Toolbar */}
-      <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0 z-30">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 pr-4 border-r">
-             <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
-               <Sparkles className="w-5 h-5 text-white" />
+    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden selection:bg-primary/30">
+      {/* Top Navigation / Toolbar */}
+      <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0 z-50">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 pr-4 border-r border-border/50">
+             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+               <Zap className="w-5 h-5 text-white fill-white" />
              </div>
-             <span className="font-bold text-sm hidden sm:block">ForgeAI Studio</span>
+             <span className="font-bold text-sm tracking-tight hidden lg:block">FORGE AI STUDIO</span>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8"><Undo2 className="h-4 w-4" /></Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8"><Redo2 className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-muted/50"><Undo2 className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-muted/50"><Redo2 className="h-4 w-4" /></Button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-lg">
+        <div className="flex items-center gap-1 bg-muted/20 p-1 rounded-xl border border-border/50">
           <Button 
             variant={viewportWidth === 'desktop' ? 'secondary' : 'ghost'} 
             size="sm" 
-            className="h-8 px-3"
+            className={cn("h-8 px-3 rounded-lg text-xs", viewportWidth === 'desktop' && "bg-card shadow-sm")}
             onClick={() => setViewportWidth('desktop')}
           >
-            <Monitor className="h-4 w-4 mr-2" /> Desktop
+            <Monitor className="h-3.5 w-3.5 mr-2" /> Desktop
           </Button>
           <Button 
             variant={viewportWidth === 'tablet' ? 'secondary' : 'ghost'} 
             size="sm" 
-            className="h-8 px-3"
+            className={cn("h-8 px-3 rounded-lg text-xs", viewportWidth === 'tablet' && "bg-card shadow-sm")}
             onClick={() => setViewportWidth('tablet')}
           >
-            <Tablet className="h-4 w-4 mr-2" /> Tablet
+            <Tablet className="h-3.5 w-3.5 mr-2" /> Tablet
           </Button>
           <Button 
             variant={viewportWidth === 'mobile' ? 'secondary' : 'ghost'} 
             size="sm" 
-            className="h-8 px-3"
+            className={cn("h-8 px-3 rounded-lg text-xs", viewportWidth === 'mobile' && "bg-card shadow-sm")}
             onClick={() => setViewportWidth('mobile')}
           >
-            <Smartphone className="h-4 w-4 mr-2" /> Mobile
+            <Smartphone className="h-3.5 w-3.5 mr-2" /> Mobile
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="hidden sm:flex border-primary/20 hover:bg-primary/5 text-primary">
-            Preview
+        <div className="flex items-center gap-3">
+          <Button variant="outline" size="sm" className="h-9 px-4 border-primary/20 text-primary hover:bg-primary/5 hover:text-primary rounded-lg transition-all">
+            <Eye className="w-4 h-4 mr-2" /> Preview
           </Button>
-          <Button size="sm" className="bg-primary hover:bg-primary/90" onClick={handleExport}>
+          <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg shadow-primary/10" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" /> Export
           </Button>
         </div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Sidebar: Components & AI Generation */}
-        <aside className="w-72 border-r bg-card flex flex-col shrink-0">
+        {/* Left Sidebar: Assets & AI */}
+        <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
           <Tabs defaultValue="ai" className="w-full flex-1 flex flex-col">
-            <TabsList className="w-full justify-start rounded-none bg-transparent h-12 border-b px-2 gap-2">
-              <TabsTrigger value="ai" className="text-xs data-[state=active]:bg-muted/50">AI Builder</TabsTrigger>
-              <TabsTrigger value="layers" className="text-xs data-[state=active]:bg-muted/50">Layers</TabsTrigger>
+            <TabsList className="w-full justify-start rounded-none bg-transparent h-12 border-b border-border/50 px-2 gap-2">
+              <TabsTrigger value="ai" className="text-[11px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50 px-4">AI Forge</TabsTrigger>
+              <TabsTrigger value="layers" className="text-[11px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50 px-4">Layers</TabsTrigger>
+              <TabsTrigger value="assets" className="text-[11px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50 px-4">Assets</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="ai" className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Project Brief</label>
+            <TabsContent value="ai" className="flex-1 flex flex-col p-5 gap-6 overflow-hidden">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Project Intent</label>
+                  <Sparkles className="w-3 h-3 text-primary animate-pulse" />
+                </div>
                 <Textarea 
-                  placeholder="Describe the website you want to build (e.g. A dark themed portfolio for a designer with a sleek hero section and project grid)..." 
-                  className="min-h-[140px] resize-none bg-muted/20 border-muted-foreground/20 focus-visible:ring-primary"
+                  placeholder="e.g. A sleek, dark portfolio for a creative agency with 3D-inspired cards and a purple glow effect..." 
+                  className="min-h-[160px] resize-none bg-muted/10 border-border/50 focus-visible:ring-primary focus-visible:ring-offset-0 text-sm leading-relaxed"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                 />
               </div>
               <Button 
-                className="w-full bg-primary hover:bg-primary/90 h-11" 
+                className="w-full bg-primary hover:bg-primary/90 h-12 font-bold rounded-xl shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]" 
                 onClick={handleGenerate}
                 disabled={isGenerating || !prompt}
               >
                 {isGenerating ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                    Forging UI...
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-3" />
+                    FORGING...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 mr-2" /> Generate Layout
+                    <Zap className="w-4 h-4 mr-2 fill-current" /> GENERATE SITE
                   </>
                 )}
               </Button>
 
-              <Separator className="my-2" />
-
-              <div className="flex-1 overflow-auto">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Common Elements</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {['Section', 'Hero', 'Navbar', 'Feature', 'Card', 'Button', 'Footer', 'Grid'].map(item => (
-                    <div key={item} className="flex flex-col items-center justify-center p-3 rounded-lg border bg-muted/10 hover:bg-muted/30 cursor-pointer group transition-colors">
-                      <div className="w-8 h-8 rounded bg-muted flex items-center justify-center mb-1 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
-                        <Plus className="w-4 h-4" />
+              <div className="space-y-4 pt-4 border-t border-border/30">
+                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Base Components</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { name: 'Section', icon: <Layout className="w-4 h-4" /> },
+                    { name: 'Grid', icon: <Box className="w-4 h-4" /> },
+                    { name: 'Hero', icon: <Sparkles className="w-4 h-4" /> },
+                    { name: 'Navbar', icon: <Monitor className="w-4 h-4" /> },
+                    { name: 'Feature', icon: <Component className="w-4 h-4" /> },
+                    { name: 'Button', icon: <MousePointer2 className="w-4 h-4" /> },
+                  ].map(item => (
+                    <div key={item.name} className="flex flex-col items-center justify-center p-4 rounded-xl border border-border/50 bg-muted/5 hover:bg-muted/20 cursor-pointer group transition-all duration-200">
+                      <div className="w-9 h-9 rounded-lg bg-muted/10 flex items-center justify-center mb-2 group-hover:bg-primary/20 group-hover:text-primary group-hover:scale-110 transition-all">
+                        {item.icon}
                       </div>
-                      <span className="text-[11px] font-medium">{item}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-tighter opacity-70 group-hover:opacity-100">{item.name}</span>
                     </div>
                   ))}
                 </div>
@@ -263,13 +286,16 @@ export default function EditorPage() {
             </TabsContent>
 
             <TabsContent value="layers" className="flex-1 overflow-auto p-2">
-              <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 rounded-md mb-2">
-                <Search className="w-3 h-3 text-muted-foreground" />
-                <input className="bg-transparent text-xs w-full focus:outline-none" placeholder="Search layers..." />
+              <div className="flex items-center gap-2 px-3 py-2 bg-muted/10 rounded-lg mb-4 border border-border/30">
+                <Search className="w-3.5 h-3.5 text-muted-foreground" />
+                <input className="bg-transparent text-xs w-full focus:outline-none" placeholder="Search components..." />
               </div>
               <ScrollArea className="h-full">
                 {layout.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-muted-foreground italic">No layers yet. Use the AI Builder to get started.</div>
+                  <div className="p-10 text-center">
+                    <Layers className="w-10 h-10 mx-auto mb-4 opacity-10" />
+                    <p className="text-xs text-muted-foreground italic">Forge a layout to see layers</p>
+                  </div>
                 ) : (
                   <div className="space-y-1">
                     {layout.map(el => (
@@ -283,17 +309,17 @@ export default function EditorPage() {
         </aside>
 
         {/* Main Canvas Area */}
-        <main className="flex-1 bg-muted/40 relative overflow-auto p-12 canvas-grid flex justify-center items-start">
+        <main className="flex-1 bg-[#1A161C] relative overflow-auto p-16 canvas-grid flex justify-center items-start">
           <div 
             className={cn(
-              "bg-white shadow-2xl transition-all duration-300 min-h-[800px] origin-top",
-              viewportWidth === 'desktop' && "w-full max-w-[1200px]",
+              "bg-white shadow-[0_0_100px_rgba(0,0,0,0.5)] transition-all duration-500 min-h-[90vh] origin-top rounded-sm",
+              viewportWidth === 'desktop' && "w-full max-w-[1280px]",
               viewportWidth === 'tablet' && "w-[768px]",
-              viewportWidth === 'mobile' && "w-[375px]"
+              viewportWidth === 'mobile' && "w-[390px]"
             )}
             onClick={() => setSelectedElementId(null)}
           >
-            <div className="relative w-full h-full min-h-[800px] text-black">
+            <div className="relative w-full h-full min-h-[90vh] text-black overflow-hidden bg-white">
               {layout.length > 0 ? (
                 layout.map(comp => (
                   <ElementRenderer 
@@ -307,132 +333,162 @@ export default function EditorPage() {
                   />
                 ))
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-4">
-                  <div className="w-20 h-20 rounded-2xl bg-muted/20 flex items-center justify-center">
-                    <Sparkles className="w-10 h-10" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-6">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-primary/20 blur-3xl animate-pulse" />
+                    <div className="w-24 h-24 rounded-[2rem] bg-card border-2 border-primary/20 flex items-center justify-center relative z-10">
+                      <Zap className="w-10 h-10 text-primary" />
+                    </div>
                   </div>
-                  <div className="text-center">
-                    <p className="text-lg font-medium text-foreground">Canvas is empty</p>
-                    <p className="text-sm">Describe a UI in the sidebar to start generating</p>
+                  <div className="text-center space-y-2">
+                    <p className="text-xl font-bold text-foreground tracking-tight">The Studio is Ready</p>
+                    <p className="text-sm max-w-[280px] leading-relaxed">Enter a prompt in the left panel to begin forging your vision.</p>
                   </div>
                 </div>
               )}
             </div>
           </div>
+
+          {/* Canvas Labels */}
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-card/80 backdrop-blur border border-border/50 px-4 py-2 rounded-full flex items-center gap-4 text-[10px] font-bold tracking-widest uppercase opacity-50">
+             <span>Viewport: {viewportWidth}</span>
+             <Separator orientation="vertical" className="h-4" />
+             <span>Status: Ready</span>
+          </div>
         </main>
 
-        {/* Right Sidebar: Properties & Styles */}
-        <aside className="w-80 border-l bg-card flex flex-col shrink-0">
-          <div className="h-12 border-b flex items-center px-4 justify-between">
-            <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-              <Settings2 className="w-3 h-3" /> Properties
-            </span>
-            {selectedElement && (
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => deleteElement(selectedElement.id)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            )}
+        {/* Right Sidebar: Inspector */}
+        <aside className="w-[320px] border-l bg-card flex flex-col shrink-0">
+          <div className="h-12 border-b border-border/50 flex items-center px-2">
+             <Tabs value={activeRightTab} onValueChange={setActiveRightTab} className="w-full">
+               <TabsList className="w-full bg-transparent h-10 p-0">
+                 <TabsTrigger value="design" className="flex-1 text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50">Design</TabsTrigger>
+                 <TabsTrigger value="inspect" className="flex-1 text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50">Code</TabsTrigger>
+               </TabsList>
+             </Tabs>
           </div>
 
           <ScrollArea className="flex-1">
             {!selectedElement ? (
-              <div className="p-8 text-center text-sm text-muted-foreground">
-                <MousePointer2 className="w-12 h-12 mx-auto mb-4 opacity-20" />
-                Select an element on the canvas to edit its properties
+              <div className="p-12 text-center text-sm text-muted-foreground h-full flex flex-col justify-center items-center gap-4 opacity-50">
+                <MousePointer2 className="w-10 h-10" />
+                <p className="max-w-[200px]">Select an element to inspect and modify properties</p>
               </div>
             ) : (
-              <div className="p-4 space-y-6">
-                {/* Element Type */}
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Type</label>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-muted/20 border text-sm font-medium">
-                    <Layers className="w-3 h-3 text-primary" /> {selectedElement.type.toUpperCase()}
-                  </div>
+              <div className="p-5 space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                {/* Header info */}
+                <div className="flex items-center justify-between">
+                   <div className="flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
+                        <Component className="w-4 h-4" />
+                      </div>
+                      <span className="font-bold text-xs uppercase tracking-widest">{selectedElement.type}</span>
+                   </div>
+                   <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => deleteElement(selectedElement.id)}>
+                      <Trash2 className="h-4 w-4" />
+                   </Button>
                 </div>
 
-                {/* Content Editing */}
-                {selectedElement.text !== undefined && (
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider flex items-center gap-1">
-                      <Type className="w-3 h-3" /> Text Content
-                    </label>
-                    <Input 
-                      value={selectedElement.text} 
-                      onChange={(e) => updateElement(selectedElement.id, { text: e.target.value })}
-                      className="text-sm bg-muted/10 border-muted"
-                    />
-                  </div>
-                )}
-
-                {selectedElement.src !== undefined && (
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider flex items-center gap-1">
-                      Image Source
-                    </label>
-                    <Input 
-                      value={selectedElement.src} 
-                      onChange={(e) => updateElement(selectedElement.id, { src: e.target.value })}
-                      className="text-sm bg-muted/10 border-muted"
-                    />
-                  </div>
-                )}
-
-                <Separator />
-
-                {/* Styling */}
+                {/* Content Section */}
                 <div className="space-y-4">
-                   <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider flex items-center gap-1">
-                      <Palette className="w-3 h-3" /> Visual Styles
-                    </label>
+                  <SectionTitle title="Content" icon={<Type className="w-3 h-3" />} />
+                  
+                  {selectedElement.text !== undefined && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Text</label>
+                      <Textarea 
+                        value={selectedElement.text} 
+                        onChange={(e) => updateElement(selectedElement.id, { text: e.target.value })}
+                        className="text-xs bg-muted/10 border-border/50 min-h-[80px]"
+                      />
+                    </div>
+                  )}
+
+                  {selectedElement.src !== undefined && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Image URL</label>
+                      <Input 
+                        value={selectedElement.src} 
+                        onChange={(e) => updateElement(selectedElement.id, { src: e.target.value })}
+                        className="text-xs h-9 bg-muted/10 border-border/50"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <Separator className="opacity-30" />
+
+                {/* Styling Section */}
+                <div className="space-y-6">
+                   <SectionTitle title="Appearance" icon={<Palette className="w-3 h-3" />} />
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] text-muted-foreground">Background</label>
+                        <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Background</label>
                         <div className="flex gap-2">
-                          <div className="w-8 h-8 rounded border cursor-pointer" style={{ backgroundColor: selectedElement.style?.backgroundColor || '#ffffff' }} />
+                          <input 
+                            type="color" 
+                            className="w-8 h-8 rounded border-0 bg-transparent cursor-pointer"
+                            value={selectedElement.style?.backgroundColor || '#ffffff'}
+                            onChange={(e) => updateStyle(selectedElement.id, 'backgroundColor', e.target.value)}
+                          />
                           <Input 
                             value={selectedElement.style?.backgroundColor || ''} 
-                            onChange={(e) => updateElement(selectedElement.id, { 
-                              style: { ...selectedElement.style, backgroundColor: e.target.value } 
-                            })}
-                            className="h-8 text-xs bg-muted/10"
+                            onChange={(e) => updateStyle(selectedElement.id, 'backgroundColor', e.target.value)}
+                            className="h-8 text-[10px] bg-muted/10 border-border/50 font-mono"
                           />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] text-muted-foreground">Text Color</label>
+                        <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Text Color</label>
                          <div className="flex gap-2">
-                          <div className="w-8 h-8 rounded border cursor-pointer" style={{ backgroundColor: selectedElement.style?.color || '#000000' }} />
+                          <input 
+                            type="color" 
+                            className="w-8 h-8 rounded border-0 bg-transparent cursor-pointer"
+                            value={selectedElement.style?.color || '#000000'}
+                            onChange={(e) => updateStyle(selectedElement.id, 'color', e.target.value)}
+                          />
                           <Input 
                             value={selectedElement.style?.color || ''} 
-                            onChange={(e) => updateElement(selectedElement.id, { 
-                              style: { ...selectedElement.style, color: e.target.value } 
-                            })}
-                            className="h-8 text-xs bg-muted/10"
+                            onChange={(e) => updateStyle(selectedElement.id, 'color', e.target.value)}
+                            className="h-8 text-[10px] bg-muted/10 border-border/50 font-mono"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <label className="text-[10px] text-muted-foreground flex items-center gap-1">
-                          <Maximize2 className="w-3 h-3" /> Padding (px)
-                        </label>
-                        <Input 
-                          value={selectedElement.style?.padding || ''} 
-                          onChange={(e) => updateElement(selectedElement.id, { 
-                            style: { ...selectedElement.style, padding: e.target.value } 
-                          })}
-                          className="h-8 text-xs bg-muted/10"
-                        />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                          <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter flex items-center gap-1">
+                            <Maximize2 className="w-3 h-3" /> Padding
+                          </label>
+                          <Input 
+                            value={selectedElement.style?.padding || ''} 
+                            onChange={(e) => updateStyle(selectedElement.id, 'padding', e.target.value)}
+                            className="h-8 text-xs bg-muted/10 border-border/50"
+                            placeholder="e.g. 20px"
+                          />
+                      </div>
+                      <div className="space-y-2">
+                          <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter flex items-center gap-1">
+                            Radius
+                          </label>
+                          <Input 
+                            value={selectedElement.style?.borderRadius || ''} 
+                            onChange={(e) => updateStyle(selectedElement.id, 'borderRadius', e.target.value)}
+                            className="h-8 text-xs bg-muted/10 border-border/50"
+                            placeholder="e.g. 8px"
+                          />
+                      </div>
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] text-muted-foreground">Class Names (Tailwind)</label>
+                      <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Layout Utility (Tailwind)</label>
                       <Textarea 
                         value={selectedElement.className || ''} 
                         onChange={(e) => updateElement(selectedElement.id, { className: e.target.value })}
-                        className="text-xs bg-muted/10 border-muted min-h-[80px]"
+                        className="text-[11px] bg-muted/10 border-border/50 min-h-[100px] leading-relaxed font-mono"
+                        placeholder="e.g. flex items-center justify-between..."
                       />
                     </div>
                 </div>
@@ -445,24 +501,52 @@ export default function EditorPage() {
   );
 }
 
+function SectionTitle({ title, icon }: { title: string, icon: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 mb-4">
+      <div className="p-1 rounded bg-muted/50">
+        {icon}
+      </div>
+      <span className="text-[11px] font-bold uppercase tracking-[0.2em]">{title}</span>
+    </div>
+  );
+}
+
 function LayerItem({ element, selectedId, onSelect, depth }: { element: UIComponent, selectedId: string | null, onSelect: (id: string) => void, depth: number }) {
   const isSelected = selectedId === element.id;
+  const [isOpen, setIsOpen] = useState(true);
+  const hasChildren = element.children && element.children.length > 0;
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-0.5">
       <div 
         className={cn(
-          "flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-xs transition-colors",
-          isSelected ? "bg-primary text-primary-foreground" : "hover:bg-muted/50"
+          "flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer text-xs transition-all duration-150 group",
+          isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-muted/50"
         )}
-        style={{ paddingLeft: `${(depth * 12) + 8}px` }}
+        style={{ paddingLeft: `${(depth * 16) + 12}px` }}
         onClick={() => onSelect(element.id)}
       >
-        <Layers className={cn("w-3 h-3", isSelected ? "text-primary-foreground" : "text-primary")} />
-        <span className="truncate">{element.type}</span>
+        {hasChildren ? (
+          <button 
+            onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
+            className="hover:bg-white/10 rounded"
+          >
+            {isOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+          </button>
+        ) : (
+          <div className="w-3" />
+        )}
+        <Layers className={cn("w-3.5 h-3.5", isSelected ? "text-primary-foreground" : "text-primary opacity-60 group-hover:opacity-100")} />
+        <span className="truncate font-medium">{element.type}</span>
       </div>
-      {element.children && element.children.map(child => (
-        <LayerItem key={child.id} element={child} selectedId={selectedId} onSelect={onSelect} depth={depth + 1} />
-      ))}
+      {hasChildren && isOpen && (
+        <div className="mt-0.5">
+          {element.children!.map(child => (
+            <LayerItem key={child.id} element={child} selectedId={selectedId} onSelect={onSelect} depth={depth + 1} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -471,14 +555,13 @@ function ElementRenderer({ component, selectedId, onSelect }: { component: UICom
   const isSelected = selectedId === component.id;
   const Tag = component.type as any;
   
-  // Clean up styles to match React's camelCase but we assume they might be in any format from AI
   const style = component.style || {};
 
   return (
     <Tag
       className={cn(
         component.className,
-        "relative",
+        "relative transition-all duration-200",
         isSelected ? "selected-element" : "hover-element"
       )}
       style={style}
