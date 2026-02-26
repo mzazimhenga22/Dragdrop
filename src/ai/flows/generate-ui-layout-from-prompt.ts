@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating initial website UI layouts and components
+ * @fileOverview A Genkit flow for generating React Native Expo layouts and components
  *               from natural language prompts.
  *
  * - generateUILayoutFromPrompt - A function that handles the UI layout generation process.
@@ -12,23 +12,22 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const UiComponentSchema = z.object({
-  type: z.string().describe('The type of UI component (e.g., "div", "h1", "p", "button", "img", "input", "a", "section", "header", "footer", "nav").'),
-  text: z.string().optional().describe('The text content of the component.'),
-  src: z.string().optional().describe('The source URL for image components.'),
-  href: z.string().optional().describe('The href for link or button components.'),
-  className: z.string().optional().describe('A string of CSS class names.'),
-  style: z.record(z.string(), z.string()).optional().describe('Inline CSS styles as a key-value pair object (e.g., { "backgroundColor": "#D54AF7", "padding": "1rem" }). Ensure font-family is "Inter" and property names are camelCase.'),
-  children: z.array(z.lazy(() => UiComponentSchema)).optional().describe('An array of child UI components.'),
-}).describe('Represents a single UI component.');
+  type: z.string().describe('The React Native component type (e.g., "View", "Text", "Image", "TouchableOpacity", "ScrollView", "TextInput", "SafeAreaView").'),
+  text: z.string().optional().describe('The text content for Text or Button components.'),
+  src: z.string().optional().describe('The source URL for Image components.'),
+  className: z.string().optional().describe('A string of Tailwind-style classes (compatible with native-wind/styled-components patterns).'),
+  style: z.record(z.string(), z.string()).optional().describe('React Native StyleProp properties as a key-value pair object (e.g., { "backgroundColor": "#D54AF7", "padding": "20" }). Use camelCase.'),
+  children: z.array(z.lazy(() => UiComponentSchema)).optional().describe('An array of child mobile components.'),
+}).describe('Represents a single React Native component.');
 
 const GenerateUILayoutFromPromptInputSchema = z.object({
-  prompt: z.string().describe('A natural language prompt describing the desired UI layout and components.'),
+  prompt: z.string().describe('A natural language prompt describing the desired mobile app layout.'),
 });
 export type GenerateUILayoutFromPromptInput = z.infer<typeof GenerateUILayoutFromPromptInputSchema>;
 
 const GenerateUILayoutFromPromptOutputSchema = z.object({
-  layout: z.array(UiComponentSchema).describe('An array of top-level UI components representing the overall page layout.'),
-}).describe('The generated UI layout and components in a structured JSON format.');
+  layout: z.array(UiComponentSchema).describe('An array of top-level React Native components representing the app screen.'),
+}).describe('The generated mobile UI layout in a structured JSON format.');
 export type GenerateUILayoutFromPromptOutput = z.infer<typeof GenerateUILayoutFromPromptOutputSchema>;
 
 
@@ -36,22 +35,18 @@ const generateUILayoutPrompt = ai.definePrompt({
   name: 'generateUILayoutPrompt',
   input: {schema: GenerateUILayoutFromPromptInputSchema},
   output: {schema: GenerateUILayoutFromPromptOutputSchema},
-  prompt: `You are an expert UI/UX designer and frontend developer. Your task is to generate a JSON representation of a website UI layout and its components based on the user's natural language prompt.
+  prompt: `You are an expert React Native and Expo mobile developer. Your task is to generate a JSON representation of a mobile app screen layout based on the user's prompt.
 
-The UI should follow these design guidelines for ForgeAI Studio:
-- **Theme**: Dark theme, modern, sophisticated, and creative 'studio' feel.
+The UI should follow these design guidelines for ForgeAI Studio (Mobile Edition):
+- **Components**: Use only valid React Native components: View, Text, Image, TouchableOpacity, ScrollView, TextInput, SafeAreaView.
+- **Theme**: Dark theme by default, modern, high-contrast.
 - **Primary color**: A vibrant purple (#D54AF7).
-- **Background color**: A very dark, subtle purple-gray (#201B22).
-- **Accent color**: A deep, striking indigo (#5538E0) for interactive elements and key actions.
-- **Font**: 'Inter' (sans-serif) for all text. Ensure 'fontFamily: "Inter"' is set in component styles.
-- **Icons**: Clean, minimalist, and geometric line icons. When referring to icons, use descriptive text or a placeholder like 'icon-name' in content or as a class.
-- **Layout**: Spacious and uncluttered layout with generous negative space, emphasizing the interactive canvas. Components should be organized intuitively.
-- **Animations**: Subtle, functional animations for user feedback (e.g., hover effects, selections). While you cannot generate animation code directly, design the layout to feel responsive and fluid.
+- **Background color**: A very dark purple-gray (#121014).
+- **Layout**: Mobile-first, vertical stacking, use Flexbox (React Native's default).
+- **Styling**: Provide styles in the 'style' object using React Native property names (camelCase). Values for margins/paddings should be numbers or strings where appropriate.
 
-Generate a complete, responsive, and aesthetically pleasing UI layout.
+Generate a complete, high-fidelity mobile app screen.
 The output MUST be a valid JSON object adhering strictly to the provided output schema.
-Think step-by-step to create the main layout sections (e.g., header, hero, features, footer) before populating them with individual components.
-Ensure that the 'style' object in each component uses camelCase for CSS properties.
 
 User Prompt: {{{prompt}}}
 `

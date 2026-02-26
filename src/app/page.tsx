@@ -3,7 +3,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
   Sparkles, 
@@ -39,6 +39,11 @@ const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), {
   loading: () => <div className="absolute inset-0 bg-black animate-pulse" />
 });
 
+const DesignShowcase3D = dynamic(() => import('@/components/design-showcase-3d'), { 
+  ssr: false,
+  loading: () => <div className="w-full max-w-6xl mx-auto h-[600px] bg-white/5 animate-pulse rounded-[3rem]" />
+});
+
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
@@ -65,6 +70,8 @@ export default function LandingPage() {
     mouseY.set(e.clientY - top);
   };
 
+  const backgroundGlow = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, hsla(var(--primary) / 0.15), transparent 80%)`;
+
   // Cinematic transforms
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
   
@@ -85,7 +92,10 @@ export default function LandingPage() {
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
   return (
-    <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[800vh]">
+    <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[800vh] selection:bg-primary/30">
+      {/* Background Vignette */}
+      <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
+      
       {/* Fixed Navigation with Refined Glassmorphism */}
       <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl backdrop-saturate-[1.8] border-b border-white/5">
         <div className="flex items-center gap-3">
@@ -146,12 +156,8 @@ export default function LandingPage() {
             ref={promptRef}
           >
             <motion.div 
-              className="absolute pointer-events-none -inset-20 bg-primary/20 blur-[100px] opacity-0 group-hover:opacity-60 transition-opacity"
-              style={{
-                left: mouseX,
-                top: mouseY,
-                transform: 'translate(-50%, -50%)',
-              }}
+              className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+              style={{ background: backgroundGlow }}
             />
             
             <div className="relative bg-white/5 backdrop-blur-3xl backdrop-saturate-[1.8] border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
@@ -216,57 +222,150 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* BENTO GRID FEATURES */}
-      <section className="relative z-[60] bg-[#020202] py-40 px-8">
+      {/* 3D DESIGN SHOWCASE */}
+      <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto space-y-20">
+          <div className="flex flex-col md:flex-row justify-between items-end gap-8">
+            <div className="space-y-4">
+              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Design Forge</h2>
+              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Browse & deploy conceptual 3D assets</p>
+            </div>
+            <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto">
+              Browse Full Library <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
+          </div>
+          <DesignShowcase3D />
+        </div>
+      </section>
+
+      {/* CAPABILITIES GALAXY - 10 NEW FEATURES */}
+      <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
+        <div className="max-w-7xl mx-auto space-y-32">
           <div className="text-center space-y-4">
-             <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Forge Capabilities</h2>
-             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Engineered for precision</p>
+             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Engine Capabilities</h2>
+             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">The architecture of absolute creation</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 h-full md:h-[800px]">
-            {/* Main Feature */}
-            <div className="md:col-span-2 md:row-span-2 bg-white/5 border border-white/10 rounded-[2rem] p-12 flex flex-col justify-between group overflow-hidden relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 auto-rows-[300px]">
+            {/* 1. Hyper-Core Engine (Double Wide & Tall) */}
+            <div className="md:col-span-2 md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-12 flex flex-col justify-between group overflow-hidden relative">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-700" />
               <div className="space-y-6 relative z-10">
-                <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center shadow-2xl shadow-primary/20">
                   <Cpu className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-4xl font-black uppercase tracking-tighter">Hyper-Core Engine</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter">Neural Layout Engine v4</h3>
                 <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
-                  Our proprietary neural architecture processes natural language at sub-millisecond speeds, generating optimized React components instantly.
+                  Transmute complex prompts into semantic layouts in under 400ms. Our proprietary LLM-to-DOM bridge ensures pixel-perfect reactivity.
                 </p>
               </div>
-              <div className="relative h-60 w-full bg-black/40 rounded-3xl border border-white/5 overflow-hidden p-6">
-                 {/* Visual simulation of code */}
-                 <div className="font-mono text-[10px] text-primary/50 space-y-2">
-                    <div className="animate-pulse">export function ForgeComponent() {'{'}</div>
-                    <div className="pl-4">return (</div>
-                    <div className="pl-8 text-white">&lt;div className="animate-float"&gt;</div>
-                    <div className="pl-12 text-secondary">Vision Transmuted</div>
-                    <div className="pl-8">&lt;/div&gt;</div>
-                    <div className="pl-4">)</div>
-                    <div>{'}'}</div>
-                 </div>
+              <div className="relative h-48 w-full bg-black/60 rounded-3xl border border-white/5 overflow-hidden p-6 font-mono text-[10px] text-primary/40">
+                <div className="animate-pulse">Analyzing visual hierarchy...</div>
+                <div className="mt-2 text-white/40">DONE: Component.tsx [8.4kb]</div>
+                <div className="mt-1 text-secondary/60">GEN: tailwind.config.ts</div>
               </div>
             </div>
 
-            {/* Sub Feature 1 */}
-            <div className="bg-white/5 border border-white/10 rounded-[2rem] p-8 space-y-4 flex flex-col justify-center items-center text-center group">
-               <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                 <Infinity className="w-6 h-6 text-secondary" />
-               </div>
-               <h4 className="text-xl font-bold uppercase tracking-tight">Infinite Scaling</h4>
-               <p className="text-sm text-muted-foreground">From a single page to a complex ecosystem, Forge handles the scale.</p>
+            {/* 2. Ghost Mode Collaboration */}
+            <div className="md:col-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-8 flex items-center gap-8 group overflow-hidden relative">
+              <div className="flex-1 space-y-4 relative z-10">
+                <h4 className="text-2xl font-black uppercase tracking-tight">Ghost Mode</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">Collaborate with AI agents that design alongside you in real-time, predicting your next move.</p>
+              </div>
+              <div className="w-32 h-32 rounded-full border-4 border-dashed border-primary/20 animate-spin-slow flex items-center justify-center shrink-0">
+                <MousePointer2 className="w-10 h-10 text-primary animate-bounce" />
+              </div>
             </div>
 
-            {/* Sub Feature 2 */}
-            <div className="bg-white/5 border border-white/10 rounded-[2rem] p-8 space-y-4 flex flex-col justify-center items-center text-center group">
+            {/* 3. Multi-Runtime Export */}
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
+               <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                 <Layers className="w-6 h-6 text-secondary" />
+               </div>
+               <div className="space-y-2">
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Poly-Export</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Direct export to Next.js, Angular, Flutter, and SwiftUI with optimized codebases.</p>
+               </div>
+            </div>
+
+            {/* 4. AI-Driven Accessibility */}
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
                <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
                  <Shield className="w-6 h-6 text-green-500" />
                </div>
-               <h4 className="text-xl font-bold uppercase tracking-tight">Encrypted Origin</h4>
-               <p className="text-sm text-muted-foreground">Your prompts and generations are protected by enterprise-grade security.</p>
+               <div className="space-y-2">
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Auto-ARIA</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Every component is automatically audited for WCAG 2.1 compliance and screen-reader readiness.</p>
+               </div>
+            </div>
+
+            {/* 5. Edge Rendering (Double Wide) */}
+            <div className="md:col-span-2 bg-gradient-to-r from-primary/10 to-secondary/10 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-center gap-4 group relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-8 opacity-20 group-hover:opacity-40 transition-opacity">
+                 <Globe className="w-24 h-24 text-primary" />
+               </div>
+               <h4 className="text-3xl font-black uppercase tracking-tight">Global Edge Preview</h4>
+               <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">Instantly preview your 3D scenes on a global edge network, ensuring zero-latency design reviews regardless of location.</p>
+            </div>
+
+            {/* 6. Semantic Tokenization */}
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
+               <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                 <Database className="w-6 h-6 text-orange-500" />
+               </div>
+               <div className="space-y-2">
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Deep Tokens</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Automatic generation of semantic design tokens from natural language descriptions.</p>
+               </div>
+            </div>
+
+            {/* 7. Version Time Machine */}
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
+               <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                 <Clock className="w-6 h-6 text-blue-500" />
+               </div>
+               <div className="space-y-2">
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Time Flux</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Scrub through the entire history of your forge with instant visual previews and branching.</p>
+               </div>
+            </div>
+
+            {/* 8. Visual Prompting (Double Tall) */}
+            <div className="md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-between group relative overflow-hidden">
+               <div className="space-y-6 relative z-10">
+                 <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center">
+                   <Box className="w-8 h-8 text-secondary" />
+                 </div>
+                 <h3 className="text-3xl font-black uppercase tracking-tighter">Vision-to-Scene</h3>
+                 <p className="text-sm text-muted-foreground leading-relaxed">
+                   Upload a screenshot or a sketch. Our vision model reconstructs the geometry, materials, and lighting in seconds.
+                 </p>
+               </div>
+               <div className="h-40 rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+                  <div className="w-full h-full bg-mesh opacity-30 group-hover:scale-110 transition-transform duration-1000" />
+               </div>
+            </div>
+
+            {/* 9. One-Click Deployment */}
+            <div className="md:col-span-2 bg-primary/5 border border-primary/20 rounded-[3rem] p-10 flex items-center justify-between group overflow-hidden relative">
+               <div className="space-y-4">
+                 <h4 className="text-3xl font-black uppercase tracking-tight text-primary">Instant Launch</h4>
+                 <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">Deploy directly to App Hosting or Vercel with a single click. No config files, no stress.</p>
+               </div>
+               <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center group-hover:rotate-12 transition-transform shadow-2xl shadow-primary/40">
+                 <Zap className="w-10 h-10 text-white fill-white" />
+               </div>
+            </div>
+
+            {/* 10. Forge Intelligence */}
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
+               <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                 <MessageSquare className="w-6 h-6 text-purple-500" />
+               </div>
+               <div className="space-y-2">
+                 <h4 className="text-xl font-bold uppercase tracking-tight text-white">Logic Forge</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Beyond UI: the AI generates complex state management and API integration logic automatically.</p>
+               </div>
             </div>
           </div>
         </div>

@@ -9,6 +9,8 @@ import { MotionValue } from 'framer-motion';
 
 function ForgeCore({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
   const meshRef = useRef<THREE.Mesh>(null);
+  const ring1Ref = useRef<THREE.Mesh>(null);
+  const ring2Ref = useRef<THREE.Mesh>(null);
   
   useFrame((state) => {
     const progress = scrollProgress.get();
@@ -19,32 +21,59 @@ function ForgeCore({ scrollProgress }: { scrollProgress: MotionValue<number> }) 
       const scale = 1 + progress * 0.8;
       meshRef.current.scale.set(scale, scale, scale);
     }
+
+    if (ring1Ref.current) {
+      ring1Ref.current.rotation.x = state.clock.getElapsedTime() * 0.5;
+      ring1Ref.current.rotation.y = state.clock.getElapsedTime() * 0.2;
+    }
+    if (ring2Ref.current) {
+      ring2Ref.current.rotation.z = state.clock.getElapsedTime() * 0.3;
+      ring2Ref.current.rotation.x = state.clock.getElapsedTime() * 0.4;
+    }
     
     // ADVANCED CAMERA PATHING
-    // Cinematic "fly-through" path
-    const targetZ = 5 - progress * 25; // Zooming deep into the scene
-    const targetX = Math.sin(progress * Math.PI * 2) * 2; // Oscillating side to side
-    const targetY = Math.cos(progress * Math.PI) * 1.5; // Slight vertical wave
+    // Cinematic "fly-through" path with banking
+    const targetZ = 5 - progress * 35; // Deeper zoom
+    const targetX = Math.sin(progress * Math.PI * 1.5) * 4; // Wider oscillation
+    const targetY = Math.cos(progress * Math.PI * 0.8) * 2; // More vertical range
     
-    state.camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.1);
-    state.camera.lookAt(0, 0, targetZ - 5); // Looking ahead into the path
+    const targetPos = new THREE.Vector3(targetX, targetY, targetZ);
+    state.camera.position.lerp(targetPos, 0.1);
+    
+    // Banking effect: roll the camera based on horizontal movement speed
+    const bank = -Math.sin(progress * Math.PI * 1.5) * 0.2;
+    state.camera.rotation.z = THREE.MathUtils.lerp(state.camera.rotation.z, bank, 0.05);
+    
+    state.camera.lookAt(0, 0, targetZ - 10); // Look further ahead
   });
 
   return (
-    <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
-      <Sphere ref={meshRef} args={[1.2, 128, 128]}>
-        <MeshDistortMaterial
-          color="#D54AF7"
-          attach="material"
-          distort={0.4}
-          speed={3}
-          roughness={0.05}
-          metalness={0.9}
-          emissive="#5538E0"
-          emissiveIntensity={0.6}
-        />
-      </Sphere>
-    </Float>
+    <group>
+      <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
+        <Sphere ref={meshRef} args={[1.2, 128, 128]}>
+          <MeshDistortMaterial
+            color="#D54AF7"
+            attach="material"
+            distort={0.4}
+            speed={3}
+            roughness={0.05}
+            metalness={0.9}
+            emissive="#5538E0"
+            emissiveIntensity={0.6}
+          />
+        </Sphere>
+      </Float>
+
+      {/* Orbital Rings */}
+      <mesh ref={ring1Ref} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2.5, 0.02, 16, 100]} />
+        <meshStandardMaterial color="#D54AF7" emissive="#D54AF7" emissiveIntensity={2} transparent opacity={0.5} />
+      </mesh>
+      <mesh ref={ring2Ref} rotation={[0, Math.PI / 4, 0]}>
+        <torusGeometry args={[3, 0.015, 16, 100]} />
+        <meshStandardMaterial color="#5538E0" emissive="#5538E0" emissiveIntensity={2} transparent opacity={0.3} />
+      </mesh>
+    </group>
   );
 }
 
