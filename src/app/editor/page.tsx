@@ -31,7 +31,11 @@ import {
   FileCode,
   Smartphone,
   Tablet,
-  Plus
+  Plus,
+  Wand2,
+  Box,
+  LayoutGrid,
+  Palette
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -135,7 +139,8 @@ export default function EditorPage() {
         type: f.path.endsWith('.tsx') ? 'screen' : 'logic'
       }));
 
-      setFiles(prev => [...prev.filter(f => ['package.json', 'app.json'].includes(f.path)), ...newFiles]);
+      // Keep configs, but add new screens
+      setFiles(prev => [...prev.filter(f => ['package.json', 'app.json', 'tsconfig.json'].includes(f.path)), ...newFiles]);
       setProjectName(result.projectName);
       updatePackageJson(result.dependencies);
       
@@ -163,11 +168,14 @@ export default function EditorPage() {
     addLog(`Integrating ${atomName}...`);
     
     try {
-      if (Object.keys(atomDeps).length > 0) updatePackageJson(atomDeps);
+      // Update package.json if the atom has dependencies
+      if (Object.keys(atomDeps).length > 0) {
+        updatePackageJson(atomDeps);
+      }
       
       const result = await refineUILayout({
         currentFileContent: activeFile.content,
-        refinementPrompt: `Add a ${atomName} component with appropriate styling and layout.`
+        refinementPrompt: `Add a ${atomName} component with appropriate styling and layout. Ensure it fits naturally in the UI.`
       });
 
       setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
@@ -190,13 +198,14 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
+      {/* Header */}
       <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0 z-50">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2 pr-4 border-r border-border/50">
              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
                <Zap className="w-5 h-5 text-white fill-white" />
              </div>
-             <span className="font-bold text-sm tracking-tight hidden lg:block uppercase">Forge Studio</span>
+             <span className="font-bold text-sm tracking-tight hidden lg:block uppercase text-primary">Forge Studio</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest px-2">{projectName}</span>
@@ -213,19 +222,21 @@ export default function EditorPage() {
           <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg" onClick={() => {
              const fullZip = files.map(f => `// FILE: ${f.path}\n${f.content}`).join('\n\n');
              navigator.clipboard.writeText(fullZip);
-             toast({ title: "Project Bundled", description: "Copied to clipboard." });
+             toast({ title: "Project Bundled", description: "All files copied as a virtual bundle." });
           }}>
-            <Download className="h-4 w-4 mr-2" /> Download
+            <Download className="h-4 w-4 mr-2" /> Bundle Project
           </Button>
         </div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
         <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b border-border/50 h-12">
             {[
               { id: 'ai', icon: <Sparkles className="w-3.5 h-3.5" /> },
-              { id: 'files', icon: <FolderOpen className="w-3.5 h-3.5" /> }
+              { id: 'files', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+              { id: 'theme', icon: <Palette className="w-3.5 h-3.5" /> }
             ].map(tab => (
               <Button 
                 key={tab.id}
@@ -245,18 +256,19 @@ export default function EditorPage() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
-                      <Github className="w-3 h-3" /> GitHub URL
+                      <Github className="w-3 h-3" /> GitHub Clone
                     </label>
                     <div className="flex gap-2">
-                      <Input placeholder="https://github.com/..." className="h-9 bg-muted/10 text-xs" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
+                      <Input placeholder="repo url..." className="h-9 bg-muted/10 text-xs" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
                       <Button size="sm" className="h-9 px-3" onClick={() => handleGenerate(true)} disabled={isGenerating}>Clone</Button>
                     </div>
                   </div>
                   
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">New App Vision</label>
-                    <Textarea placeholder="Describe your mobile app..." className="min-h-[120px] text-xs bg-muted/10" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mobile Vision</label>
+                    <Textarea placeholder="Describe your mobile app vision..." className="min-h-[120px] text-xs bg-muted/10" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
                     <Button className="w-full bg-primary h-11 font-bold" onClick={() => handleGenerate(false)} disabled={isGenerating}>
+                      {isGenerating ? <Cpu className="w-4 h-4 animate-spin mr-2" /> : <Sparkles className="w-4 h-4 mr-2" />}
                       {isGenerating ? "FORGING..." : "GENERATE PROJECT"}
                     </Button>
                   </div>
@@ -273,14 +285,16 @@ export default function EditorPage() {
                           e.dataTransfer.setData('atomName', item.name);
                           e.dataTransfer.setData('atomDeps', JSON.stringify(item.dep));
                         }}
-                        className="flex items-center gap-2 p-3 rounded-lg border border-border/50 bg-muted/5 hover:bg-primary/10 cursor-grab active:cursor-grabbing transition-all text-[10px] font-bold uppercase tracking-tight"
+                        className="flex items-center gap-2 p-3 rounded-lg border border-border/50 bg-muted/5 hover:bg-primary/10 cursor-grab active:cursor-grabbing transition-all text-[10px] font-bold uppercase tracking-tight group"
                       >
-                        <Plus className="w-3 h-3 text-primary" />
+                        <div className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                          <Plus className="w-3 h-3" />
+                        </div>
                         {item.name}
                       </div>
                     ))}
                   </div>
-                  <p className="text-[9px] text-muted-foreground italic text-center">Drag an atom onto the device to inject code</p>
+                  <p className="text-[9px] text-muted-foreground italic text-center">Drop on device to integrate via Gemini</p>
                 </div>
 
                 <div className="pt-4 border-t border-border/30">
@@ -294,7 +308,7 @@ export default function EditorPage() {
 
             {sidebarTab === 'files' && (
               <div className="p-4 space-y-4">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">File Tree</label>
+                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Project Files</label>
                 <div className="space-y-1">
                   {files.map(file => (
                     <div 
@@ -315,7 +329,8 @@ export default function EditorPage() {
           </ScrollArea>
         </aside>
 
-        <main className="flex-1 bg-[#161418] relative overflow-hidden flex flex-col">
+        {/* Main Canvas Area */}
+        <main className="flex-1 bg-[#0a0a0a] relative overflow-hidden flex flex-col">
           <div className="h-12 border-b bg-card/50 backdrop-blur-md flex items-center px-4 justify-between shrink-0">
              <div className="flex items-center gap-2">
                {DEVICE_PRESETS.map(device => (
@@ -323,7 +338,7 @@ export default function EditorPage() {
                     key={device.id} 
                     variant={selectedDeviceId === device.id ? 'secondary' : 'ghost'} 
                     size="sm" 
-                    className={cn("h-7 px-2 text-[10px]", selectedDeviceId === device.id && "bg-card text-primary")}
+                    className={cn("h-7 px-2 text-[10px]", selectedDeviceId === device.id && "bg-card text-primary shadow-sm")}
                     onClick={() => setSelectedDeviceId(device.id)}
                  >
                    {device.name}
@@ -335,7 +350,7 @@ export default function EditorPage() {
                </Button>
              </div>
              <div className="text-[10px] font-mono opacity-40">
-                {currentDevice.width} x {currentDevice.height}
+                {currentDevice.width} x {currentDevice.height} DP
              </div>
           </div>
 
@@ -352,32 +367,49 @@ export default function EditorPage() {
             {viewTab === 'design' && (
               <div 
                 className={cn(
-                  "bg-[#121014] shadow-2xl transition-all duration-500 rounded-[40px] border-[12px] border-[#333] relative overflow-hidden",
+                  "bg-[#121014] shadow-2xl transition-all duration-500 rounded-[48px] border-[12px] border-[#222] relative overflow-hidden flex flex-col items-center justify-center",
                   isGenerating && "opacity-50 grayscale"
                 )}
                 style={{ width: currentDevice.width, minHeight: currentDevice.height }}
               >
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-[#333] rounded-b-2xl z-50 flex items-center justify-center">
-                  <div className="w-12 h-1 bg-white/10 rounded-full" />
+                {/* Notch Mockup */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-[#222] rounded-b-2xl z-50 flex items-center justify-center">
+                  <div className="w-8 h-1 bg-white/5 rounded-full" />
                 </div>
-                <div className="relative w-full h-full p-8 flex flex-col items-center justify-center text-center gap-4">
+                
+                <div className="relative w-full h-full p-8 flex flex-col items-center justify-center text-center gap-6">
                   {isGenerating ? (
-                    <Cpu className="w-12 h-12 text-primary animate-spin" />
+                    <div className="relative">
+                      <Cpu className="w-16 h-16 text-primary animate-spin" />
+                      <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-secondary animate-bounce" />
+                    </div>
                   ) : (
-                    <MonitorSmartphone className="w-12 h-12 opacity-10" />
+                    <div className="space-y-6">
+                       <MonitorSmartphone className="w-20 h-20 mx-auto text-primary/20" />
+                       <div className="space-y-2">
+                         <p className="text-xs font-bold uppercase tracking-widest text-primary/60">
+                           {activeFile?.type === 'screen' ? `Preview: ${activeFile.name}` : 'Project Configuration'}
+                         </p>
+                         <p className="text-[10px] text-muted-foreground/60 max-w-[220px]">
+                           {activeFile?.type === 'screen' 
+                             ? "Gemini is managing the TypeScript logic for this screen. Drop atoms here to modify." 
+                             : "Open a .tsx screen from the file tree to preview design."}
+                         </p>
+                       </div>
+                    </div>
                   )}
-                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-30">
-                    {activeFile?.type === 'screen' ? `Preview: ${activeFile.name}` : 'Config View'}
-                  </p>
-                  <p className="text-[9px] text-muted-foreground/60 max-w-[200px]">
-                    Drop components here to integrate them into the screen via Gemini.
-                  </p>
+                  
+                  {isGenerating && (
+                    <p className="text-[10px] font-mono text-primary/80 animate-pulse">
+                      Synthesizing Visual Hierarchy...
+                    </p>
+                  )}
                 </div>
               </div>
             )}
 
             {viewTab === 'code' && (
-              <div className="w-full max-w-4xl h-full bg-[#121014] rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col">
+              <div className="w-full max-w-4xl h-[80vh] bg-[#0f0f0f] rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col">
                 <div className="h-10 border-b border-white/5 bg-white/5 flex items-center px-4 justify-between">
                    <div className="flex items-center gap-2">
                      <FileCode className="w-3 h-3 text-primary" />
@@ -386,33 +418,43 @@ export default function EditorPage() {
                    <Button variant="ghost" size="sm" className="h-7 text-xs text-primary" onClick={() => {
                       if (activeFile) {
                         navigator.clipboard.writeText(activeFile.content);
-                        toast({ title: "Copied", description: "Source code copied." });
+                        toast({ title: "Copied", description: "Source code copied to clipboard." });
                       }
-                   }}>Copy</Button>
+                   }}>Copy Code</Button>
                 </div>
                 <ScrollArea className="flex-1 p-6">
-                   <pre className="text-xs font-mono text-primary/80 whitespace-pre-wrap leading-relaxed">
-                     {activeFile ? activeFile.content : '// Select a file to edit'}
+                   <pre className="text-xs font-mono text-primary/80 whitespace-pre-wrap leading-relaxed selection:bg-primary/20">
+                     {activeFile ? activeFile.content : '// Select a file from the explorer to edit source'}
                    </pre>
                 </ScrollArea>
               </div>
             )}
             
             {viewTab === 'overview' && (
-              <div className="w-full max-w-6xl grid grid-cols-3 gap-8">
+              <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {files.filter(f => f.type === 'screen').map(screen => (
-                  <div key={screen.id} className="aspect-[9/16] bg-card border border-border/50 rounded-2xl overflow-hidden shadow-lg transition-all hover:border-primary/50 flex flex-col">
-                     <div className="p-3 border-b border-border/50 flex justify-between items-center">
-                       <span className="text-[10px] font-bold uppercase">{screen.name}</span>
-                       <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setActiveFileId(screen.id)}>
-                          <Eye className="w-3 h-3" />
+                  <div key={screen.id} className="aspect-[9/16] bg-card border border-border/50 rounded-3xl overflow-hidden shadow-xl transition-all hover:border-primary/50 flex flex-col group">
+                     <div className="p-4 border-b border-border/50 flex justify-between items-center bg-muted/20">
+                       <span className="text-[10px] font-bold uppercase tracking-tighter">{screen.name}</span>
+                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/10 hover:text-primary" onClick={() => setActiveFileId(screen.id)}>
+                          <Eye className="w-4 h-4" />
                        </Button>
                      </div>
-                     <div className="flex-1 flex items-center justify-center opacity-20">
-                       <Smartphone className="w-12 h-12" />
+                     <div className="flex-1 flex flex-col items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity gap-4">
+                       <Smartphone className="w-16 h-16" />
+                       <span className="text-[10px] font-mono">TSX MODULE</span>
                      </div>
                   </div>
                 ))}
+                
+                <Button 
+                  variant="outline" 
+                  className="aspect-[9/16] border-dashed border-2 flex flex-col gap-4 rounded-3xl hover:bg-primary/5 hover:border-primary/50 h-full"
+                  onClick={() => setSidebarTab('ai')}
+                >
+                  <Plus className="w-8 h-8 opacity-20" />
+                  <span className="text-[10px] font-bold uppercase opacity-20">Add New Screen</span>
+                </Button>
               </div>
             )}
           </div>

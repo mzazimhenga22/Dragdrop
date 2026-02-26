@@ -6,8 +6,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const maxDuration = 60;
-
 const RefineUILayoutInputSchema = z.object({
   currentFileContent: z.string().describe('The current content of the active file.'),
   refinementPrompt: z.string().describe('The refinement request.'),
@@ -26,11 +24,10 @@ const refineUILayoutPrompt = ai.definePrompt({
   prompt: `You are an expert React Native developer. Modify the provided TypeScript code based on the refinement request.
 
 Rules:
-- Keep existing code where possible.
+- Keep existing logic and imports where possible.
 - Update styles using StyleSheet.create.
-- Add or modify components like Camera, Video, or Blur if requested.
-- If the request is to "add" a component, find a logical place in the JSX and insert it.
-- Return the full updated code.
+- Ensure all components are correctly typed with React.FC.
+- If adding a native module (Camera, Video), include the correct Expo import.
 
 Current File Content:
 {{{currentFileContent}}}
