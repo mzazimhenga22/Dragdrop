@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 285 11% 7%;
+    --background: 285 11% 4%;
     --foreground: 0 0% 98%;
-    --card: 285 11% 10%;
+    --card: 285 11% 8%;
     --card-foreground: 0 0% 98%;
-    --popover: 285 11% 7%;
+    --popover: 285 11% 4%;
     --popover-foreground: 0 0% 98%;
     --primary: 289 91% 63%;
     --primary-foreground: 0 0% 100%;
     --secondary: 250 73% 55%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 285 5% 20%;
+    --muted: 285 5% 15%;
     --muted-foreground: 285 5% 65%;
     --accent: 250 73% 55%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 285 10% 18%;
-    --input: 285 10% 18%;
+    --border: 285 10% 12%;
+    --input: 285 10% 12%;
     --ring: 289 91% 63%;
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 }
 
@@ -33,11 +33,30 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased selection:bg-primary/30;
   }
 }
 
-/* Studio Canvas Grid */
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+}
+
+/* Cinematic Mesh Gradient */
+.bg-mesh {
+  background-image: 
+    radial-gradient(at 0% 0%, hsla(289, 91%, 63%, 0.15) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(250, 73%, 55%, 0.15) 0, transparent 50%),
+    radial-gradient(at 50% 100%, hsla(289, 91%, 63%, 0.1) 0, transparent 50%);
+}
+
 .canvas-grid {
   background-size: 60px 60px;
   background-image: 
@@ -57,10 +76,9 @@
   outline-offset: -1px;
 }
 
-/* Custom Scrollbars for Studio feel */
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
 }
 
 ::-webkit-scrollbar-track {
@@ -73,17 +91,14 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.4);
+  background: hsl(var(--primary) / 0.5);
 }
 
-/* Animations */
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
 }
 
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 4s ease infinite;
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
