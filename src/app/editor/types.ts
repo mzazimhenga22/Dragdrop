@@ -7,6 +7,20 @@ export interface VFile {
   type: 'screen' | 'config' | 'json' | 'logic' | 'native';
 }
 
+export interface Asset {
+  id: string;
+  name: string;
+  url: string;
+  type: 'image' | 'icon';
+}
+
+export interface ProjectTheme {
+  primary: string;
+  secondary: string;
+  background: string;
+  radius: number;
+}
+
 export interface DevicePreset {
   id: string;
   name: string;

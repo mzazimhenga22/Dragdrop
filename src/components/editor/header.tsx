@@ -2,8 +2,14 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Zap, Eye, Code2, Grid, Download } from 'lucide-react';
+import { Zap, Eye, Code2, Grid, Download, History, MonitorSmartphone, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
 
 interface HeaderProps {
   projectName: string;
@@ -20,21 +26,63 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle }: Hea
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
             <Zap className="w-5 h-5 text-white fill-white" />
           </div>
-          <span className="font-bold text-sm tracking-tight hidden lg:block uppercase text-primary">Forge Studio</span>
+          <span className="font-black text-xs tracking-tight hidden lg:block uppercase text-primary">Forge Studio</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest px-2">{projectName}</span>
+          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] px-2">{projectName}</span>
+          <div className="h-4 w-px bg-white/10" />
+          <span className="text-[9px] font-bold uppercase px-2 text-green-500/60 flex items-center gap-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-500" /> V1.0.4-BETA
+          </span>
         </div>
       </div>
 
       <div className="flex items-center gap-1 bg-muted/20 p-1 rounded-xl border border-border/50">
-        <Button variant={viewTab === 'design' ? 'secondary' : 'ghost'} size="sm" onClick={() => setViewTab('design')} className={cn("h-8 rounded-lg text-xs", viewTab === 'design' && "bg-card shadow-sm")}><Eye className="h-3.5 w-3.5 mr-2" /> Design</Button>
-        <Button variant={viewTab === 'code' ? 'secondary' : 'ghost'} size="sm" onClick={() => setViewTab('code')} className={cn("h-8 rounded-lg text-xs", viewTab === 'code' && "bg-card shadow-sm")}><Code2 className="h-3.5 w-3.5 mr-2" /> Code</Button>
-        <Button variant={viewTab === 'overview' ? 'secondary' : 'ghost'} size="sm" onClick={() => setViewTab('overview')} className={cn("h-8 rounded-lg text-xs", viewTab === 'overview' && "bg-card shadow-sm")}><Grid className="h-3.5 w-3.5 mr-2" /> Project</Button>
+        <Button 
+          variant={viewTab === 'design' ? 'secondary' : 'ghost'} 
+          size="sm" 
+          onClick={() => setViewTab('design')} 
+          className={cn("h-8 rounded-lg text-[10px] font-black uppercase px-4", viewTab === 'design' && "bg-card shadow-sm text-primary")}
+        >
+          <Eye className="h-3.5 w-3.5 mr-2" /> Design
+        </Button>
+        <Button 
+          variant={viewTab === 'code' ? 'secondary' : 'ghost'} 
+          size="sm" 
+          onClick={() => setViewTab('code')} 
+          className={cn("h-8 rounded-lg text-[10px] font-black uppercase px-4", viewTab === 'code' && "bg-card shadow-sm text-primary")}
+        >
+          <Code2 className="h-3.5 w-3.5 mr-2" /> Code
+        </Button>
+        <Button 
+          variant={viewTab === 'overview' ? 'secondary' : 'ghost'} 
+          size="sm" 
+          onClick={() => setViewTab('overview')} 
+          className={cn("h-8 rounded-lg text-[10px] font-black uppercase px-4", viewTab === 'overview' && "bg-card shadow-sm text-primary")}
+        >
+          <Grid className="h-3.5 w-3.5 mr-2" /> Architecture
+        </Button>
       </div>
 
       <div className="flex items-center gap-3">
-        <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg" onClick={onBundle}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-9 w-9 border border-white/5">
+              <History className="w-4 h-4 opacity-50" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 bg-black border-white/10">
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest">Snapshot: Initial Prompt</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest">Snapshot: Auth Integration</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-40">Load Backup...</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button variant="outline" size="sm" className="h-9 px-4 border-white/10 rounded-lg text-[10px] font-black uppercase">
+          <Share2 className="w-4 h-4 mr-2" /> Share
+        </Button>
+
+        <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg text-[10px] font-black uppercase" onClick={onBundle}>
           <Download className="h-4 w-4 mr-2" /> Bundle Project
         </Button>
       </div>

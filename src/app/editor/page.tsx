@@ -1,22 +1,26 @@
+
 "use client";
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { generateProjectFromPrompt } from '@/ai/flows/generate-ui-layout-from-prompt';
 import { refineUILayout } from '@/ai/flows/refine-ui-layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Sparkles, FolderOpen, Palette } from 'lucide-react';
+import { Sparkles, FolderOpen, Palette, Image as ImageIcon, Settings, History, Command as CommandIcon, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-import { VFile, DEVICE_PRESETS } from './types';
+import { VFile, DEVICE_PRESETS, Asset, ProjectTheme } from './types';
 import { EditorHeader } from '@/components/editor/header';
 import { SidebarAI } from '@/components/editor/sidebar-ai';
 import { SidebarFiles } from '@/components/editor/sidebar-files';
+import { SidebarTheme } from '@/components/editor/sidebar-theme';
+import { SidebarAssets } from '@/components/editor/sidebar-assets';
 import { DeviceControls } from '@/components/editor/device-controls';
 import { CanvasDesign } from '@/components/editor/canvas-design';
 import { CanvasCode } from '@/components/editor/canvas-code';
 import { CanvasOverview } from '@/components/editor/canvas-overview';
+import { CommandPalette } from '@/components/editor/command-palette';
 
 export default function EditorPage() {
   const { toast } = useToast();
@@ -40,11 +44,19 @@ export default function EditorPage() {
     { id: 'app-json', name: 'app.json', path: 'app.json', type: 'json', content: JSON.stringify({ expo: { name: "New App", slug: "new-app", version: "1.0.0", sdkVersion: "55.0.0" } }, null, 2) }
   ]);
   const [activeFileId, setActiveFileId] = useState<string | null>('pkg');
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [theme, setTheme] = useState<ProjectTheme>({
+    primary: '#D54AF7',
+    secondary: '#5538E0',
+    background: '#0a0a0a',
+    radius: 12
+  });
   
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview'>('design');
-  const [sidebarTab, setSidebarTab] = useState<'ai' | 'files' | 'theme'>('ai');
+  const [sidebarTab, setSidebarTab] = useState<'ai' | 'files' | 'theme' | 'assets'>('ai');
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
   
@@ -53,7 +65,18 @@ export default function EditorPage() {
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
 
-  const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-9), `[${new Date().toLocaleTimeString()}] ${msg}`]);
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setIsCommandOpen((open) => !open);
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
+
+  const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
   const updatePackageJson = useCallback((newDeps: Record<string, string>) => {
     setFiles(prev => prev.map(f => {
@@ -120,6 +143,24 @@ export default function EditorPage() {
     }
   };
 
+  const handleRefine = async (refinement: string) => {
+    if (!activeFile) return;
+    setIsGenerating(true);
+    addLog(`Refining ${activeFile.name}...`);
+    try {
+      const result = await refineUILayout({
+        currentFileContent: activeFile.content,
+        refinementPrompt: refinement
+      });
+      setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
+      addLog("Refinement complete.");
+    } catch (err) {
+      addLog("ERROR: Refinement failed.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleRefineWithAtom = async (atomName: string, atomDeps: Record<string, string>) => {
     if (!activeFile) {
       toast({ variant: "destructive", title: "Select a File", description: "Open a source file to refine." });
@@ -159,7 +200,7 @@ export default function EditorPage() {
   };
 
   return (
-    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
+    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body">
       <EditorHeader 
         projectName={projectName} 
         viewTab={viewTab} 
@@ -167,26 +208,31 @@ export default function EditorPage() {
         onBundle={() => {
           const fullZip = files.map(f => `// FILE: ${f.path}\n${f.content}`).join('\n\n');
           navigator.clipboard.writeText(fullZip);
-          toast({ title: "Project Bundled", description: "Files copied." });
+          toast({ title: "Project Bundled", description: "Files copied to clipboard." });
         }}
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
+        <aside className="w-[320px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b border-border/50 h-12">
             {[
-              { id: 'ai', icon: <Sparkles className="w-3.5 h-3.5" /> },
-              { id: 'files', icon: <FolderOpen className="w-3.5 h-3.5" /> },
-              { id: 'theme', icon: <Palette className="w-3.5 h-3.5" /> }
+              { id: 'ai', icon: <Sparkles className="w-4 h-4" />, label: 'Forge' },
+              { id: 'files', icon: <FolderOpen className="w-4 h-4" />, label: 'Files' },
+              { id: 'theme', icon: <Palette className="w-4 h-4" />, label: 'Branding' },
+              { id: 'assets', icon: <ImageIcon className="w-4 h-4" />, label: 'Assets' }
             ].map(tab => (
               <Button 
                 key={tab.id}
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setSidebarTab(tab.id as any)} 
-                className={cn("h-10 w-full rounded-none transition-all", sidebarTab === tab.id && "text-primary border-b-2 border-primary bg-primary/5")}
+                className={cn(
+                  "h-12 w-full rounded-none flex flex-col gap-1 transition-all", 
+                  sidebarTab === tab.id ? "text-primary border-b-2 border-primary bg-primary/5" : "text-muted-foreground opacity-60 hover:opacity-100"
+                )}
               >
                 {tab.icon}
+                <span className="text-[8px] uppercase font-black tracking-widest">{tab.label}</span>
               </Button>
             ))}
           </div>
@@ -203,10 +249,28 @@ export default function EditorPage() {
             {sidebarTab === 'files' && (
               <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={setActiveFileId} />
             )}
+            {sidebarTab === 'theme' && (
+              <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleRefine(`Update project branding to use primary color ${theme.primary} and border radius ${theme.radius}px.`)} />
+            )}
+            {sidebarTab === 'assets' && (
+              <SidebarAssets assets={assets} onGenerate={() => {
+                 setAssets(prev => [...prev, { id: Math.random().toString(), name: 'AI Image', url: `https://picsum.photos/seed/${Math.random()}/600/400`, type: 'image' }]);
+              }} />
+            )}
           </ScrollArea>
+          
+          <div className="p-4 border-t border-border/50 flex items-center justify-between bg-muted/20">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-[10px] font-bold uppercase opacity-40">Gemini 2.5 Flash Online</span>
+            </div>
+            <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md" onClick={() => setIsCommandOpen(true)}>
+              <CommandIcon className="w-3.5 h-3.5 opacity-50" />
+            </Button>
+          </div>
         </aside>
 
-        <main className="flex-1 bg-[#0a0a0a] relative overflow-hidden flex flex-col">
+        <main className="flex-1 bg-[#050505] relative overflow-hidden flex flex-col">
           <DeviceControls 
             selectedDeviceId={selectedDeviceId} setSelectedDeviceId={setSelectedDeviceId}
             isLandscape={isLandscape} setIsLandscape={setIsLandscape}
@@ -226,8 +290,21 @@ export default function EditorPage() {
               <CanvasOverview files={files} setActiveFileId={setActiveFileId} onAddModule={() => setSidebarTab('ai')} />
             )}
           </div>
+          
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50">
+             <div className="flex items-center gap-2 px-4 py-2 bg-black/60 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl">
+               <Search className="w-3.5 h-3.5 text-muted-foreground" />
+               <input 
+                 placeholder="Quick Refinement... (Ctrl+K)" 
+                 className="bg-transparent border-none text-xs w-64 focus:ring-0 text-white"
+                 onKeyDown={(e) => e.key === 'Enter' && handleRefine((e.target as HTMLInputElement).value)}
+               />
+             </div>
+          </div>
         </main>
       </div>
+      
+      <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} onAction={(a) => addLog(`Running command: ${a}`)} />
     </div>
   );
 }
