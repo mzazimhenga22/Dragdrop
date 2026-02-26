@@ -28,7 +28,14 @@ import {
   Square,
   Wand2,
   Camera as CameraIcon,
-  Video as VideoIcon
+  Video as VideoIcon,
+  Plus,
+  Tablet,
+  Layout,
+  Rows,
+  Columns,
+  CreditCard,
+  Apple
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -44,6 +51,24 @@ interface MobileComponent {
   children?: MobileComponent[];
 }
 
+interface DevicePreset {
+  id: string;
+  name: string;
+  platform: 'apple' | 'android';
+  width: number;
+  height: number;
+  icon: any;
+}
+
+const DEVICE_PRESETS: DevicePreset[] = [
+  { id: 'iphone-15', name: 'iPhone 15', platform: 'apple', width: 375, height: 812, icon: PhoneIcon },
+  { id: 'iphone-15-max', name: '15 Pro Max', platform: 'apple', width: 430, height: 932, icon: PhoneIcon },
+  { id: 'ipad-mini', name: 'iPad Mini', platform: 'apple', width: 576, height: 812, icon: Tablet },
+  { id: 'pixel-8', name: 'Pixel 8', platform: 'android', width: 412, height: 915, icon: PhoneIcon },
+  { id: 's24-ultra', name: 'S24 Ultra', platform: 'android', width: 384, height: 854, icon: PhoneIcon },
+  { id: 'pixel-tablet', name: 'Pixel Tablet', platform: 'android', width: 800, height: 500, icon: Tablet },
+];
+
 export default function EditorPage() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState('');
@@ -52,9 +77,13 @@ export default function EditorPage() {
   const [isRefining, setIsRefining] = useState(false);
   const [layout, setLayout] = useState<MobileComponent[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
-  const [viewportWidth, setViewportWidth] = useState<'mobile' | 'tablet'>('mobile');
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [viewTab, setViewTab] = useState<'design' | 'code'>('design');
   
+  const currentDevice = useMemo(() => 
+    DEVICE_PRESETS.find(d => d.id === selectedDeviceId) || DEVICE_PRESETS[0]
+  , [selectedDeviceId]);
+
   const addIds = (items: any[]): MobileComponent[] => {
     return items.map((item) => ({
       ...item,
@@ -126,6 +155,39 @@ export default function EditorPage() {
       });
     };
     setLayout(updateRecursive(layout));
+  };
+
+  const addElement = (type: string, defaults: Partial<MobileComponent> = {}) => {
+    const newElement: MobileComponent = {
+      id: Math.random().toString(36).substr(2, 9),
+      type,
+      style: { 
+        padding: 16, 
+        backgroundColor: type === 'View' ? 'transparent' : (type === 'Text' ? 'transparent' : '#222'),
+        color: type === 'Text' ? '#fff' : undefined,
+        ...defaults.style 
+      },
+      text: defaults.text,
+      src: defaults.src,
+      children: [],
+    };
+
+    if (selectedElementId) {
+      const addToSelected = (elements: MobileComponent[]): MobileComponent[] => {
+        return elements.map(el => {
+          if (el.id === selectedElementId) {
+            return { ...el, children: [...(el.children || []), newElement] };
+          }
+          if (el.children) return { ...el, children: addToSelected(el.children) };
+          return el;
+        });
+      };
+      setLayout(addToSelected(layout));
+    } else {
+      setLayout([...layout, newElement]);
+    }
+    setSelectedElementId(newElement.id);
+    toast({ title: `Added ${type}`, description: `New ${type} atom added to canvas.` });
   };
 
   const updateStyle = (id: string, styleKey: string, value: any) => {
@@ -269,18 +331,26 @@ ${serializeStyles(layout)}
                 <div className="space-y-6 pb-6">
                   <div className="space-y-3">
                     <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Generate Screen</label>
-                    <Textarea 
-                      placeholder="e.g. A social video app with a vertical scroll of videos and a camera button..." 
-                      className="min-h-[120px] resize-none bg-muted/10 border-border/50 text-sm"
-                      value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
-                    />
+                    <div className="relative group">
+                      <Textarea 
+                        placeholder="e.g. A social video app with a vertical scroll of videos and a camera button..." 
+                        className="min-h-[120px] resize-none bg-muted/10 border-border/50 text-sm focus:ring-primary/20"
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                      />
+                      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity rounded-md" />
+                    </div>
                     <Button 
-                      className="w-full bg-primary hover:bg-primary/90 h-11 font-bold rounded-xl" 
+                      className="w-full bg-primary hover:bg-primary/90 h-11 font-bold rounded-xl shadow-lg shadow-primary/20" 
                       onClick={handleGenerate}
                       disabled={isGenerating || !prompt}
                     >
-                      {isGenerating ? "FORGING..." : "GENERATE"}
+                      {isGenerating ? (
+                        <div className="flex items-center gap-2">
+                          <Zap className="w-4 h-4 animate-pulse fill-white" />
+                          <span>FORGING...</span>
+                        </div>
+                      ) : "GENERATE"}
                     </Button>
                   </div>
 
@@ -306,22 +376,31 @@ ${serializeStyles(layout)}
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-border/30">
-                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Expo Atoms</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Expo Atoms</label>
+                      <span className="text-[8px] opacity-40 uppercase font-black">Click to add</span>
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       {[
-                        { name: 'View', icon: <Square className="w-4 h-4" /> },
-                        { name: 'Text', icon: <Type className="w-4 h-4" /> },
-                        { name: 'Image', icon: <ImageIcon className="w-4 h-4" /> },
-                        { name: 'Camera', icon: <CameraIcon className="w-4 h-4" /> },
-                        { name: 'Video', icon: <VideoIcon className="w-4 h-4" /> },
-                        { name: 'Button', icon: <MousePointer2 className="w-4 h-4" /> },
+                        { name: 'Row', icon: <Rows className="w-4 h-4" />, type: 'View', style: { flexDirection: 'row', alignItems: 'center', gap: 12 } },
+                        { name: 'Column', icon: <Columns className="w-4 h-4" />, type: 'View', style: { flexDirection: 'column', gap: 12 } },
+                        { name: 'Container', icon: <Square className="w-4 h-4" />, type: 'View', style: { padding: 20, backgroundColor: '#1e1e1e', borderRadius: 12 } },
+                        { name: 'Text', icon: <Type className="w-4 h-4" />, type: 'Text', text: 'New Text Element' },
+                        { name: 'Image', icon: <ImageIcon className="w-4 h-4" />, type: 'Image', src: 'https://picsum.photos/seed/1/400/300', style: { height: 200, width: '100%', borderRadius: 16 } },
+                        { name: 'Button', icon: <MousePointer2 className="w-4 h-4" />, type: 'TouchableOpacity', style: { padding: 16, backgroundColor: '#D54AF7', borderRadius: 12, alignItems: 'center' }, text: 'Click Me' },
+                        { name: 'Card', icon: <CreditCard className="w-4 h-4" />, type: 'View', style: { padding: 16, backgroundColor: '#222', borderRadius: 16, borderLeftWidth: 4, borderLeftColor: '#D54AF7' } },
+                        { name: 'Camera', icon: <CameraIcon className="w-4 h-4" />, type: 'Camera' },
                       ].map(item => (
-                        <div key={item.name} className="flex flex-col items-center justify-center p-3 rounded-xl border border-border/50 bg-muted/5 hover:bg-muted/10 transition-all">
-                          <div className="w-8 h-8 rounded-lg bg-muted/10 flex items-center justify-center mb-1">
+                        <button 
+                          key={item.name} 
+                          onClick={() => addElement(item.type, item)}
+                          className="flex flex-col items-center justify-center p-3 rounded-xl border border-border/50 bg-muted/5 hover:bg-muted/10 hover:border-primary/50 transition-all active:scale-95"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-muted/10 flex items-center justify-center mb-1 text-primary">
                             {item.icon}
                           </div>
                           <span className="text-[9px] font-bold uppercase tracking-tighter opacity-70">{item.name}</span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -331,65 +410,123 @@ ${serializeStyles(layout)}
 
             <TabsContent value="layers" className="flex-1 overflow-auto p-2">
               <ScrollArea className="h-full">
-                {layout.map(el => (
-                  <LayerItem key={el.id} element={el} selectedId={selectedElementId} onSelect={setSelectedElementId} depth={0} />
-                ))}
+                {layout.length > 0 ? (
+                  layout.map(el => (
+                    <LayerItem key={el.id} element={el} selectedId={selectedElementId} onSelect={setSelectedElementId} depth={0} />
+                  ))
+                ) : (
+                  <div className="p-8 text-center text-xs text-muted-foreground/40 font-bold uppercase tracking-widest mt-20">
+                    Canvas is empty
+                  </div>
+                )}
               </ScrollArea>
             </TabsContent>
           </Tabs>
         </aside>
 
-        <main className="flex-1 bg-[#1A161C] relative overflow-auto p-12 canvas-grid flex justify-center items-start">
-          {viewTab === 'design' ? (
-            <div 
-              className={cn(
-                "bg-white shadow-[0_0_100px_rgba(0,0,0,0.5)] transition-all duration-500 min-h-[812px] origin-top rounded-[40px] border-[12px] border-[#333] relative overflow-hidden",
-                viewportWidth === 'mobile' && "w-[375px]",
-                viewportWidth === 'tablet' && "w-[500px]"
-              )}
-              onClick={() => setSelectedElementId(null)}
-            >
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-[#333] rounded-b-2xl z-50 flex items-center justify-center">
-                <div className="w-12 h-1 bg-white/20 rounded-full" />
-              </div>
+        <main className="flex-1 bg-[#1A161C] relative overflow-hidden flex flex-col">
+          {/* DEVICE PRESET SELECTOR */}
+          <div className="h-14 border-b bg-card/50 backdrop-blur-md flex items-center px-4 justify-between shrink-0">
+             <div className="flex items-center gap-2">
+               <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mr-4">Viewport</span>
+               
+               <div className="flex bg-muted/30 p-1 rounded-lg border border-white/5 gap-1">
+                 {DEVICE_PRESETS.filter(d => d.platform === 'apple').map(device => (
+                   <Button 
+                    key={device.id} 
+                    variant={selectedDeviceId === device.id ? 'secondary' : 'ghost'} 
+                    size="sm" 
+                    className={cn("h-7 px-2 text-[10px] rounded", selectedDeviceId === device.id && "bg-card shadow-sm text-primary")}
+                    onClick={() => setSelectedDeviceId(device.id)}
+                   >
+                     <Apple className="w-3 h-3 mr-1" /> {device.name}
+                   </Button>
+                 ))}
+               </div>
 
-              <div className="relative w-full h-full min-h-[790px] pt-10 text-black overflow-y-auto bg-[#121014] pb-20">
-                {layout.length > 0 ? (
-                  layout.map(comp => (
-                    <MobileRenderer 
-                      key={comp.id} 
-                      component={comp} 
-                      selectedId={selectedElementId} 
-                      onSelect={(e, id) => {
-                        e.stopPropagation();
-                        setSelectedElementId(id);
-                      }} 
-                    />
-                  ))
-                ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-6">
-                     <Zap className="w-10 h-10 text-primary animate-pulse" />
-                     <p className="text-center text-sm px-10 font-medium">Describe your vision to begin forging.</p>
-                  </div>
+               <div className="flex bg-muted/30 p-1 rounded-lg border border-white/5 gap-1 ml-2">
+                 {DEVICE_PRESETS.filter(d => d.platform === 'android').map(device => (
+                   <Button 
+                    key={device.id} 
+                    variant={selectedDeviceId === device.id ? 'secondary' : 'ghost'} 
+                    size="sm" 
+                    className={cn("h-7 px-2 text-[10px] rounded", selectedDeviceId === device.id && "bg-card shadow-sm text-primary")}
+                    onClick={() => setSelectedDeviceId(device.id)}
+                   >
+                     <PhoneIcon className="w-3 h-3 mr-1" /> {device.name}
+                   </Button>
+                 ))}
+               </div>
+             </div>
+
+             <div className="flex items-center gap-4">
+                <span className="text-[10px] font-mono opacity-50">{currentDevice.width} x {currentDevice.height}</span>
+                <div className="flex items-center gap-2 text-[10px] text-primary bg-primary/10 px-2 py-1 rounded border border-primary/20">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                  Live Preview
+                </div>
+             </div>
+          </div>
+
+          <div className="flex-1 relative overflow-auto p-12 canvas-grid flex justify-center items-start">
+            {viewTab === 'design' ? (
+              <div 
+                className={cn(
+                  "bg-white shadow-[0_0_100px_rgba(0,0,0,0.5)] transition-all duration-500 origin-top rounded-[40px] border-[12px] border-[#333] relative overflow-hidden",
                 )}
+                style={{ 
+                  width: currentDevice.width, 
+                  minHeight: currentDevice.height,
+                  borderRadius: currentDevice.platform === 'apple' ? '48px' : '24px'
+                }}
+                onClick={() => setSelectedElementId(null)}
+              >
+                {/* Notch Mockup */}
+                <div className={cn(
+                  "absolute top-0 left-1/2 -translate-x-1/2 bg-[#333] z-50 flex items-center justify-center",
+                  currentDevice.platform === 'apple' ? "w-40 h-8 rounded-b-2xl" : "w-24 h-6 rounded-b-xl"
+                )}>
+                  <div className="w-12 h-1 bg-white/20 rounded-full" />
+                </div>
+
+                <div className="relative w-full h-full min-h-[790px] pt-12 text-black overflow-y-auto bg-[#121014] pb-20">
+                  {layout.length > 0 ? (
+                    layout.map(comp => (
+                      <MobileRenderer 
+                        key={comp.id} 
+                        component={comp} 
+                        selectedId={selectedElementId} 
+                        onSelect={(e, id) => {
+                          e.stopPropagation();
+                          setSelectedElementId(id);
+                        }} 
+                      />
+                    ))
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-6">
+                       <Zap className="w-10 h-10 text-primary animate-pulse" />
+                       <p className="text-center text-sm px-10 font-medium">Describe your vision or add atoms to begin forging.</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="w-full max-w-4xl h-full bg-[#121014] rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col">
-              <div className="h-10 border-b border-white/5 bg-white/5 flex items-center px-4 justify-between">
-                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">App.js Output</span>
-                 <Button variant="ghost" size="sm" className="h-7 text-xs text-primary" onClick={() => {
-                   navigator.clipboard.writeText(generatedCode);
-                   toast({ title: "Copied", description: "Code copied to clipboard." });
-                 }}>Copy Code</Button>
+            ) : (
+              <div className="w-full max-w-4xl h-full bg-[#121014] rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col">
+                <div className="h-10 border-b border-white/5 bg-white/5 flex items-center px-4 justify-between">
+                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">App.js Output</span>
+                   <Button variant="ghost" size="sm" className="h-7 text-xs text-primary" onClick={() => {
+                     navigator.clipboard.writeText(generatedCode);
+                     toast({ title: "Copied", description: "Code copied to clipboard." });
+                   }}>Copy Code</Button>
+                </div>
+                <ScrollArea className="flex-1 p-6">
+                   <pre className="text-xs font-mono text-primary/80 whitespace-pre-wrap leading-relaxed">
+                     {generatedCode}
+                   </pre>
+                </ScrollArea>
               </div>
-              <ScrollArea className="flex-1 p-6">
-                 <pre className="text-xs font-mono text-primary/80 whitespace-pre-wrap leading-relaxed">
-                   {generatedCode}
-                 </pre>
-              </ScrollArea>
-            </div>
-          )}
+            )}
+          </div>
         </main>
 
         <aside className="w-[320px] border-l bg-card flex flex-col shrink-0">
@@ -406,8 +543,11 @@ ${serializeStyles(layout)}
             ) : (
               <div className="p-5 space-y-8">
                 <div className="flex items-center justify-between">
-                   <span className="font-bold text-xs uppercase tracking-widest text-primary">{selectedElement.type}</span>
-                   <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteElement(selectedElement.id)}>
+                   <div className="flex items-center gap-2">
+                     <span className="font-bold text-xs uppercase tracking-widest text-primary">{selectedElement.type}</span>
+                     <span className="text-[8px] font-mono opacity-40">#{selectedElement.id}</span>
+                   </div>
+                   <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => deleteElement(selectedElement.id)}>
                       <Trash2 className="h-4 w-4" />
                    </Button>
                 </div>
@@ -500,6 +640,16 @@ ${serializeStyles(layout)}
                           />
                       </div>
                     </div>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] text-muted-foreground uppercase font-bold">Gap</label>
+                      <Input 
+                        value={selectedElement.style?.gap || ''} 
+                        onChange={(e) => updateStyle(selectedElement.id, 'gap', parseInt(e.target.value) || 0)}
+                        className="h-8 text-xs bg-muted/10"
+                        placeholder="px"
+                      />
+                    </div>
                 </div>
               </div>
             )}
@@ -513,7 +663,7 @@ ${serializeStyles(layout)}
 function SectionTitle({ title, icon }: { title: string, icon: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 mb-4 border-b border-border/30 pb-2">
-      <div className="p-1 rounded bg-muted/50">{icon}</div>
+      <div className="p-1 rounded bg-muted/50 text-primary">{icon}</div>
       <span className="text-[10px] font-bold uppercase tracking-widest">{title}</span>
     </div>
   );
@@ -528,7 +678,7 @@ function LayerItem({ element, selectedId, onSelect, depth }: { element: MobileCo
     <div className="space-y-0.5">
       <div 
         className={cn(
-          "flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer text-xs transition-all",
+          "flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer text-xs transition-all group",
           isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-muted/50"
         )}
         style={{ paddingLeft: `${(depth * 16) + 12}px` }}
@@ -539,8 +689,9 @@ function LayerItem({ element, selectedId, onSelect, depth }: { element: MobileCo
             {isOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
           </button>
         ) : <div className="w-3" />}
-        <Box className={cn("w-3.5 h-3.5", isSelected ? "text-primary-foreground" : "text-primary opacity-60")} />
+        <Box className={cn("w-3.5 h-3.5", isSelected ? "text-primary-foreground" : "text-primary opacity-60 group-hover:opacity-100")} />
         <span className="truncate font-medium">{element.type}</span>
+        <span className="ml-auto text-[8px] opacity-20 group-hover:opacity-40 font-mono">#{element.id.substr(0, 3)}</span>
       </div>
       {hasChildren && isOpen && (
         <div className="mt-0.5">
