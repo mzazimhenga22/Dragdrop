@@ -35,7 +35,9 @@ import {
   Wand2,
   Box,
   LayoutGrid,
-  Palette
+  Palette,
+  Terminal,
+  Cpu as NativeIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -45,7 +47,7 @@ interface VFile {
   name: string;
   path: string;
   content: string;
-  type: 'screen' | 'config' | 'json' | 'logic';
+  type: 'screen' | 'config' | 'json' | 'logic' | 'native';
 }
 
 interface DevicePreset {
@@ -131,13 +133,20 @@ export default function EditorPage() {
         cloneContext: isClone ? githubUrl : undefined
       });
       
-      const newFiles: VFile[] = result.files.map(f => ({
-        id: Math.random().toString(36).substr(2, 9),
-        name: f.path.split('/').pop() || f.path,
-        path: f.path,
-        content: f.content,
-        type: f.path.endsWith('.tsx') ? 'screen' : 'logic'
-      }));
+      const newFiles: VFile[] = result.files.map(f => {
+        let type: VFile['type'] = 'logic';
+        if (f.path.endsWith('.tsx')) type = 'screen';
+        else if (f.path.endsWith('.json')) type = 'json';
+        else if (f.path.endsWith('.kt') || f.path.endsWith('.swift')) type = 'native';
+
+        return {
+          id: Math.random().toString(36).substr(2, 9),
+          name: f.path.split('/').pop() || f.path,
+          path: f.path,
+          content: f.content,
+          type
+        };
+      });
 
       // Keep configs, but add new screens
       setFiles(prev => [...prev.filter(f => ['package.json', 'app.json', 'tsconfig.json'].includes(f.path)), ...newFiles]);
@@ -159,8 +168,8 @@ export default function EditorPage() {
   };
 
   const handleRefineWithAtom = async (atomName: string, atomDeps: Record<string, string>) => {
-    if (!activeFile || activeFile.type !== 'screen') {
-      toast({ variant: "destructive", title: "Select a Screen", description: "Open a .tsx screen file to add atoms." });
+    if (!activeFile) {
+      toast({ variant: "destructive", title: "Select a File", description: "Open a source file to refine." });
       return;
     }
 
@@ -168,19 +177,18 @@ export default function EditorPage() {
     addLog(`Integrating ${atomName}...`);
     
     try {
-      // Update package.json if the atom has dependencies
       if (Object.keys(atomDeps).length > 0) {
         updatePackageJson(atomDeps);
       }
       
       const result = await refineUILayout({
         currentFileContent: activeFile.content,
-        refinementPrompt: `Add a ${atomName} component with appropriate styling and layout. Ensure it fits naturally in the UI.`
+        refinementPrompt: `Add a ${atomName} component or native logic with appropriate styling. Ensure it fits naturally.`
       });
 
       setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: result.updatedContent } : f));
       addLog(`${atomName} Integrated.`);
-      toast({ title: "Atom Added", description: `${atomName} has been injected into ${activeFile.name}` });
+      toast({ title: "Module Added", description: `${atomName} has been injected into ${activeFile.name}` });
     } catch (err) {
       addLog("ERROR: Refinement failed.");
     } finally {
@@ -191,6 +199,7 @@ export default function EditorPage() {
   const projectAtoms = [
     { name: 'Row', icon: <Rows className="w-3.5 h-3.5" />, dep: {} },
     { name: 'Card', icon: <CreditCard className="w-3.5 h-3.5" />, dep: {} },
+    { name: 'Native Module', icon: <NativeIcon className="w-3.5 h-3.5" />, dep: {} },
     { name: 'Blur View', icon: <Layers className="w-3.5 h-3.5" />, dep: { "expo-blur": "~13.0.0" } },
     { name: 'Video Player', icon: <VideoIcon className="w-3.5 h-3.5" />, dep: { "expo-av": "~15.0.0" } },
     { name: 'Camera', icon: <CameraIcon className="w-3.5 h-3.5" />, dep: { "expo-camera": "~16.0.0" } },
@@ -266,7 +275,7 @@ export default function EditorPage() {
                   
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mobile Vision</label>
-                    <Textarea placeholder="Describe your mobile app vision..." className="min-h-[120px] text-xs bg-muted/10" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+                    <Textarea placeholder="Describe your mobile app vision (e.g. Kotlin native module for sensors)..." className="min-h-[120px] text-xs bg-muted/10" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
                     <Button className="w-full bg-primary h-11 font-bold" onClick={() => handleGenerate(false)} disabled={isGenerating}>
                       {isGenerating ? <Cpu className="w-4 h-4 animate-spin mr-2" /> : <Sparkles className="w-4 h-4 mr-2" />}
                       {isGenerating ? "FORGING..." : "GENERATE PROJECT"}
@@ -294,7 +303,6 @@ export default function EditorPage() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[9px] text-muted-foreground italic text-center">Drop on device to integrate via Gemini</p>
                 </div>
 
                 <div className="pt-4 border-t border-border/30">
@@ -319,7 +327,10 @@ export default function EditorPage() {
                         activeFileId === file.id ? "bg-primary/10 border-primary/20 text-primary" : "hover:bg-muted/20"
                       )}
                     >
-                      {file.type === 'screen' ? <FileType className="w-3.5 h-3.5 opacity-60" /> : <FileJson className="w-3.5 h-3.5 opacity-60" />}
+                      {file.type === 'screen' && <FileType className="w-3.5 h-3.5 opacity-60" />}
+                      {file.type === 'json' && <FileJson className="w-3.5 h-3.5 opacity-60" />}
+                      {file.type === 'native' && <Terminal className="w-3.5 h-3.5 opacity-60 text-orange-500" />}
+                      {(file.type === 'logic' || !['screen', 'json', 'native'].includes(file.type)) && <FileCode className="w-3.5 h-3.5 opacity-60" />}
                       <span className="text-xs font-medium truncate">{file.name}</span>
                     </div>
                   ))}
@@ -388,12 +399,12 @@ export default function EditorPage() {
                        <MonitorSmartphone className="w-20 h-20 mx-auto text-primary/20" />
                        <div className="space-y-2">
                          <p className="text-xs font-bold uppercase tracking-widest text-primary/60">
-                           {activeFile?.type === 'screen' ? `Preview: ${activeFile.name}` : 'Project Configuration'}
+                           {activeFile?.type === 'screen' ? `Preview: ${activeFile.name}` : (activeFile?.type === 'native' ? 'Native Implementation' : 'Project Logic')}
                          </p>
                          <p className="text-[10px] text-muted-foreground/60 max-w-[220px]">
                            {activeFile?.type === 'screen' 
                              ? "Gemini is managing the TypeScript logic for this screen. Drop atoms here to modify." 
-                             : "Open a .tsx screen from the file tree to preview design."}
+                             : (activeFile?.type === 'native' ? "This is a native Kotlin/Swift module. Use the 'Code' tab to refine its implementation." : "Open a .tsx screen from the file tree to preview design.")}
                          </p>
                        </div>
                     </div>
@@ -401,7 +412,7 @@ export default function EditorPage() {
                   
                   {isGenerating && (
                     <p className="text-[10px] font-mono text-primary/80 animate-pulse">
-                      Synthesizing Visual Hierarchy...
+                      Synthesizing Project Hierarchy...
                     </p>
                   )}
                 </div>
@@ -432,17 +443,17 @@ export default function EditorPage() {
             
             {viewTab === 'overview' && (
               <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {files.filter(f => f.type === 'screen').map(screen => (
-                  <div key={screen.id} className="aspect-[9/16] bg-card border border-border/50 rounded-3xl overflow-hidden shadow-xl transition-all hover:border-primary/50 flex flex-col group">
+                {files.filter(f => f.type === 'screen' || f.type === 'native').map(file => (
+                  <div key={file.id} className="aspect-[9/16] bg-card border border-border/50 rounded-3xl overflow-hidden shadow-xl transition-all hover:border-primary/50 flex flex-col group">
                      <div className="p-4 border-b border-border/50 flex justify-between items-center bg-muted/20">
-                       <span className="text-[10px] font-bold uppercase tracking-tighter">{screen.name}</span>
-                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/10 hover:text-primary" onClick={() => setActiveFileId(screen.id)}>
+                       <span className="text-[10px] font-bold uppercase tracking-tighter">{file.name}</span>
+                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/10 hover:text-primary" onClick={() => setActiveFileId(file.id)}>
                           <Eye className="w-4 h-4" />
                        </Button>
                      </div>
                      <div className="flex-1 flex flex-col items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity gap-4">
-                       <Smartphone className="w-16 h-16" />
-                       <span className="text-[10px] font-mono">TSX MODULE</span>
+                       {file.type === 'native' ? <Terminal className="w-16 h-16 text-orange-500" /> : <Smartphone className="w-16 h-16" />}
+                       <span className="text-[10px] font-mono uppercase">{file.type === 'native' ? 'Native Module' : 'TSX Module'}</span>
                      </div>
                   </div>
                 ))}
@@ -453,7 +464,7 @@ export default function EditorPage() {
                   onClick={() => setSidebarTab('ai')}
                 >
                   <Plus className="w-8 h-8 opacity-20" />
-                  <span className="text-[10px] font-bold uppercase opacity-20">Add New Screen</span>
+                  <span className="text-[10px] font-bold uppercase opacity-20">Add New Module</span>
                 </Button>
               </div>
             )}

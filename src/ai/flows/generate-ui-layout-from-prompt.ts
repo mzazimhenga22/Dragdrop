@@ -9,8 +9,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const FileSchema = z.object({
-  path: z.string().describe('Full path (e.g., "src/screens/Home.tsx").'),
-  content: z.string().describe('TypeScript/JSON content.'),
+  path: z.string().describe('Full path (e.g., "src/screens/Home.tsx" or "modules/my-module/android/src/main/kotlin/MyModule.kt").'),
+  content: z.string().describe('Source code content.'),
 });
 
 const GenerateProjectFromPromptInputSchema = z.object({
@@ -42,6 +42,7 @@ Project Requirements:
 - **TypeScript**: Use functional components with FC types and StyleSheet.create.
 - **Expo SDK 55**: Use modern imports (e.g., expo-blur, expo-video, expo-camera).
 - **Navigation**: Use React Navigation patterns (Stack or Tabs) if multiple screens are requested.
+- **Native Support**: If the user requests deep native features (e.g., "Kotlin support", "Native Modules"), generate appropriate Expo Module files (.kt for Android, .swift for iOS) inside a 'modules/' directory and explain the bridge in the TS code.
 
 User Prompt: {{{prompt}}}
 {{#if cloneContext}}Clone Context: {{{cloneContext}}}{{/if}}
