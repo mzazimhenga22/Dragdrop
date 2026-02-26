@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef, useState, useEffect } from 'react';
@@ -107,7 +106,10 @@ export default function LandingPage() {
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
           <Link href="#" className="hover:text-primary transition-colors">Showcase</Link>
           <Link href="#" className="hover:text-primary transition-colors">Technology</Link>
-          <Link href="#" className="hover:text-primary transition-colors">Pricing</Link>
+          <div className="flex items-center gap-2 text-primary/80">
+            <Sparkles className="w-3 h-3" />
+            <span className="tracking-widest">Powered by Gemini</span>
+          </div>
         </div>
         <div className="flex items-center gap-4">
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 rounded-full shadow-2xl shadow-primary/20 h-11">
@@ -134,7 +136,7 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
             >
               <Sparkles className="w-4 h-4" />
-              The Next Evolution of UI
+              Gemini 2.5 Flash Enhanced UI Engine
             </motion.div>
             <h1 className="text-8xl md:text-[12rem] font-black tracking-tighter leading-[0.8] uppercase">
               FORGE <br />
@@ -142,7 +144,7 @@ export default function LandingPage() {
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
               Design with the speed of thought. <br />
-              <span className="opacity-50">Transmute prompts into production-ready interfaces.</span>
+              <span className="opacity-50">Transmute prompts into production-ready Expo apps.</span>
             </p>
           </div>
 
@@ -166,7 +168,7 @@ export default function LandingPage() {
               </div>
               <input 
                 type="text"
-                placeholder="Describe your vision..."
+                placeholder="Describe your mobile vision..."
                 className="bg-transparent border-0 focus:ring-0 text-lg w-full placeholder:text-muted-foreground/50 text-white"
                 value={promptValue}
                 onChange={(e) => setPromptValue(e.target.value)}
@@ -184,7 +186,7 @@ export default function LandingPage() {
           className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none"
         >
           <div className="text-center space-y-4">
-             <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">AI Neural Forge</h2>
+             <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Gemini Neural Forge</h2>
              <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Mapping conceptual geometry...</p>
           </div>
         </motion.div>
@@ -198,7 +200,7 @@ export default function LandingPage() {
             UNLEASH <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">CREATIVITY.</span>
           </h2>
           <p className="mt-8 text-xl text-muted-foreground font-medium uppercase tracking-[0.3em]">
-            The barrier between imagination and reality is gone.
+            The barrier between imagination and mobile reality is gone.
           </p>
         </motion.div>
       </div>
@@ -227,8 +229,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="flex flex-col md:flex-row justify-between items-end gap-8">
             <div className="space-y-4">
-              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Design Forge</h2>
-              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Browse & deploy conceptual 3D assets</p>
+              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Native Forge</h2>
+              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Browse & deploy high-fidelity mobile components</p>
             </div>
             <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto">
               Browse Full Library <ArrowRight className="ml-2 w-4 h-4" />
@@ -238,42 +240,42 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CAPABILITIES GALAXY - 10 NEW FEATURES */}
+      {/* CAPABILITIES GALAXY */}
       <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto space-y-32">
           <div className="text-center space-y-4">
-             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Engine Capabilities</h2>
-             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">The architecture of absolute creation</p>
+             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Forge Intelligence</h2>
+             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Powered by the most advanced Gemini models</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 auto-rows-[300px]">
-            {/* 1. Hyper-Core Engine (Double Wide & Tall) */}
+            {/* 1. Hyper-Core Engine */}
             <div className="md:col-span-2 md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-12 flex flex-col justify-between group overflow-hidden relative">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-700" />
               <div className="space-y-6 relative z-10">
                 <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center shadow-2xl shadow-primary/20">
                   <Cpu className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-4xl font-black uppercase tracking-tighter">Neural Layout Engine v4</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter">Gemini 2.5 Layout Core</h3>
                 <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
-                  Transmute complex prompts into semantic layouts in under 400ms. Our proprietary LLM-to-DOM bridge ensures pixel-perfect reactivity.
+                  Transmute complex prompts into semantic React Native layouts in under 400ms. Optimized for Expo and production readiness.
                 </p>
               </div>
               <div className="relative h-48 w-full bg-black/60 rounded-3xl border border-white/5 overflow-hidden p-6 font-mono text-[10px] text-primary/40">
                 <div className="animate-pulse">Analyzing visual hierarchy...</div>
-                <div className="mt-2 text-white/40">DONE: Component.tsx [8.4kb]</div>
-                <div className="mt-1 text-secondary/60">GEN: tailwind.config.ts</div>
+                <div className="mt-2 text-white/40">DONE: App.js [12.4kb]</div>
+                <div className="mt-1 text-secondary/60">GEN: StyleSheet.create()</div>
               </div>
             </div>
 
-            {/* 2. Ghost Mode Collaboration */}
+            {/* 2. Interactive Refinement */}
             <div className="md:col-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-8 flex items-center gap-8 group overflow-hidden relative">
               <div className="flex-1 space-y-4 relative z-10">
-                <h4 className="text-2xl font-black uppercase tracking-tight">Ghost Mode</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">Collaborate with AI agents that design alongside you in real-time, predicting your next move.</p>
+                <h4 className="text-2xl font-black uppercase tracking-tight">AI Iteration</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">Refine your layout in real-time. Tell Gemini to change colors, add components, or restructure the entire screen.</p>
               </div>
               <div className="w-32 h-32 rounded-full border-4 border-dashed border-primary/20 animate-spin-slow flex items-center justify-center shrink-0">
-                <MousePointer2 className="w-10 h-10 text-primary animate-bounce" />
+                <Wand2 className="w-10 h-10 text-primary animate-bounce" />
               </div>
             </div>
 
@@ -283,8 +285,8 @@ export default function LandingPage() {
                  <Layers className="w-6 h-6 text-secondary" />
                </div>
                <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Poly-Export</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Direct export to Next.js, Angular, Flutter, and SwiftUI with optimized codebases.</p>
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Expo Export</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">One-click export to a full Expo project structure with semantic component separation.</p>
                </div>
             </div>
 
@@ -294,18 +296,18 @@ export default function LandingPage() {
                  <Shield className="w-6 h-6 text-green-500" />
                </div>
                <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Auto-ARIA</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Every component is automatically audited for WCAG 2.1 compliance and screen-reader readiness.</p>
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Native Audit</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini automatically ensures your mobile components follow iOS and Android accessibility guidelines.</p>
                </div>
             </div>
 
-            {/* 5. Edge Rendering (Double Wide) */}
+            {/* 5. Edge Rendering */}
             <div className="md:col-span-2 bg-gradient-to-r from-primary/10 to-secondary/10 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-center gap-4 group relative overflow-hidden">
                <div className="absolute top-0 right-0 p-8 opacity-20 group-hover:opacity-40 transition-opacity">
                  <Globe className="w-24 h-24 text-primary" />
                </div>
-               <h4 className="text-3xl font-black uppercase tracking-tight">Global Edge Preview</h4>
-               <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">Instantly preview your 3D scenes on a global edge network, ensuring zero-latency design reviews regardless of location.</p>
+               <h4 className="text-3xl font-black uppercase tracking-tight">Global Device Preview</h4>
+               <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">Instantly preview your native designs on virtual iPhone and iPad viewports.</p>
             </div>
 
             {/* 6. Semantic Tokenization */}
@@ -314,8 +316,8 @@ export default function LandingPage() {
                  <Database className="w-6 h-6 text-orange-500" />
                </div>
                <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Deep Tokens</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Automatic generation of semantic design tokens from natural language descriptions.</p>
+                 <h4 className="text-xl font-bold uppercase tracking-tight">StyleSheet Forge</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Automatic generation of clean React Native StyleSheet objects from descriptions.</p>
                </div>
             </div>
 
@@ -325,20 +327,20 @@ export default function LandingPage() {
                  <Clock className="w-6 h-6 text-blue-500" />
                </div>
                <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Time Flux</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Scrub through the entire history of your forge with instant visual previews and branching.</p>
+                 <h4 className="text-xl font-bold uppercase tracking-tight">Iterative History</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini keeps track of your design journey, allowing for branching and refinement.</p>
                </div>
             </div>
 
-            {/* 8. Visual Prompting (Double Tall) */}
+            {/* 8. Vision-to-Scene */}
             <div className="md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-between group relative overflow-hidden">
                <div className="space-y-6 relative z-10">
                  <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center">
                    <Box className="w-8 h-8 text-secondary" />
                  </div>
-                 <h3 className="text-3xl font-black uppercase tracking-tighter">Vision-to-Scene</h3>
+                 <h3 className="text-3xl font-black uppercase tracking-tighter">Vision Forge</h3>
                  <p className="text-sm text-muted-foreground leading-relaxed">
-                   Upload a screenshot or a sketch. Our vision model reconstructs the geometry, materials, and lighting in seconds.
+                   Upload mobile screenshots. Gemini reconstructs the native component hierarchy and styles instantly.
                  </p>
                </div>
                <div className="h-40 rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
@@ -349,93 +351,25 @@ export default function LandingPage() {
             {/* 9. One-Click Deployment */}
             <div className="md:col-span-2 bg-primary/5 border border-primary/20 rounded-[3rem] p-10 flex items-center justify-between group overflow-hidden relative">
                <div className="space-y-4">
-                 <h4 className="text-3xl font-black uppercase tracking-tight text-primary">Instant Launch</h4>
-                 <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">Deploy directly to App Hosting or Vercel with a single click. No config files, no stress.</p>
+                 <h4 className="text-3xl font-black uppercase tracking-tight text-primary">Native Build</h4>
+                 <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">Direct export to Expo Go compatible code. Skip the configuration and start coding.</p>
                </div>
                <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center group-hover:rotate-12 transition-transform shadow-2xl shadow-primary/40">
                  <Zap className="w-10 h-10 text-white fill-white" />
                </div>
             </div>
 
-            {/* 10. Forge Intelligence */}
+            {/* 10. Logic Forge */}
             <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
                  <MessageSquare className="w-6 h-6 text-purple-500" />
                </div>
                <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight text-white">Logic Forge</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Beyond UI: the AI generates complex state management and API integration logic automatically.</p>
+                 <h4 className="text-xl font-bold uppercase tracking-tight text-white">Logic Engine</h4>
+                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini generates React hooks for state management and API integration alongside your UI.</p>
                </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* PRICING SECTION */}
-      <section className="relative z-[60] bg-black py-40 px-8">
-        <div className="max-w-7xl mx-auto space-y-20">
-          <div className="text-center space-y-6">
-            <h2 className="text-6xl md:text-8xl font-black uppercase tracking-tighter">Forge Tiers</h2>
-            <p className="text-muted-foreground text-sm uppercase tracking-[0.5em]">Choose your creative power</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { name: 'Spark', price: '$0', features: ['3 Daily Forges', 'Public Showcase', 'Standard Export'], color: 'border-white/5' },
-              { name: 'Ignition', price: '$49', features: ['Unlimited Forges', 'Private Projects', 'High-Res Export', 'Priority AI Queue'], color: 'border-primary/30 bg-primary/5', active: true },
-              { name: 'Supernova', price: '$199', features: ['Team Collaboration', 'Custom AI Training', 'White-label Export', 'Dedicated Engine'], color: 'border-white/5' }
-            ].map((tier) => (
-              <div 
-                key={tier.name}
-                className={cn(
-                  "p-12 rounded-[3rem] border flex flex-col gap-8 transition-all hover:scale-[1.02]",
-                  tier.color
-                )}
-              >
-                <div className="space-y-2">
-                  <h4 className="text-xs font-black text-primary uppercase tracking-widest">{tier.name}</h4>
-                  <div className="text-5xl font-black tracking-tighter">{tier.price}<span className="text-lg opacity-40">/mo</span></div>
-                </div>
-                <div className="space-y-4 flex-1">
-                  {tier.features.map(f => (
-                    <div key={f} className="flex items-center gap-3 text-sm opacity-70">
-                      <Check className="w-4 h-4 text-primary" /> {f}
-                    </div>
-                  ))}
-                </div>
-                <Button className={cn("h-14 rounded-full font-bold uppercase tracking-widest", tier.active ? "bg-primary" : "bg-white/5 hover:bg-white/10")}>
-                  Select Plan
-                </Button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ SECTION */}
-      <section className="relative z-[60] bg-[#020202] py-40 px-8">
-        <div className="max-w-3xl mx-auto space-y-12">
-          <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-center">Common Inquiries</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="item-1" className="border-white/5 py-4">
-              <AccordionTrigger className="text-lg font-bold uppercase tracking-tight hover:no-underline hover:text-primary">Is the code production-ready?</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground leading-relaxed text-base">
-                Yes. Forge AI generates clean, optimized React code using Tailwind CSS. It follows modern best practices for accessibility and performance.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="item-2" className="border-white/5 py-4">
-              <AccordionTrigger className="text-lg font-bold uppercase tracking-tight hover:no-underline hover:text-primary">Can I import my own designs?</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground leading-relaxed text-base">
-                Currently, the engine is optimized for text-to-UI. However, you can describe your existing designs or upload screenshots for the AI to analyze and recreate.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="item-3" className="border-white/5 py-4">
-              <AccordionTrigger className="text-lg font-bold uppercase tracking-tight hover:no-underline hover:text-primary">How fast is the AI?</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground leading-relaxed text-base">
-                Initial layouts are generated in 3-5 seconds. Real-time adjustments made in the Studio are nearly instantaneous.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
         </div>
       </section>
 
@@ -443,7 +377,7 @@ export default function LandingPage() {
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
         <div className="relative z-10 space-y-16">
            <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8]">
-             START <br /> <span className="text-primary">FORGING.</span>
+             FORGE <br /> <span className="text-primary">NATIVE.</span>
            </h2>
            <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group">
              <Link href="/editor">
@@ -452,7 +386,6 @@ export default function LandingPage() {
              </Link>
            </Button>
         </div>
-        {/* Background Ambient Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl aspect-square bg-primary/20 blur-[200px] pointer-events-none rounded-full" />
       </section>
 
@@ -465,11 +398,11 @@ export default function LandingPage() {
             <span className="font-black text-sm uppercase tracking-widest">Forge AI Studio</span>
           </div>
           <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Link href="#" className="hover:text-primary">Terms</Link>
+            <Link href="#" className="hover:text-primary">Powered by Gemini</Link>
             <Link href="#" className="hover:text-primary">Privacy</Link>
             <Link href="#" className="hover:text-primary">Status</Link>
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-20">© 2024 Forge AI. Built for the era of automation.</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-20">© 2024 Forge AI. Built with Gemini 2.5 Flash.</p>
         </div>
       </footer>
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { generateUILayoutFromPrompt } from '@/ai/flows/generate-ui-layout-from-prompt';
+import { refineUILayout } from '@/ai/flows/refine-ui-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -32,7 +33,8 @@ import {
   Zap,
   Smartphone as PhoneIcon,
   Image as ImageIcon,
-  Square
+  Square,
+  Wand2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -51,12 +53,63 @@ interface MobileComponent {
 export default function EditorPage() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState('');
+  const [refinePrompt, setRefinePrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRefining, setIsRefining] = useState(false);
   const [layout, setLayout] = useState<MobileComponent[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [viewportWidth, setViewportWidth] = useState<'mobile' | 'tablet'>('mobile');
-  const [activeRightTab, setActiveRightTab] = useState('design');
   
+  const addIds = (items: any[]): MobileComponent[] => {
+    return items.map((item) => ({
+      ...item,
+      id: Math.random().toString(36).substr(2, 9),
+      children: item.children ? addIds(item.children) : [],
+    }));
+  };
+
+  const handleGenerate = async () => {
+    if (!prompt.trim()) return;
+    setIsGenerating(true);
+    try {
+      const result = await generateUILayoutFromPrompt({ prompt });
+      setLayout(addIds(result.layout));
+      toast({ title: "Forge Success", description: "Expo components generated with Gemini." });
+    } catch (err) {
+      console.error(err);
+      toast({ variant: "destructive", title: "Forge Failed", description: "Gemini couldn't process this prompt. Please try again." });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleRefine = async () => {
+    if (!refinePrompt.trim() || layout.length === 0) return;
+    setIsRefining(true);
+    try {
+      // Strip IDs before sending to AI to reduce token usage and noise
+      const stripIds = (elements: MobileComponent[]): any[] => {
+        return elements.map(({ id, ...rest }) => ({
+          ...rest,
+          children: rest.children ? stripIds(rest.children) : []
+        }));
+      };
+
+      const result = await refineUILayout({ 
+        currentLayout: stripIds(layout), 
+        refinementPrompt: refinePrompt 
+      });
+      setLayout(addIds(result.layout));
+      setRefinePrompt('');
+      toast({ title: "Refinement Success", description: "Gemini updated the layout successfully." });
+    } catch (err) {
+      console.error(err);
+      toast({ variant: "destructive", title: "Refine Failed", description: "Gemini encountered an error while refining." });
+    } finally {
+      setIsRefining(false);
+    }
+  };
+
   const findElement = useCallback((elements: MobileComponent[], id: string): MobileComponent | null => {
     for (const el of elements) {
       if (el.id === id) return el;
@@ -69,28 +122,6 @@ export default function EditorPage() {
   }, []);
 
   const selectedElement = selectedElementId ? findElement(layout, selectedElementId) : null;
-
-  const handleGenerate = async () => {
-    if (!prompt.trim()) return;
-    setIsGenerating(true);
-    try {
-      const result = await generateUILayoutFromPrompt({ prompt });
-      const addIds = (items: any[]): MobileComponent[] => {
-        return items.map((item) => ({
-          ...item,
-          id: Math.random().toString(36).substr(2, 9),
-          children: item.children ? addIds(item.children) : [],
-        }));
-      };
-      setLayout(addIds(result.layout));
-      toast({ title: "Mobile Forge Success", description: "Expo components generated successfully." });
-    } catch (err) {
-      console.error(err);
-      toast({ variant: "destructive", title: "Forge Failed", description: "The forge encountered an error. Please try a different prompt." });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
 
   const updateElement = (id: string, updates: Partial<MobileComponent>) => {
     const updateRecursive = (elements: MobileComponent[]): MobileComponent[] => {
@@ -134,11 +165,19 @@ export default function EditorPage() {
         
         let propsStr = '';
         if (el.src) propsStr += ` source={{ uri: '${el.src}' }}`;
-        propsStr += ` style={${styleObj}}`;
+        propsStr += ` style={styles.${el.id.replace(/[0-9]/g, 'a')}}`;
 
         return `    <${el.type}${propsStr}>
       ${childrenStr}
     </${el.type}>`;
+      }).join('\n');
+    };
+
+    const serializeStyles = (elements: MobileComponent[]): string => {
+      return elements.map(el => {
+        let res = `  ${el.id.replace(/[0-9]/g, 'a')}: ${JSON.stringify(el.style || {}, null, 4)},`;
+        if (el.children) res += '\n' + serializeStyles(el.children);
+        return res;
       }).join('\n');
     };
 
@@ -161,6 +200,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#121014',
   },
+${serializeStyles(layout)}
 });`;
 
     const blob = new Blob([expoCode], { type: 'text/javascript' });
@@ -170,7 +210,7 @@ const styles = StyleSheet.create({
     a.download = 'App.js';
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "Expo App Exported", description: "App.js has been downloaded." });
+    toast({ title: "Expo App Exported", description: "App.js with StyleSheet has been downloaded." });
   };
 
   return (
@@ -183,9 +223,11 @@ const styles = StyleSheet.create({
              </div>
              <span className="font-bold text-sm tracking-tight hidden lg:block">FORGE MOBILE STUDIO</span>
           </div>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-muted/50"><Undo2 className="h-4 w-4" /></Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-muted/50"><Redo2 className="h-4 w-4" /></Button>
+          <div className="flex items-center gap-4 px-2">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/10">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Powered by Gemini</span>
+            </div>
           </div>
         </div>
 
@@ -216,51 +258,74 @@ const styles = StyleSheet.create({
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
+        <aside className="w-[320px] border-r bg-card flex flex-col shrink-0">
           <Tabs defaultValue="ai" className="w-full flex-1 flex flex-col">
             <TabsList className="w-full justify-start rounded-none bg-transparent h-12 border-b border-border/50 px-2 gap-2">
               <TabsTrigger value="ai" className="text-[11px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50 px-4">AI Forge</TabsTrigger>
               <TabsTrigger value="layers" className="text-[11px] font-bold uppercase tracking-widest data-[state=active]:bg-muted/50 px-4">Layers</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="ai" className="flex-1 flex flex-col p-5 gap-6 overflow-hidden">
-              <div className="space-y-3">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mobile Intent</label>
-                <Textarea 
-                  placeholder="e.g. A meditation app home screen with a gradient background, a circular play button, and a list of sleep stories..." 
-                  className="min-h-[160px] resize-none bg-muted/10 border-border/50 focus-visible:ring-primary text-sm"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                />
-              </div>
-              <Button 
-                className="w-full bg-primary hover:bg-primary/90 h-12 font-bold rounded-xl shadow-lg" 
-                onClick={handleGenerate}
-                disabled={isGenerating || !prompt}
-              >
-                {isGenerating ? "FORGING MOBILE..." : "GENERATE EXPO SCREEN"}
-              </Button>
+            <TabsContent value="ai" className="flex-1 flex flex-col p-4 gap-6 overflow-hidden">
+              <ScrollArea className="flex-1 -mx-4 px-4">
+                <div className="space-y-6 pb-6">
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Initial Prompt</label>
+                    <Textarea 
+                      placeholder="e.g. A meditation app home screen..." 
+                      className="min-h-[120px] resize-none bg-muted/10 border-border/50 focus-visible:ring-primary text-sm"
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                    />
+                    <Button 
+                      className="w-full bg-primary hover:bg-primary/90 h-11 font-bold rounded-xl shadow-lg" 
+                      onClick={handleGenerate}
+                      disabled={isGenerating || !prompt}
+                    >
+                      {isGenerating ? "FORGING..." : "GENERATE SCREEN"}
+                    </Button>
+                  </div>
 
-              <div className="space-y-4 pt-4 border-t border-border/30">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Native Atoms</label>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { name: 'View', icon: <Square className="w-4 h-4" /> },
-                    { name: 'Text', icon: <Type className="w-4 h-4" /> },
-                    { name: 'Image', icon: <ImageIcon className="w-4 h-4" /> },
-                    { name: 'Button', icon: <MousePointer2 className="w-4 h-4" /> },
-                    { name: 'Scroll', icon: <ChevronDown className="w-4 h-4" /> },
-                    { name: 'Input', icon: <Component className="w-4 h-4" /> },
-                  ].map(item => (
-                    <div key={item.name} className="flex flex-col items-center justify-center p-4 rounded-xl border border-border/50 bg-muted/5 hover:bg-muted/20 cursor-pointer group transition-all">
-                      <div className="w-9 h-9 rounded-lg bg-muted/10 flex items-center justify-center mb-2 group-hover:bg-primary/20 group-hover:text-primary">
-                        {item.icon}
-                      </div>
-                      <span className="text-[10px] font-bold uppercase tracking-tighter opacity-70">{item.name}</span>
+                  <Separator className="bg-border/30" />
+
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Refine with Gemini</label>
+                    <Textarea 
+                      placeholder="e.g. Change all buttons to be circular and use a gradient..." 
+                      className="min-h-[100px] resize-none bg-muted/10 border-border/50 focus-visible:ring-primary text-sm"
+                      value={refinePrompt}
+                      onChange={(e) => setRefinePrompt(e.target.value)}
+                    />
+                    <Button 
+                      variant="secondary"
+                      className="w-full bg-secondary hover:bg-secondary/90 h-11 font-bold rounded-xl" 
+                      onClick={handleRefine}
+                      disabled={isRefining || !refinePrompt || layout.length === 0}
+                    >
+                      <Wand2 className="w-4 h-4 mr-2" />
+                      {isRefining ? "REFINING..." : "APPLY REFINEMENT"}
+                    </Button>
+                  </div>
+
+                  <div className="space-y-4 pt-4 border-t border-border/30">
+                    <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Native Atoms</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        { name: 'View', icon: <Square className="w-4 h-4" /> },
+                        { name: 'Text', icon: <Type className="w-4 h-4" /> },
+                        { name: 'Image', icon: <ImageIcon className="w-4 h-4" /> },
+                        { name: 'Button', icon: <MousePointer2 className="w-4 h-4" /> },
+                      ].map(item => (
+                        <div key={item.name} className="flex flex-col items-center justify-center p-4 rounded-xl border border-border/50 bg-muted/5 hover:bg-muted/20 cursor-pointer group transition-all">
+                          <div className="w-9 h-9 rounded-lg bg-muted/10 flex items-center justify-center mb-2 group-hover:bg-primary/20 group-hover:text-primary">
+                            {item.icon}
+                          </div>
+                          <span className="text-[10px] font-bold uppercase tracking-tighter opacity-70">{item.name}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </div>
+              </ScrollArea>
             </TabsContent>
 
             <TabsContent value="layers" className="flex-1 overflow-auto p-2">
@@ -273,7 +338,7 @@ const styles = StyleSheet.create({
           </Tabs>
         </aside>
 
-        <main className="flex-1 bg-[#1A161C] relative overflow-auto p-16 canvas-grid flex justify-center items-start">
+        <main className="flex-1 bg-[#1A161C] relative overflow-auto p-12 canvas-grid flex justify-center items-start">
           <div 
             className={cn(
               "bg-white shadow-[0_0_100px_rgba(0,0,0,0.5)] transition-all duration-500 min-h-[812px] origin-top rounded-[40px] border-[12px] border-[#333] relative overflow-hidden",
@@ -303,7 +368,7 @@ const styles = StyleSheet.create({
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-6">
                    <Zap className="w-10 h-10 text-primary animate-pulse" />
-                   <p className="text-center text-sm px-10">Describe your mobile app to begin forging Expo components.</p>
+                   <p className="text-center text-sm px-10">Describe your vision to begin forging with Gemini.</p>
                 </div>
               )}
             </div>
