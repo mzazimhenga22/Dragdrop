@@ -1,51 +1,51 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating full Expo SDK 55 projects.
+ * @fileOverview A professional Expo SDK 55 Project Architect.
  *
- * - generateProjectFromPrompt - A function that handles full project architecture generation.
+ * - generateProjectFromPrompt - Generates a full project with multi-screen high-fidelity UI.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const FileSchema = z.object({
-  path: z.string().describe('Full path (e.g., "src/screens/Home.tsx" or "modules/my-module/android/src/main/kotlin/MyModule.kt").'),
-  content: z.string().describe('Source code content. MUST be well-formatted, pretty-printed with 2-space indentation and standard line breaks.'),
+  path: z.string().describe('Full path (e.g., "src/screens/HomeScreen.tsx").'),
+  content: z.string().describe('Full source code. MUST be well-formatted with 2-space indentation and proper vertical spacing.'),
 });
 
 const GenerateProjectFromPromptInputSchema = z.object({
-  prompt: z.string().describe('A prompt describing the mobile app project.'),
-  cloneContext: z.string().optional().describe('Optional context if cloning a repo.'),
+  prompt: z.string().describe('A description of the mobile app project.'),
+  cloneContext: z.string().optional().describe('Optional context from a cloned repository.'),
 });
 export type GenerateProjectFromPromptInput = z.infer<typeof GenerateProjectFromPromptInputSchema>;
 
 const GenerateProjectFromPromptOutputSchema = z.object({
   projectName: z.string(),
   files: z.array(FileSchema),
-  dependencies: z.record(z.string(), z.string()).describe('Npm dependencies required.'),
+  dependencies: z.record(z.string(), z.string()).describe('Required NPM dependencies.'),
   theme: z.object({
     primary: z.string(),
     background: z.string(),
     accent: z.string(),
   }),
-}).describe('A flat Expo project structure.');
+});
 export type GenerateProjectFromPromptOutput = z.infer<typeof GenerateProjectFromPromptOutputSchema>;
 
 const generateProjectPrompt = ai.definePrompt({
   name: 'generateProjectPrompt',
   input: {schema: GenerateProjectFromPromptInputSchema},
   output: {schema: GenerateProjectFromPromptOutputSchema},
-  prompt: `You are a Senior Expo Engineer. Generate a full Expo SDK 55 project structure using TypeScript.
+  prompt: `You are a Lead Mobile Architect. Generate a PRODUCTION-READY Expo SDK 55 project in TypeScript.
 
-Project Requirements:
-- **Formatting**: ALL code must be well-formatted. NO single-line files. Use proper indentation (2 spaces) and vertical spacing.
-- **Architecture**: Modular structure (e.g., src/screens/HomeScreen.tsx, src/components/VideoPlayer.tsx).
-- **TypeScript**: Use functional components with FC types and StyleSheet.create.
-- **Expo SDK 55**: Use modern imports (e.g., expo-blur, expo-video, expo-camera).
-- **Navigation**: Use React Navigation patterns (Stack or Tabs) if multiple screens are requested.
-- **Native Support**: If the user requests deep native features generate appropriate Expo Module files (.kt for Android, .swift for iOS) inside a 'modules/' directory.
+PROJECT STANDARDS:
+- **High-Fidelity UI**: Screens MUST contain rich UI. If it's a "Netflix Clone", generate a hero banner with "Play/Info" buttons, multiple horizontal scrolling movie rows with category titles, a bottom tab bar, and a details screen.
+- **TypeScript & React Native**: Use functional components with 'React.FC' types and 'StyleSheet.create'.
+- **Modularization**: Separate screens into 'src/screens/' and shared components into 'src/components/'.
+- **Navigation**: Always include a navigation setup (e.g., 'src/navigation/AppNavigator.tsx') using React Navigation patterns.
+- **Realistic Mock Data**: Populate the UI with realistic mock content (movie titles, descriptions, ratings) so the app looks "finished".
+- **Formatting**: Code must be pretty-printed with 2-space indentation and vertical spacing between logical blocks.
 
-User Prompt: {{{prompt}}}
+User Request: {{{prompt}}}
 {{#if cloneContext}}Clone Context: {{{cloneContext}}}{{/if}}
 `
 });
