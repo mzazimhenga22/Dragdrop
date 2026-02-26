@@ -1,10 +1,8 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating professional React Native Expo layouts.
+ * @fileOverview A Genkit flow for generating professional multi-screen React Native Expo projects.
  *
- * - generateUILayoutFromPrompt - A function that handles the UI layout generation process.
- * - GenerateUILayoutFromPromptInput - The input type for the generateUILayoutFromPrompt function.
- * - GenerateUILayoutFromPromptOutput - The return type for the generateUILayoutFromPrompt function.
+ * - generateProjectFromPrompt - A function that handles the full project generation process.
  */
 
 import {ai} from '@/ai/genkit';
@@ -12,54 +10,54 @@ import {z} from 'genkit';
 
 const UiComponentSchema = z.object({
   type: z.string().describe('The React Native component type (e.g., "View", "Text", "Image", "TouchableOpacity", "ScrollView", "TextInput", "Camera", "Video").'),
-  text: z.string().optional().describe('The text content for Text or Button components.'),
-  src: z.string().optional().describe('The source URL for Image or Video components.'),
-  className: z.string().optional(),
-  style: z.record(z.string(), z.any()).optional().describe('React Native StyleProp properties (camelCase). Values like margin/padding should be numbers.'),
+  text: z.string().optional().describe('The text content.'),
+  src: z.string().optional().describe('The source URL for images/video.'),
+  style: z.record(z.string(), z.any()).optional().describe('React Native StyleProp properties (camelCase).'),
   children: z.array(z.lazy(() => UiComponentSchema)).optional().describe('Child components.'),
-}).describe('Represents a single React Native component.');
-
-const GenerateUILayoutFromPromptInputSchema = z.object({
-  prompt: z.string().describe('A prompt describing the mobile app screen.'),
 });
-export type GenerateUILayoutFromPromptInput = z.infer<typeof GenerateUILayoutFromPromptInputSchema>;
 
-const GenerateUILayoutFromPromptOutputSchema = z.object({
-  layout: z.array(UiComponentSchema).describe('The generated mobile UI layout.'),
-}).describe('The generated mobile UI layout.');
-export type GenerateUILayoutFromPromptOutput = z.infer<typeof GenerateUILayoutFromPromptOutputSchema>;
+const ScreenSchema = z.object({
+  name: z.string().describe('The name of the screen (e.g., "HomeScreen", "MovieDetails").'),
+  fileName: z.string().describe('The .tsx filename.'),
+  layout: z.array(UiComponentSchema).describe('The component tree for this screen.'),
+});
 
-const generateUILayoutPrompt = ai.definePrompt({
-  name: 'generateUILayoutPrompt',
-  input: {schema: GenerateUILayoutFromPromptInputSchema},
-  output: {schema: GenerateUILayoutFromPromptOutputSchema},
-  prompt: `You are a world-class React Native and Expo mobile developer. Generate a high-fidelity mobile app screen JSON based on the user prompt.
+const GenerateProjectFromPromptInputSchema = z.object({
+  prompt: z.string().describe('A prompt describing the mobile app project.'),
+});
+export type GenerateProjectFromPromptInput = z.infer<typeof GenerateProjectFromPromptInputSchema>;
 
-Guidelines:
-- **Components**: Use View, Text, Image, TouchableOpacity, ScrollView, TextInput, SafeAreaView.
-- **Native Modules**: If the user asks for a camera, use "Camera". If they ask for video playback, use "Video".
-- **Styling**: Use React Native StyleSheet properties (camelCase). Colors: #D54AF7 (primary), #121014 (bg), #FFFFFF (text).
-- **Layout**: Use Flexbox (flex: 1, flexDirection, etc.). Ensure vertical stacking is logical.
-- **Images**: Use placeholder URLs if specific ones aren't provided.
+const GenerateProjectFromPromptOutputSchema = z.object({
+  projectName: z.string(),
+  navigationType: z.enum(['tabs', 'stack', 'none']),
+  screens: z.array(ScreenSchema),
+  theme: z.object({
+    primary: z.string(),
+    background: z.string(),
+    text: z.string(),
+  }),
+}).describe('A complete multi-screen Expo project layout.');
+export type GenerateProjectFromPromptOutput = z.infer<typeof GenerateProjectFromPromptOutputSchema>;
 
-Generate a complete, beautiful screen layout.
+const generateProjectPrompt = ai.definePrompt({
+  name: 'generateProjectPrompt',
+  input: {schema: GenerateProjectFromPromptInputSchema},
+  output: {schema: GenerateProjectFromPromptOutputSchema},
+  prompt: `You are a world-class React Native and Expo developer. Generate a professional, high-fidelity multi-screen mobile app project in JSON based on the user prompt.
+
+Project Requirements:
+- **Architecture**: Create multiple related screens (e.g., if it's a Movie app, create Home, Search, and Details).
+- **TypeScript**: The output will be used to generate .tsx files.
+- **Components**: Use semantic RN components: View, Text, Image, TouchableOpacity, ScrollView, TextInput.
+- **Expo Modules**: Use "Camera" for camera features and "Video" for video playback.
+- **Styling**: Use professional React Native StyleSheet patterns.
+- **Navigation**: Determine if the app needs 'tabs' or a 'stack' based on the prompt.
 
 User Prompt: {{{prompt}}}
 `
 });
 
-const generateUILayoutFromPromptFlow = ai.defineFlow(
-  {
-    name: 'generateUILayoutFromPromptFlow',
-    inputSchema: GenerateUILayoutFromPromptInputSchema,
-    outputSchema: GenerateUILayoutFromPromptOutputSchema,
-  },
-  async (input) => {
-    const {output} = await generateUILayoutPrompt(input);
-    return output!;
-  }
-);
-
-export async function generateUILayoutFromPrompt(input: GenerateUILayoutFromPromptInput): Promise<GenerateUILayoutFromPromptOutput> {
-  return generateUILayoutFromPromptFlow(input);
+export async function generateProjectFromPrompt(input: GenerateProjectFromPromptInput): Promise<GenerateProjectFromPromptOutput> {
+  const {output} = await generateProjectPrompt(input);
+  return output!;
 }
