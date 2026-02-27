@@ -111,6 +111,8 @@ const styles = StyleSheet.create({
   ];
 
   const [files, setFiles] = useState<VFile[]>(BLANK_EXPO_FILES);
+  const [history, setHistory] = useState<VFile[][]>([]);
+  const [redoStack, setRedoStack] = useState<VFile[][]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>('app-tsx');
   const [previewFileId, setPreviewFileId] = useState<string | null>('app-tsx');
   const [openEditors, setOpenEditors] = useState<string[]>(['app-tsx']);
@@ -131,6 +133,41 @@ const styles = StyleSheet.create({
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
+  const saveToHistory = useCallback(() => {
+    setHistory(prev => [...prev.slice(-19), files]);
+    setRedoStack([]);
+  }, [files]);
+
+  const handleUndo = useCallback(() => {
+    if (history.length === 0) return;
+    const prevState = history[history.length - 1];
+    setRedoStack(prev => [...prev, files]);
+    setHistory(prev => prev.slice(0, -1));
+    setFiles(prevState);
+    toast({ title: "Undo", description: "Reverted to previous state." });
+  }, [history, files, toast]);
+
+  const handleRedo = useCallback(() => {
+    if (redoStack.length === 0) return;
+    const nextState = redoStack[redoStack.length - 1];
+    setHistory(prev => [...prev, files]);
+    setRedoStack(prev => prev.slice(0, -1));
+    setFiles(nextState);
+    toast({ title: "Redo", description: "Restored future state." });
+  }, [redoStack, files, toast]);
+
+  // Keyboard Shortcuts for Undo/Redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleUndo, handleRedo]);
+
   const handleFileSelect = (id: string) => {
     setActiveFileId(id);
     if (!openEditors.includes(id)) {
@@ -148,21 +185,17 @@ const styles = StyleSheet.create({
       return;
     }
 
+    saveToHistory();
     addLog(`FORGE: Injecting ${atom} locally...`);
     const snippet = ATOM_SNIPPETS[atom];
     
-    // Naive JSX injection: Look for the last closing container tag
     let content = currentFile.content;
     const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
     let lastIndex = -1;
-    let foundTag = '';
 
     for (const tag of containers) {
       const idx = content.lastIndexOf(tag);
-      if (idx > lastIndex) {
-        lastIndex = idx;
-        foundTag = tag;
-      }
+      if (idx > lastIndex) lastIndex = idx;
     }
 
     if (lastIndex !== -1) {
@@ -170,7 +203,6 @@ const styles = StyleSheet.create({
       const after = content.substring(lastIndex);
       content = `${before}\n      ${snippet}\n    ${after}`;
     } else {
-      // Fallback: Append before the last semicolon or brace
       content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
     }
 
@@ -183,6 +215,7 @@ const styles = StyleSheet.create({
     const activePrompt = customPrompt || prompt;
     if (!activePrompt.trim() && !imageBase64 && !imagesBase64?.length) return;
     
+    saveToHistory();
     setChatHistory(prev => [...prev, { role: 'user', content: activePrompt || "[Media Input]" }]);
     setPrompt('');
     setIsGenerating(true);
@@ -240,6 +273,7 @@ const styles = StyleSheet.create({
   };
 
   const handleLoadTemplate = async (templateId: string) => {
+    saveToHistory();
     setIsGenerating(true);
     addLog(`FORGE: Architecting ${templateId} template...`);
     
@@ -326,7 +360,10 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
             setPreviewFileId={setPreviewFileId}
             openEditors={openEditors}
             setOpenEditors={setOpenEditors}
-            onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
+            onDeleteFile={(id) => {
+              saveToHistory();
+              setFiles(prev => prev.filter(f => f.id !== id));
+            }}
           />
         );
       case 'search':
@@ -355,7 +392,10 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
             logs={forgeLogs}
             chatHistory={chatHistory}
             dataSources={dataSources}
-            onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])}
+            onAddDataSource={(ds) => {
+              saveToHistory();
+              setDataSources(prev => [...prev, ds]);
+            }}
           />
         );
       case 'theme':
@@ -392,6 +432,10 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
         projectName={projectName} 
         viewTab={viewTab} 
         setViewTab={setViewTab} 
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        canUndo={history.length > 0}
+        canRedo={redoStack.length > 0}
         onBundle={() => {
           const fullZip = files.map(f => `// FILE: ${f.path}\n${f.content}`).join('\n\n');
           navigator.clipboard.writeText(fullZip);
@@ -403,6 +447,7 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
         }}
         onNewProject={() => {
           if (confirm("Reset current project? This will wipe your virtual file system.")) {
+            saveToHistory();
             setFiles(BLANK_EXPO_FILES);
             setProjectName("New Mobile Project");
             setActiveFileId('app-tsx');
@@ -446,7 +491,10 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
               <CanvasCode 
                 activeFile={activeFile} 
                 onChange={(newContent) => {
-                  if (activeFileId) setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: newContent } : f));
+                  if (activeFileId) {
+                    saveToHistory();
+                    setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: newContent } : f));
+                  }
                 }} 
               />
             )}
@@ -465,7 +513,13 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
 
         {!isMobile && (
           <aside className="w-[280px] border-l bg-card/30 flex flex-col shrink-0">
-            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} dataSources={dataSources} />
+            <InspectorPanel 
+              activeFile={activeFile} 
+              theme={theme} 
+              onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} 
+              onDelete={() => handleGenerate("Remove the selected component and its associated styles from the active screen. Ensure the layout remains valid.", false, 'refine')}
+              dataSources={dataSources} 
+            />
           </aside>
         )}
       </div>

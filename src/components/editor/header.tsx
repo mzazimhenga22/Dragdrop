@@ -8,24 +8,17 @@ import {
   Code2, 
   Grid, 
   Download, 
-  History, 
-  Share2, 
   Play, 
   Save, 
   Plus, 
   Search, 
   Settings, 
-  Users, 
-  Cloud,
   ChevronDown,
   Command,
   GitBranch,
-  Activity,
-  Bell,
   LayoutTemplate,
-  ShieldCheck,
-  ShoppingBag,
-  Users2
+  Undo2,
+  Redo2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -44,6 +37,10 @@ interface HeaderProps {
   projectName: string;
   viewTab: 'design' | 'code' | 'overview' | 'split';
   setViewTab: (tab: 'design' | 'code' | 'overview' | 'split') => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   onBundle: () => void;
   onBuild: () => void;
   onSave?: () => void;
@@ -51,7 +48,7 @@ interface HeaderProps {
   onSelectTemplate?: () => void;
 }
 
-export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild, onSave, onNewProject, onSelectTemplate }: HeaderProps) {
+export function EditorHeader({ projectName, viewTab, setViewTab, onUndo, onRedo, canUndo, canRedo, onBundle, onBuild, onSave, onNewProject, onSelectTemplate }: HeaderProps) {
   const isMobile = useIsMobile();
 
   return (
@@ -65,25 +62,25 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
           <span className="font-black text-xs tracking-tight hidden xl:block uppercase text-primary">Forge Studio</span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase text-white tracking-[0.15em] truncate max-w-[120px] md:max-w-none">
-                {projectName}
-              </span>
-              <ChevronDown className="w-3 h-3 text-muted-foreground/40" />
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-white/5 border border-white/5">
-                <GitBranch className="w-2.5 h-2.5 text-muted-foreground/60" />
-                <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-tighter">main*</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-[8px] font-bold text-muted-foreground/30 uppercase tracking-tighter">Syncing...</span>
-              </div>
-            </div>
-          </div>
+        <div className="flex items-center gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onUndo} disabled={!canUndo}>
+                  <Undo2 className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="text-[10px] uppercase font-bold">Undo (Cmd+Z)</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onRedo} disabled={!canRedo}>
+                  <Redo2 className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="text-[10px] uppercase font-bold">Redo (Cmd+Shift+Z)</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
 
@@ -124,16 +121,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             <Grid className="h-3.5 w-3.5 mr-2" /> Arch
           </Button>
         </div>
-
-        <button className="h-9 w-[280px] bg-white/[0.03] border border-white/5 rounded-xl px-3 flex items-center justify-between group hover:bg-white/[0.05] transition-all">
-          <div className="flex items-center gap-2 text-muted-foreground/40 group-hover:text-muted-foreground/60 transition-colors">
-            <Search className="w-3.5 h-3.5" />
-            <span className="text-[10px] font-medium uppercase tracking-widest">Command Palette</span>
-          </div>
-          <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 border border-white/5 text-[9px] font-bold text-muted-foreground/30">
-            <Command className="w-2.5 h-2.5" /> K
-          </div>
-        </button>
       </div>
 
       {/* Right: Actions, Collab & Profile */}
@@ -146,8 +133,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
         >
           <LayoutTemplate className="w-3.5 h-3.5 mr-2" /> Templates
         </Button>
-
-        <div className="h-8 w-px bg-white/10 mx-1 hidden sm:block" />
 
         {!isMobile && (
           <div className="flex items-center gap-2">
@@ -188,9 +173,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             <DropdownMenuSeparator className="bg-white/5" />
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2">
               <Settings className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> IDE Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2 text-red-500 hover:bg-red-500/10 hover:text-red-500">
-              Sign Out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

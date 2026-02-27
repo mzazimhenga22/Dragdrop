@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Blocks, LayoutTemplate } from 'lucide-react';
+import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Blocks, LayoutTemplate, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -12,7 +12,7 @@ interface ActivityBarProps {
 
 export function ActivityBar({ active, onSelect }: ActivityBarProps) {
   const items = [
-    { id: 'explorer', icon: Files, label: 'Explorer' },
+    { id: 'explorer', icon: Files, label: 'Explorer & Layers' },
     { id: 'search', icon: Search, label: 'Global Search' },
     { id: 'forge', icon: Sparkles, label: 'AI Architect' },
     { id: 'templates', icon: LayoutTemplate, label: 'Templates' },
@@ -49,7 +49,7 @@ export function ActivityBar({ active, onSelect }: ActivityBarProps) {
 
         <div className="flex flex-col gap-4 mt-auto">
           <button className="w-12 h-12 flex items-center justify-center text-muted-foreground opacity-40 hover:opacity-100 transition-all">
-            <Blocks className="w-[20px] h-[20px]" />
+            <Layers className="w-[20px] h-[20px]" />
           </button>
           <button className="w-12 h-12 flex items-center justify-center text-muted-foreground opacity-40 hover:opacity-100 transition-all">
             <Settings className="w-[20px] h-[20px]" />
