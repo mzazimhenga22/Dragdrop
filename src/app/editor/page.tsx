@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   const [theme, setTheme] = useState<ProjectTheme>({
     primary: '#D54AF7',
     secondary: '#5538E0',
-    background: '#000000', // Start with black
+    background: '#000000',
     radius: 12
   });
 
@@ -176,7 +176,6 @@ const styles = StyleSheet.create({
     toast({ title: "Redo", description: "Restored future state." });
   }, [redoStack, files, toast]);
 
-  // Keyboard Shortcuts for Undo/Redo & Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
@@ -227,7 +226,6 @@ const styles = StyleSheet.create({
     const dropAtBottom = isBottomElement || (spatialHint && spatialHint.includes('bottom'));
 
     if (dropAtTop) {
-      // Find the first opening container tag and insert after it
       const containerOpenTags = [
         /<SafeAreaProvider[^>]*>/,
         /<SafeAreaView[^>]*>/,
@@ -252,11 +250,9 @@ const styles = StyleSheet.create({
         const after = content.substring(insertPos);
         content = `${before}\n      ${snippet}${after}`;
       } else {
-        // Fallback to end if no container found
         content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
       }
     } else if (dropAtBottom) {
-      // Insert before the last closing container tag
       const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
       let lastIndex = -1;
 
@@ -273,7 +269,6 @@ const styles = StyleSheet.create({
         content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
       }
     } else {
-      // Standard middle insertion logic - insert before the first closing tag found from the bottom
       const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
       let lastIndex = -1;
 
