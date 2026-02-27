@@ -15,12 +15,14 @@ import { CanvasOverview } from '@/components/editor/canvas-overview';
 import { CommandPalette } from '@/components/editor/command-palette';
 import { InspectorPanel } from '@/components/editor/inspector-panel';
 import { Terminal } from '@/components/editor/terminal';
+import { StatusBar } from '@/components/editor/status-bar';
+import { ActivityBar } from '@/components/editor/activity-bar';
 import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Menu, Settings2, FolderOpen, Sparkles } from 'lucide-react';
+import { Menu, Settings2, FolderOpen, Sparkles, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function EditorPage() {
@@ -33,15 +35,14 @@ export default function EditorPage() {
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
   const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "DATA ENGINE: Ready for linking..."]);
   const [showTerminal, setShowTerminal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
-  // Data Logic State - Now Generic
+  // Project State
   const [dataSources, setDataSources] = useState<DataSource[]>([
     { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
-    { id: 'api-2', name: 'User Feed', type: 'api', endpoint: 'https://api.example.com/feed', schema: { username: 'string', content: 'string', timestamp: 'string' } },
   ]);
   const [bindings, setBindings] = useState<DataBinding[]>([]);
 
-  // Project State
   const [files, setFiles] = useState<VFile[]>([
     { 
       id: 'pkg', 
@@ -59,7 +60,6 @@ export default function EditorPage() {
           "expo-status-bar": "~2.0.0",
           "@react-navigation/native": "^7.0.0",
           "@react-navigation/stack": "^7.0.0",
-          "react-native-gesture-handler": "*",
           "lucide-react-native": "*",
           "zod": "^3.22.0"
         }
@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
 
   const [activeFileId, setActiveFileId] = useState<string | null>('app-tsx');
   const [previewFileId, setPreviewFileId] = useState<string | null>('app-tsx');
+  const [openEditors, setOpenEditors] = useState<string[]>(['app-tsx']);
   
   const [theme, setTheme] = useState<ProjectTheme>({
     primary: '#D54AF7',
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   });
 
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview' | 'split'>('design');
-  const [sidebarTab, setSidebarTab] = useState<'forge' | 'chat' | 'files' | 'theme'>('forge');
+  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme'>('explorer');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
 
   // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('forge-project-v3');
+    const saved = localStorage.getItem('forge-project-v4');
     if (saved) {
       try {
         const data = JSON.parse(saved);
@@ -137,16 +138,22 @@ const styles = StyleSheet.create({
         setProjectName(data.projectName);
         setTheme(data.theme);
         if (data.dataSources) setDataSources(data.dataSources);
-        if (data.bindings) setBindings(data.bindings);
       } catch (e) {}
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('forge-project-v3', JSON.stringify({ files, projectName, theme, dataSources, bindings }));
-  }, [files, projectName, theme, dataSources, bindings]);
+    localStorage.setItem('forge-project-v4', JSON.stringify({ files, projectName, theme, dataSources }));
+  }, [files, projectName, theme, dataSources]);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
+
+  const handleFileSelect = (id: string) => {
+    setActiveFileId(id);
+    if (!openEditors.includes(id)) {
+      setOpenEditors(prev => [...prev, id]);
+    }
+  };
 
   const handleGenerate = async (customPrompt?: string, isClone = false, intent: 'create' | 'refine' = 'create', imageBase64?: string, imagesBase64?: string[]) => {
     const activePrompt = customPrompt || prompt;
@@ -217,63 +224,62 @@ const styles = StyleSheet.create({
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
 
-  const renderSidebar = () => (
-    <div className="flex flex-col h-full bg-card overflow-hidden">
-      <div className="flex items-center justify-around border-b h-12 shrink-0 bg-card">
-        {['forge', 'chat', 'files', 'theme'].map(tab => (
-          <button 
-            key={tab}
-            onClick={() => setSidebarTab(tab as any)} 
-            className={cn(
-              "h-12 w-full flex flex-col items-center justify-center gap-1 transition-all", 
-              sidebarTab === tab ? "text-primary border-b-2 border-primary bg-primary/5" : "text-muted-foreground opacity-60 hover:opacity-100"
-            )}
-          >
-            <span className="text-[9px] font-black uppercase tracking-widest">{tab}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex-1 overflow-hidden">
-        {(sidebarTab === 'forge' || sidebarTab === 'chat') && (
+  const renderSidebarContent = () => {
+    switch (activeActivity) {
+      case 'explorer':
+        return (
+          <SidebarFiles 
+            files={files} 
+            activeFileId={activeFileId} 
+            setActiveFileId={handleFileSelect} 
+            previewFileId={previewFileId}
+            setPreviewFileId={setPreviewFileId}
+            openEditors={openEditors}
+            setOpenEditors={setOpenEditors}
+            onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
+          />
+        );
+      case 'search':
+        return (
+          <div className="p-4 space-y-4">
+            <h3 className="text-[10px] font-black uppercase tracking-widest opacity-40 px-2">Global Search</h3>
+            <div className="relative px-2">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+              <input 
+                placeholder="Search across project..."
+                className="w-full bg-white/5 border border-white/5 rounded-md h-8 pl-8 pr-2 text-[11px] outline-none focus:border-primary/50"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <div className="px-2 text-[10px] opacity-20 italic">No matches found in src/</div>
+          </div>
+        );
+      case 'forge':
+      case 'chat':
+        return (
           <SidebarAI 
-            activeTab={sidebarTab as 'forge' | 'chat'}
+            activeTab={activeActivity === 'forge' ? 'forge' : 'chat'}
             prompt={prompt} setPrompt={setPrompt}
             isGenerating={isGenerating} 
             onGenerate={handleGenerate}
             logs={forgeLogs}
             chatHistory={chatHistory}
-            githubUrl=""
-            setGithubUrl={() => {}}
             dataSources={dataSources}
             onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])}
+            githubUrl=""
+            setGithubUrl={() => {}}
           />
-        )}
-        {sidebarTab === 'files' && (
-          <SidebarFiles 
-            files={files} 
-            activeFileId={activeFileId} 
-            setActiveFileId={setActiveFileId} 
-            previewFileId={previewFileId}
-            setPreviewFileId={setPreviewFileId}
-            onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
-            onAddFile={() => {
-              const name = window.prompt("File name (e.g. Home.tsx):");
-              if (name) {
-                const id = Math.random().toString(36).substr(2, 9);
-                setFiles(prev => [...prev, { id, name, path: `src/${name}`, content: '// New File', type: 'logic' }]);
-                setActiveFileId(id);
-              }
-            }}
-          />
-        )}
-        {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />}
-      </div>
-    </div>
-  );
+        );
+      case 'theme':
+        return <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body">
+    <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body selection:bg-primary/30">
       <EditorHeader 
         projectName={projectName} 
         viewTab={viewTab} 
@@ -285,18 +291,12 @@ const styles = StyleSheet.create({
         }}
         onBuild={() => {
           setShowTerminal(true);
-          setTerminalLogs(prev => [...prev, "Checking SDK 55 dependencies...", "Bundling Javascript...", "Building Native APK/IPA...", "SUCCESS: App built."]);
-        }}
-        onNewProject={() => {
-          if (confirm("Wipe project and start fresh?")) {
-            localStorage.removeItem('forge-project-v3');
-            window.location.reload();
-          }
+          setTerminalLogs(prev => [...prev, "Checking SDK 55 dependencies...", "Bundling Javascript...", "SUCCESS: App built."]);
         }}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
-        {/* Mobile Navigation Overlays */}
+        {/* Mobile Navigation */}
         {isMobile && (
           <div className="absolute top-4 left-4 z-[100] flex gap-2">
             <Sheet>
@@ -305,37 +305,28 @@ const styles = StyleSheet.create({
                   <Menu className="w-4 h-4" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="p-0 w-[300px] bg-card border-r-white/5">
+              <SheetContent side="left" className="p-0 w-[300px] bg-card">
                 <SheetHeader className="sr-only">
-                  <SheetTitle>Editor Sidebar</SheetTitle>
-                  <SheetDescription>Access project files, AI architect, and theme settings.</SheetDescription>
+                  <SheetTitle>Navigation</SheetTitle>
+                  <SheetDescription>Access project files and AI</SheetDescription>
                 </SheetHeader>
-                {renderSidebar()}
-              </SheetContent>
-            </Sheet>
-            
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button size="icon" variant="secondary" className="rounded-full shadow-lg bg-black/60 backdrop-blur-md border border-white/10">
-                  <Settings2 className="w-4 h-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="p-0 w-[280px] bg-card border-l-white/5">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Inspector</SheetTitle>
-                  <SheetDescription>Edit properties and styles for the selected component.</SheetDescription>
-                </SheetHeader>
-                <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} dataSources={dataSources} />
+                <div className="flex h-full">
+                  <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
+                  <div className="flex-1 overflow-hidden">{renderSidebarContent()}</div>
+                </div>
               </SheetContent>
             </Sheet>
           </div>
         )}
 
-        {/* Left Sidebar (Desktop only) */}
+        {/* Desktop Sidebar (Activity Bar + Sidebar Panel) */}
         {!isMobile && (
-          <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
-            {renderSidebar()}
-          </aside>
+          <div className="flex border-r shrink-0">
+            <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
+            <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
+              {renderSidebarContent()}
+            </aside>
+          </div>
         )}
 
         <main className="flex-1 bg-[#050505] relative overflow-hidden flex flex-col">
@@ -357,35 +348,43 @@ const styles = StyleSheet.create({
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
                   if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
-                  if (source) {
-                    const src = dataSources.find(s => s.id === source);
-                    handleGenerate(`Architect a full data binding for the ${src?.name} connector. Implement a Zod schema for its response, a custom hook for fetching data from ${src?.endpoint}, and map the results to a high-fidelity list component on this screen.`, false, 'refine');
-                  }
+                  if (source) handleGenerate(`Architect a full data binding for the selected source.`, false, 'refine');
                 }} 
               />
             )}
             {viewTab === 'code' && (
-              <CanvasCode activeFile={activeFile} onChange={(newContent) => {
-                if (activeFileId) setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: newContent } : f));
-              }} />
+              <CanvasCode 
+                activeFile={activeFile} 
+                onChange={(newContent) => {
+                  if (activeFileId) setFiles(prev => prev.map(f => f.id === activeFileId ? { ...f, content: newContent } : f));
+                }} 
+              />
             )}
-            {viewTab === 'overview' && (
-              <CanvasOverview files={files} setActiveFileId={setActiveFileId} onAddModule={() => setSidebarTab('forge')} />
-            )}
+            {viewTab === 'overview' && <CanvasOverview files={files} setActiveFileId={handleFileSelect} onAddModule={() => setActiveActivity('forge')} />}
           </div>
 
           {showTerminal && (
-            <Terminal logs={terminalLogs} onClose={() => setShowTerminal(false)} onRunCommand={(cmd) => setTerminalLogs(prev => [...prev, `$ ${cmd}`])} />
+            <Terminal 
+              logs={terminalLogs} 
+              onClose={() => setShowTerminal(false)} 
+              onRunCommand={(cmd) => setTerminalLogs(prev => [...prev, `$ ${cmd}`])}
+              onSendToAI={(text) => handleGenerate(text, false, 'refine')}
+            />
           )}
         </main>
 
-        {/* Right Sidebar (Desktop only) */}
         {!isMobile && (
-          <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
+          <aside className="w-[280px] border-l bg-card/30 flex flex-col shrink-0">
             <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} dataSources={dataSources} />
           </aside>
         )}
       </div>
+      
+      <StatusBar 
+        projectName={projectName} 
+        lineCount={activeFile?.content.split('\n').length || 0}
+        activeFile={activeFile}
+      />
       
       <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} onAction={(action) => handleGenerate(action, false, 'refine')} />
     </div>

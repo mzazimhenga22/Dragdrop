@@ -1,0 +1,53 @@
+
+"use client";
+
+import { VFile } from '@/app/editor/types';
+import { GitBranch, Wifi, Cpu, CheckCircle2, ChevronUp, Bell, AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface StatusBarProps {
+  projectName: string;
+  lineCount: number;
+  activeFile?: VFile;
+}
+
+export function StatusBar({ projectName, lineCount, activeFile }: StatusBarProps) {
+  return (
+    <footer className="h-6 bg-primary text-primary-foreground flex items-center justify-between px-3 text-[10px] font-medium shrink-0 z-[100] selection:bg-white/30">
+      <div className="flex items-center h-full">
+        <button className="flex items-center gap-1.5 px-3 h-full hover:bg-black/10 transition-colors">
+          <GitBranch className="w-3 h-3" />
+          <span>main*</span>
+        </button>
+        <div className="flex items-center gap-1.5 px-3 h-full hover:bg-black/10 transition-colors">
+          <AlertTriangle className="w-3 h-3" />
+          <span>0</span>
+          <CheckCircle2 className="w-3 h-3" />
+          <span>12</span>
+        </div>
+        <div className="flex items-center gap-2 px-3 h-full hover:bg-black/10 transition-colors">
+          <Wifi className="w-3 h-3" />
+          <span className="opacity-80 uppercase tracking-tighter">Expo-Sync: Active</span>
+        </div>
+      </div>
+
+      <div className="flex items-center h-full">
+        <div className="px-3 opacity-80 border-l border-white/10 h-full flex items-center">
+          Ln {lineCount}, Col 1
+        </div>
+        <div className="px-3 opacity-80 border-l border-white/10 h-full flex items-center">
+          Spaces: 2
+        </div>
+        <div className="px-3 opacity-80 border-l border-white/10 h-full flex items-center uppercase tracking-widest">
+          UTF-8
+        </div>
+        <div className="px-3 opacity-80 border-l border-white/10 h-full flex items-center uppercase font-bold text-[9px]">
+          TypeScript JSX
+        </div>
+        <button className="flex items-center gap-1 px-3 h-full hover:bg-black/10 transition-colors border-l border-white/10">
+          <Bell className="w-3 h-3" />
+        </button>
+      </div>
+    </footer>
+  );
+}

@@ -3,7 +3,7 @@
 
 import { VFile } from '@/app/editor/types';
 import { cn } from '@/lib/utils';
-import { FileType, FileJson, Terminal, FileCode, Plus, FolderPlus, Trash2, FilePlus, ChevronRight, ChevronDown, Folder, Eye } from 'lucide-react';
+import { FileType, FileJson, FileCode, FilePlus, ChevronRight, ChevronDown, Folder, Eye, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo } from 'react';
 
@@ -13,99 +13,115 @@ interface SidebarFilesProps {
   setActiveFileId: (id: string) => void;
   previewFileId?: string | null;
   setPreviewFileId?: (id: string) => void;
-  onAddFile?: () => void;
-  onAddFolder?: () => void;
+  openEditors: string[];
+  setOpenEditors: (ids: string[]) => void;
   onDeleteFile?: (id: string) => void;
 }
 
-export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFileId, setPreviewFileId, onAddFile, onAddFolder, onDeleteFile }: SidebarFilesProps) {
-  const [isNodeModulesOpen, setIsNodeModulesOpen] = useState(false);
+export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFileId, setPreviewFileId, openEditors, setOpenEditors, onDeleteFile }: SidebarFilesProps) {
+  const [isExplorerOpen, setIsExplorerOpen] = useState(true);
+  const [isOpenEditorsOpen, setIsOpenEditorsOpen] = useState(true);
 
-  const dependencies = useMemo(() => {
-    const pkgFile = files.find(f => f.path === 'package.json');
-    if (!pkgFile) return [];
-    try {
-      const pkg = JSON.parse(pkgFile.content);
-      return Object.keys(pkg.dependencies || {}).sort();
-    } catch (e) {
-      return [];
-    }
-  }, [files]);
+  const getFileIcon = (file: VFile) => {
+    if (file.type === 'screen') return <FileType className="w-3.5 h-3.5 text-sky-400" />;
+    if (file.type === 'json') return <FileJson className="w-3.5 h-3.5 text-yellow-500" />;
+    if (file.type === 'native') return <FileCode className="w-3.5 h-3.5 text-orange-500" />;
+    return <FileCode className="w-3.5 h-3.5 text-blue-400" />;
+  };
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Explorer</label>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6 hover:bg-primary/10 hover:text-primary" onClick={onAddFile}>
-            <FilePlus className="w-3.5 h-3.5" />
-          </Button>
-        </div>
-      </div>
-      <div className="space-y-1">
-        {files.map(file => (
-          <div 
-            key={file.id}
-            className={cn(
-              "group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-all border border-transparent",
-              activeFileId === file.id ? "bg-primary/10 border-primary/20 text-primary" : "hover:bg-muted/20"
-            )}
-            onClick={() => setActiveFileId(file.id)}
-          >
-            <div className="flex items-center gap-3 overflow-hidden">
-              {file.type === 'screen' ? <FileType className="w-3.5 h-3.5 opacity-60" /> : file.type === 'json' ? <FileJson className="w-3.5 h-3.5 opacity-60" /> : <FileCode className="w-3.5 h-3.5 opacity-60" />}
-              <span className="text-xs font-medium truncate">{file.name}</span>
-            </div>
-            
-            <div className="flex items-center gap-1">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className={cn("h-6 w-6 opacity-0 group-hover:opacity-100 hover:text-primary transition-all", previewFileId === file.id && "opacity-100 text-primary")}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPreviewFileId?.(file.id);
-                }}
-                title="Preview this file"
-              >
-                <Eye className="w-3 h-3" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-6 w-6 opacity-0 group-hover:opacity-100 hover:text-destructive transition-all"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onDeleteFile) onDeleteFile(file.id);
-                }}
-              >
-                <Trash2 className="w-3 h-3" />
-              </Button>
-            </div>
-          </div>
-        ))}
-
-        <div className="mt-4 pt-4 border-t border-border/50">
-          <div 
-            className="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer hover:bg-muted/20 text-muted-foreground transition-all"
-            onClick={() => setIsNodeModulesOpen(!isNodeModulesOpen)}
-          >
-            {isNodeModulesOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-            <Folder className="w-3.5 h-3.5 opacity-60" />
-            <span className="text-[10px] font-bold uppercase tracking-widest">node_modules</span>
-          </div>
-          
-          {isNodeModulesOpen && (
-            <div className="pl-6 mt-1 space-y-0.5 max-h-[200px] overflow-auto scrollbar-hide">
-              {dependencies.map(dep => (
-                <div key={dep} className="flex items-center gap-2 px-3 py-1 rounded-md text-[10px] text-muted-foreground/70 hover:text-foreground hover:bg-muted/10">
-                  <div className="w-1 h-1 rounded-full bg-primary/40" />
-                  <span className="truncate">{dep}</span>
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* Open Editors Section */}
+      <div className="border-b border-white/5">
+        <button 
+          onClick={() => setIsOpenEditorsOpen(!isOpenEditorsOpen)}
+          className="flex items-center gap-1 w-full p-2 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest text-muted-foreground"
+        >
+          {isOpenEditorsOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+          Open Editors
+        </button>
+        {isOpenEditorsOpen && (
+          <div className="pb-2">
+            {openEditors.map(id => {
+              const file = files.find(f => f.id === id);
+              if (!file) return null;
+              return (
+                <div 
+                  key={id}
+                  className={cn(
+                    "group flex items-center justify-between px-4 py-1.5 cursor-pointer text-xs transition-colors",
+                    activeFileId === id ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-white/5 hover:text-white"
+                  )}
+                  onClick={() => setActiveFileId(id)}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    {getFileIcon(file)}
+                    <span className="truncate">{file.name}</span>
+                  </div>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenEditors(openEditors.filter(oid => oid !== id));
+                    }}
+                    className="opacity-0 group-hover:opacity-100 hover:text-primary transition-opacity"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Main Project Explorer */}
+      <div className="flex-1 overflow-auto scrollbar-hide">
+        <button 
+          onClick={() => setIsExplorerOpen(!isExplorerOpen)}
+          className="flex items-center gap-1 w-full p-2 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest text-muted-foreground"
+        >
+          {isExplorerOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+          Forge-Project
+        </button>
+        {isExplorerOpen && (
+          <div className="pb-8">
+            {files.map(file => (
+              <div 
+                key={file.id}
+                className={cn(
+                  "group flex items-center justify-between px-4 py-1.5 cursor-pointer text-xs transition-colors",
+                  activeFileId === file.id ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-white/5 hover:text-white"
+                )}
+                onClick={() => setActiveFileId(file.id)}
+              >
+                <div className="flex items-center gap-2 truncate">
+                  {getFileIcon(file)}
+                  <span className="truncate">{file.name}</span>
+                </div>
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPreviewFileId?.(file.id);
+                    }}
+                    className={cn("p-1 hover:text-primary", previewFileId === file.id && "text-primary")}
+                  >
+                    <Eye className="w-3 h-3" />
+                  </button>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteFile?.(file.id);
+                    }}
+                    className="p-1 hover:text-destructive"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

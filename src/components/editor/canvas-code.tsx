@@ -3,9 +3,9 @@
 
 import { VFile } from '@/app/editor/types';
 import { Button } from '@/components/ui/button';
-import { FileCode, Copy, Check, Terminal, Braces, Wand2 } from 'lucide-react';
+import { FileCode, Copy, Check, Terminal, Braces, Wand2, ChevronRight, Folder } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { cn, formatCode } from '@/lib/utils';
 import Editor from '@monaco-editor/react';
 
@@ -47,6 +47,11 @@ export function CanvasCode({ activeFile, onChange }: CanvasCodeProps) {
     return 'typescript';
   };
 
+  const breadcrumbs = useMemo(() => {
+    if (!activeFile) return [];
+    return activeFile.path.split('/');
+  }, [activeFile]);
+
   if (!activeFile) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-[#050505] canvas-grid">
@@ -60,40 +65,37 @@ export function CanvasCode({ activeFile, onChange }: CanvasCodeProps) {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#050505] overflow-hidden relative">
-      {/* Editor Header */}
-      <div className="h-12 border-b border-white/5 bg-[#0a0a0a] flex items-center px-6 justify-between shrink-0 z-20">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className={cn(
-              "w-6 h-6 rounded flex items-center justify-center",
-              activeFile.type === 'native' ? "bg-orange-500/10" : "bg-primary/10"
-            )}>
-              {activeFile.type === 'native' ? <Terminal className="w-3.5 h-3.5 text-orange-500" /> : <FileCode className="w-3.5 h-3.5 text-primary" />}
-            </div>
-            <span className="text-[11px] font-black uppercase tracking-widest text-white/90">{activeFile.name}</span>
+      {/* Editor Header / Tabs & Breadcrumbs */}
+      <div className="bg-[#0a0a0a] border-b border-white/5 z-20">
+        <div className="h-9 flex items-center px-4 justify-between bg-black/40">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+            {breadcrumbs.map((crumb, idx) => (
+              <div key={idx} className="flex items-center gap-1.5 text-[10px] text-muted-foreground shrink-0">
+                {idx === 0 ? <Folder className="w-3 h-3 opacity-40" /> : <ChevronRight className="w-2.5 h-2.5 opacity-20" />}
+                <span className={cn(idx === breadcrumbs.length - 1 && "text-white/80 font-bold")}>{crumb}</span>
+              </div>
+            ))}
           </div>
-          <div className="h-4 w-px bg-white/10" />
-          <span className="text-[9px] font-mono text-muted-foreground opacity-40 lowercase">{activeFile.path}</span>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="h-8 text-[10px] font-black uppercase rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 px-4 text-primary"
-            onClick={handleAutoFormat}
-          >
-            <Wand2 className="w-3.5 h-3.5 mr-2" /> Format
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="h-8 text-[10px] font-black uppercase rounded-lg border border-white/5 hover:bg-white/5 px-4"
-            onClick={handleCopy}
-          >
-            {copied ? <Check className="w-3.5 h-3.5 mr-2 text-green-500" /> : <Copy className="w-3.5 h-3.5 mr-2" />}
-            {copied ? "Copied" : "Copy Source"}
-          </Button>
+          
+          <div className="flex items-center gap-2 shrink-0 ml-4">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 text-[9px] font-black uppercase rounded bg-primary/10 hover:bg-primary/20 text-primary px-3"
+              onClick={handleAutoFormat}
+            >
+              <Wand2 className="w-3 h-3 mr-1.5" /> Format
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 text-[9px] font-black uppercase rounded hover:bg-white/5 px-3"
+              onClick={handleCopy}
+            >
+              {copied ? <Check className="w-3 h-3 mr-1.5 text-green-500" /> : <Copy className="w-3 h-3 mr-1.5" />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -110,12 +112,12 @@ export function CanvasCode({ activeFile, onChange }: CanvasCodeProps) {
           options={{
             minimap: { enabled: true },
             fontSize: 13,
-            lineHeight: 24,
+            lineHeight: 22,
             fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
             fontWeight: '500',
             scrollBeyondLastLine: false,
             automaticLayout: true,
-            padding: { top: 24, bottom: 24 },
+            padding: { top: 12, bottom: 12 },
             backgroundColor: '#0a0a0a',
             lineNumbers: 'on',
             renderLineHighlight: 'all',
@@ -126,30 +128,14 @@ export function CanvasCode({ activeFile, onChange }: CanvasCodeProps) {
               vertical: 'visible',
               horizontal: 'visible',
               useShadows: false,
-              verticalScrollbarSize: 10,
-              horizontalScrollbarSize: 10,
+              verticalScrollbarSize: 8,
+              horizontalScrollbarSize: 8,
             },
             bracketPairColorization: { enabled: true },
             guides: { bracketPairs: true, indentation: true },
           }}
         />
       </div>
-
-      {/* Footer Info */}
-      <div className="h-8 border-t border-white/5 bg-[#080808] flex items-center px-6 justify-between shrink-0 text-[10px] font-mono text-muted-foreground/40 font-bold z-20">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
-            <span>UTF-8</span>
-          </div>
-          <span>{activeFile.name.endsWith('.tsx') ? 'TypeScript JSX' : activeFile.name.endsWith('.json') ? 'JSON Config' : 'Source Code'}</span>
-        </div>
-        <div className="flex items-center gap-6">
-          <span>Tab Size: 2</span>
-        </div>
-      </div>
     </div>
   );
 }
-
-
