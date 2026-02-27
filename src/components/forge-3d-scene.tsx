@@ -3,9 +3,10 @@
 
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { PerspectiveCamera, Stars, Box as DreiBox } from '@react-three/drei';
+import { PerspectiveCamera, Stars, Box as DreiBox, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { MotionValue } from 'framer-motion';
+import { SiriUI } from '@/components/landing/siri-ui';
 
 function OrbitalRings() {
   const groupRef = useRef<THREE.Group>(null);
@@ -56,6 +57,13 @@ function OrbitalRings() {
           opacity={0.2} 
         />
       </mesh>
+
+      {/* Siri UI Core - Projected into 3D Space */}
+      <Html center position={[0, 0, 0]} className="pointer-events-none">
+        <div className="scale-[0.6] md:scale-[0.8] opacity-80">
+          <SiriUI />
+        </div>
+      </Html>
     </group>
   );
 }
@@ -110,7 +118,7 @@ export default function Forge3DScene({ scrollProgress }: { scrollProgress: Motio
   return (
     <div className="absolute inset-0 z-0">
       <Canvas shadows dpr={[1, 2]}>
-        <PerspectiveCamera makeDefault position={[0, 0, 5]} fov={75} />
+        <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={75} />
         <ambientLight intensity={0.4} />
         <pointLight position={[10, 10, 10]} intensity={2} color="#D54AF7" />
         <pointLight position={[-10, -10, -10]} intensity={1.5} color="#5538E0" />

@@ -43,7 +43,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { EditorMockup } from '@/components/landing/editor-mockup';
 import { DualDeviceShowcase } from '@/components/landing/dual-device-showcase';
 import { PricingSection } from '@/components/landing/pricing-section';
-import { SiriUI } from '@/components/landing/siri-ui';
 
 // Dynamically import Three.js scenes
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
@@ -225,14 +224,12 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="relative max-w-2xl mx-auto space-y-12">
-            <SiriUI className="absolute -top-32 left-1/2 -translate-x-1/2 pointer-events-none" />
-            
+          <div className="relative max-w-2xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.5 }}
-              className="relative group"
+              className="relative group mt-12"
               onMouseMove={handleMouseMove}
               ref={promptRef}
             >
