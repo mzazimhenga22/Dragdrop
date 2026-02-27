@@ -48,6 +48,12 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
     return `https://snack.expo.dev/embedded?code=${encodeURIComponent(activeFile.content)}&platform=android&preview=true&hideEditor=true&theme=dark&dependencies=${encodeURIComponent(depsStr)}`;
   }, [activeFile, files]);
 
+  // Determine if the current file is renderable or if we should fallback to App.tsx
+  const renderableFile = useMemo(() => {
+    if (activeFile?.name === 'App.tsx' || activeFile?.type === 'screen') return activeFile;
+    return files.find(f => f.name === 'App.tsx');
+  }, [activeFile, files]);
+
   return (
     <div 
       className="flex-1 relative overflow-auto p-12 flex justify-center items-start canvas-grid transition-all scrollbar-hide will-change-scroll"
@@ -130,9 +136,9 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
             </div>
           ) : (
             <div className="flex-1 flex flex-col h-full">
-              {activeFile?.type === 'screen' ? (
+              {renderableFile ? (
                 previewMode === 'web' ? (
-                  <LiveRenderer code={activeFile.content} files={files} onError={onError} />
+                  <LiveRenderer code={renderableFile.content} files={files} onError={onError} />
                 ) : previewMode === 'android' ? (
                   <iframe src={snackUrl!} className="w-full h-full border-0" />
                 ) : (
@@ -141,7 +147,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-12 gap-4">
                   <Monitor className="w-12 h-12 text-white/10" />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-white/40">Select a screen or App.tsx to preview</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-white/40">App Entry (App.tsx) not found</p>
                 </div>
               )}
             </div>

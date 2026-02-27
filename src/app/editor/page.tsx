@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
@@ -170,6 +171,7 @@ const styles = StyleSheet.create({
           content: f.content,
           type: f.path.includes('/screens/') ? 'screen' : f.path.endsWith('.json') ? 'json' : 'logic'
         }));
+        // Ensure App.tsx is the preview target after creation
         const root = nextFiles.find(f => f.path === 'App.tsx');
         if (root) setPreviewFileId(root.id);
       } else {
@@ -195,7 +197,13 @@ const styles = StyleSheet.create({
   };
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
-  const previewFile = useMemo(() => files.find(f => f.id === previewFileId) || files.find(f => f.path === 'App.tsx') || files[0], [files, previewFileId]);
+  
+  // Preview logic: Priority 1: previewFileId, Priority 2: App.tsx, Priority 3: first file
+  const previewFile = useMemo(() => {
+    return files.find(f => f.id === previewFileId) || 
+           files.find(f => f.path === 'App.tsx' || f.name === 'App.tsx') || 
+           files[0];
+  }, [files, previewFileId]);
   
   const currentDevice = useMemo(() => {
     const d = DEVICE_PRESETS.find(d => d.id === selectedDeviceId) || DEVICE_PRESETS[0];
