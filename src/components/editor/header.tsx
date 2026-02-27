@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,11 @@ import {
   Command,
   GitBranch,
   Activity,
-  Bell
+  Bell,
+  LayoutTemplate,
+  ShieldCheck,
+  ShoppingBag,
+  Users2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -43,9 +48,10 @@ interface HeaderProps {
   onBuild: () => void;
   onSave?: () => void;
   onNewProject?: () => void;
+  onSelectTemplate?: (id: string) => void;
 }
 
-export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild, onSave, onNewProject }: HeaderProps) {
+export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild, onSave, onNewProject, onSelectTemplate }: HeaderProps) {
   const isMobile = useIsMobile();
 
   return (
@@ -132,50 +138,33 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
 
       {/* Right: Actions, Collab & Profile */}
       <div className="flex items-center justify-end gap-3 flex-1">
-        <div className="hidden md:flex items-center -space-x-2 mr-2">
-          <TooltipProvider>
-            {[
-              { name: 'Alex', color: 'bg-blue-500', img: 'https://picsum.photos/seed/1/32/32' },
-              { name: 'Sarah', color: 'bg-emerald-500', img: 'https://picsum.photos/seed/2/32/32' },
-              { name: 'AI Forge', color: 'bg-primary', img: '' },
-            ].map((collab, i) => (
-              <Tooltip key={i}>
-                <TooltipTrigger asChild>
-                  <div className={cn("w-7 h-7 rounded-full border-2 border-card relative group cursor-pointer transition-transform hover:scale-110", collab.color)}>
-                    {collab.img ? (
-                      <img src={collab.img} className="w-full h-full rounded-full object-cover grayscale group-hover:grayscale-0 transition-all" alt={collab.name} />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-primary text-[8px] font-black text-white">AI</div>
-                    )}
-                    <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-card" />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent className="bg-black border-white/10 text-[9px] font-bold uppercase tracking-widest">
-                  {collab.name} is online
-                </TooltipContent>
-              </Tooltip>
-            ))}
-          </TooltipProvider>
-          <Button variant="ghost" size="icon" className="w-7 h-7 rounded-full bg-white/5 ml-4 hover:bg-primary/20 hover:text-primary border border-white/5">
-            <Plus className="w-3.5 h-3.5" />
-          </Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-primary hover:bg-primary/10">
+              <LayoutTemplate className="w-3.5 h-3.5 mr-2" /> Templates
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 bg-black border-white/10 backdrop-blur-3xl p-2">
+            <DropdownMenuLabel className="text-[9px] uppercase tracking-widest text-muted-foreground/60">Startup Scaffolds</DropdownMenuLabel>
+            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('blank')}>
+              <Grid className="w-3.5 h-3.5 mr-2 text-white/40" /> Blank Expo
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('auth')}>
+              <ShieldCheck className="w-3.5 h-3.5 mr-2 text-primary" /> Auth Flow
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('social')}>
+              <Users2 className="w-3.5 h-3.5 mr-2 text-sky-400" /> Social Feed
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('store')}>
+              <ShoppingBag className="w-3.5 h-3.5 mr-2 text-orange-400" /> Storefront
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        <div className="h-8 w-px bg-white/10 mx-2 hidden lg:block" />
+        <div className="h-8 w-px bg-white/10 mx-1 hidden sm:block" />
 
         {!isMobile && (
           <div className="flex items-center gap-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 border border-white/5 rounded-lg text-muted-foreground hover:text-primary">
-                    <History className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="bg-black border-white/10 text-[9px] font-bold uppercase">History</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
             <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-green-500 hover:bg-green-500/10 transition-all group" onClick={onBuild}>
               <Play className="w-3.5 h-3.5 mr-2 group-hover:fill-green-500" /> Build
             </Button>
@@ -194,10 +183,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
                 <AvatarImage src="https://picsum.photos/seed/4/64/64" />
                 <AvatarFallback className="bg-primary/20 text-primary text-[10px] font-bold">JD</AvatarFallback>
               </Avatar>
-              <div className="hidden xl:flex flex-col items-start text-left">
-                <span className="text-[10px] font-black uppercase text-white tracking-tighter">John Doe</span>
-                <span className="text-[8px] font-bold text-muted-foreground/40 uppercase tracking-widest leading-none">Pro Architect</span>
-              </div>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64 bg-black border-white/10 backdrop-blur-3xl p-2">
@@ -213,9 +198,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             </DropdownMenuItem>
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={onSave}>
               <Save className="w-3.5 h-3.5 mr-2 text-primary" /> Save Snapshot
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2">
-              <Share2 className="w-3.5 h-3.5 mr-2 text-primary" /> Collaboration
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/5" />
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2">

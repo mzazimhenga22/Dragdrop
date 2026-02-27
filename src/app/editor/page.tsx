@@ -41,7 +41,7 @@ export default function EditorPage() {
     { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
   ]);
 
-  const INITIAL_FILES: VFile[] = [
+  const BLANK_EXPO_FILES: VFile[] = [
     { 
       id: 'pkg', 
       name: 'package.json', 
@@ -63,8 +63,6 @@ export default function EditorPage() {
           "react-native": "0.76.1",
           "react-native-safe-area-context": "4.12.0",
           "expo-status-bar": "~2.0.0",
-          "@react-navigation/native": "^7.0.0",
-          "@react-navigation/stack": "^7.0.0",
           "lucide-react-native": "*",
           "zod": "^3.22.0"
         }
@@ -144,7 +142,7 @@ const styles = StyleSheet.create({
     }
   ];
 
-  const [files, setFiles] = useState<VFile[]>(INITIAL_FILES);
+  const [files, setFiles] = useState<VFile[]>(BLANK_EXPO_FILES);
   const [activeFileId, setActiveFileId] = useState<string | null>('app-tsx');
   const [previewFileId, setPreviewFileId] = useState<string | null>('app-tsx');
   const [openEditors, setOpenEditors] = useState<string[]>(['app-tsx']);
@@ -244,6 +242,55 @@ const styles = StyleSheet.create({
     }
   };
 
+  const handleLoadTemplate = async (templateId: string) => {
+    setIsGenerating(true);
+    addLog(`FORGE: Architecting ${templateId} template...`);
+    
+    let templatePrompt = "";
+    if (templateId === 'auth') {
+      templatePrompt = "Create a high-fidelity Auth Flow template with a Login screen, a Signup screen (Google/FB/Github options), and a modern Home dashboard navigation. Use Expo SDK 55 standards.";
+    } else if (templateId === 'social') {
+      templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
+    } else if (templateId === 'store') {
+      templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
+    } else {
+      // Default to blank
+      setFiles(BLANK_EXPO_FILES);
+      setProjectName("New Mobile Project");
+      setActiveFileId('app-tsx');
+      setPreviewFileId('app-tsx');
+      setOpenEditors(['app-tsx']);
+      setIsGenerating(false);
+      return;
+    }
+
+    try {
+      const result = await projectArchitect({ 
+        prompt: templatePrompt,
+        currentFiles: [], // Fresh start
+        intent: 'create'
+      });
+      
+      const formattedFiles = await Promise.all(result.files.map(async f => ({
+        id: Math.random().toString(36).substr(2, 9),
+        name: f.path.split('/').pop() || f.path,
+        path: f.path,
+        content: (f.path.endsWith('.json') || f.path.endsWith('.js')) ? f.content : await formatCode(f.content),
+        type: f.path.includes('/screens/') ? 'screen' : (f.path.endsWith('.json') ? 'json' : (f.path.endsWith('.js') ? 'config' : 'logic'))
+      } as VFile)));
+
+      setFiles(formattedFiles);
+      setProjectName(result.projectName);
+      setPreviewFileId(formattedFiles.find(f => f.path === 'App.tsx')?.id || formattedFiles[0].id);
+      addLog("FORGE: Template Synthesized.");
+    } catch (err: any) {
+      addLog(`ERROR: ${err.message}`);
+      toast({ variant: 'destructive', title: "Template Error", description: err.message });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
   const previewFile = useMemo(() => {
     return files.find(f => f.id === previewFileId) || 
@@ -301,7 +348,14 @@ const styles = StyleSheet.create({
           />
         );
       case 'theme':
-        return <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />;
+        return (
+          <SidebarTheme 
+            theme={theme} 
+            setTheme={setTheme} 
+            onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')}
+            onQuickForge={(instruction) => handleGenerate(instruction, false, 'refine')}
+          />
+        );
       default:
         return null;
     }
@@ -324,13 +378,14 @@ const styles = StyleSheet.create({
         }}
         onNewProject={() => {
           if (confirm("Reset current project? This will wipe your virtual file system.")) {
-            setFiles(INITIAL_FILES);
+            setFiles(BLANK_EXPO_FILES);
             setProjectName("New Mobile Project");
             setActiveFileId('app-tsx');
             setPreviewFileId('app-tsx');
             setOpenEditors(['app-tsx']);
           }
         }}
+        onSelectTemplate={handleLoadTemplate}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
