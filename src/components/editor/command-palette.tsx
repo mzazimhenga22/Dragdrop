@@ -1,25 +1,23 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { 
   Dialog, 
   DialogContent, 
-  DialogHeader, 
-  DialogTitle 
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { 
-  Command, 
+  Command as CommandIcon, 
   Code2, 
-  Smartphone, 
   Trash2, 
   Layout, 
   History, 
   Zap,
   Globe,
   Database,
-  Shield
+  Shield,
+  Search
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -41,57 +39,152 @@ const COMMANDS = [
 
 export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPaletteProps) {
   const [search, setSearch] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const filtered = COMMANDS.filter(c => c.name.toLowerCase().includes(search.toLowerCase()));
+  const filtered = COMMANDS.filter(c => 
+    c.name.toLowerCase().includes(search.toLowerCase()) || 
+    c.category.toLowerCase().includes(search.toLowerCase())
+  );
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [search]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSearch('');
+      return;
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex(prev => (prev + 1) % filtered.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex(prev => (prev - 1 + filtered.length) % filtered.length);
+      } else if (e.key === 'Enter') {
+        if (filtered[selectedIndex]) {
+          onAction(filtered[selectedIndex].name);
+          setIsOpen(false);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, filtered, selectedIndex, onAction, setIsOpen]);
+
+  // Ensure selected item is visible
+  useEffect(() => {
+    const activeItem = scrollContainerRef.current?.children[selectedIndex] as HTMLElement;
+    if (activeItem) {
+      activeItem.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selectedIndex]);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black/90 border-white/10 backdrop-blur-3xl shadow-2xl">
-        <div className="p-4 border-b border-white/10 flex items-center gap-3">
-          <Command className="w-5 h-5 text-primary" />
+      <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black/95 border-white/10 backdrop-blur-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] border-t-primary/20">
+        <div className="p-4 border-b border-white/10 flex items-center gap-4 bg-white/[0.02]">
+          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+            <CommandIcon className="w-4 h-4 text-primary animate-pulse" />
+          </div>
           <Input 
-            placeholder="Search studio commands..." 
-            className="border-none bg-transparent focus:ring-0 text-lg placeholder:text-muted-foreground/40"
+            placeholder="Type a command or search project..." 
+            className="flex-1 border-none bg-transparent focus-visible:ring-0 text-lg placeholder:text-muted-foreground/30 font-medium"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
           />
-          <div className="px-2 py-1 rounded border border-white/10 text-[9px] font-bold text-muted-foreground">ESC</div>
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/10 text-[9px] font-black text-muted-foreground tracking-widest uppercase">
+            ESC
+          </div>
         </div>
         
-        <div className="max-h-[400px] overflow-auto py-2">
-          {filtered.map((cmd) => (
+        <div 
+          ref={scrollContainerRef}
+          className="max-h-[420px] overflow-auto py-2 px-2 scrollbar-hide"
+        >
+          {filtered.map((cmd, index) => (
             <div 
               key={cmd.id} 
-              className="px-4 py-3 flex items-center justify-between hover:bg-primary/10 group cursor-pointer transition-colors"
+              className={cn(
+                "px-4 py-3 flex items-center justify-between rounded-xl cursor-pointer transition-all duration-200 group relative overflow-hidden",
+                index === selectedIndex ? "bg-primary shadow-lg shadow-primary/20" : "hover:bg-white/[0.03]"
+              )}
               onClick={() => {
                 onAction(cmd.name);
                 setIsOpen(false);
               }}
+              onMouseEnter={() => setSelectedIndex(index)}
             >
-              <div className="flex items-center gap-4">
-                <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+              {index === selectedIndex && (
+                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent pointer-events-none" />
+              )}
+              
+              <div className="flex items-center gap-4 relative z-10">
+                <div className={cn(
+                  "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
+                  index === selectedIndex ? "bg-white/20 text-white" : "bg-white/5 text-muted-foreground group-hover:text-primary group-hover:bg-primary/10"
+                )}>
                   {cmd.icon}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white group-hover:text-primary transition-colors">{cmd.name}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{cmd.category}</p>
+                  <p className={cn(
+                    "text-[13px] font-bold transition-colors",
+                    index === selectedIndex ? "text-white" : "text-white/80"
+                  )}>
+                    {cmd.name}
+                  </p>
+                  <p className={cn(
+                    "text-[9px] font-black uppercase tracking-[0.15em] transition-colors",
+                    index === selectedIndex ? "text-white/60" : "text-muted-foreground/60"
+                  )}>
+                    {cmd.category}
+                  </p>
                 </div>
               </div>
-              <Zap className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+
+              {index === selectedIndex ? (
+                <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded text-[9px] font-bold text-white uppercase tracking-widest animate-in fade-in slide-in-from-right-2">
+                  RUN <Zap className="w-2.5 h-2.5 fill-white" />
+                </div>
+              ) : (
+                <Zap className="w-4 h-4 text-primary opacity-0 group-hover:opacity-40 transition-opacity" />
+              )}
             </div>
           ))}
+          
           {filtered.length === 0 && (
-            <div className="p-12 text-center opacity-40">
-              <History className="w-12 h-12 mx-auto mb-4" />
-              <p className="text-sm">No commands matching "{search}"</p>
+            <div className="p-16 text-center">
+              <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 border border-white/5">
+                <Search className="w-8 h-8 text-muted-foreground/20" />
+              </div>
+              <p className="text-sm font-bold text-white/40">No commands matching "{search}"</p>
+              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try searching for 'Forge' or 'Design'</p>
             </div>
           )}
         </div>
         
-        <div className="p-4 bg-muted/10 border-t border-white/5 flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-           <span>Navigate with arrows</span>
-           <span>Run with Enter</span>
+        <div className="p-4 bg-white/[0.02] border-t border-white/5 flex items-center justify-between">
+           <div className="flex gap-4">
+             <div className="flex items-center gap-1.5">
+               <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↑</div>
+               <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↓</div>
+               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Navigate</span>
+             </div>
+             <div className="flex items-center gap-1.5">
+               <div className="px-1.5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[9px] font-bold">ENTER</div>
+               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Execute</span>
+             </div>
+           </div>
+           
+           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+             <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+             <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">Studio Mode</span>
+           </div>
         </div>
       </DialogContent>
     </Dialog>

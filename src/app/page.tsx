@@ -16,20 +16,18 @@ import {
   Command, 
   MessageSquare, 
   Send,
-  Check,
   Shield,
   Clock,
   Code2,
-  Infinity,
-  Database
+  Database,
+  Wand2,
+  Smartphone,
+  Terminal,
+  Activity,
+  Github,
+  Cloud
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
 
 // Dynamically import Three.js scene to avoid hydration issues
@@ -42,6 +40,108 @@ const DesignShowcase3D = dynamic(() => import('@/components/design-showcase-3d')
   ssr: false,
   loading: () => <div className="w-full max-w-6xl mx-auto h-[600px] bg-white/5 animate-pulse rounded-[3rem]" />
 });
+
+function MockEditorPreview() {
+  return (
+    <div className="relative w-full max-w-5xl mx-auto aspect-video bg-[#0a0a0a] rounded-[2rem] border border-white/10 shadow-2xl overflow-hidden group">
+      <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 to-secondary/5" />
+      
+      {/* Fake Header */}
+      <div className="h-12 border-b border-white/5 bg-black/40 backdrop-blur-xl flex items-center justify-between px-6">
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-500/20 border border-red-500/40" />
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/20 border border-yellow-500/40" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500/20 border border-green-500/40" />
+          </div>
+          <div className="h-4 w-px bg-white/10" />
+          <span className="text-[10px] font-black uppercase text-primary tracking-widest">Forge Studio IDE</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="px-2 py-0.5 rounded-md bg-green-500/10 border border-green-500/20 text-[8px] font-bold text-green-500">SDK 55 ACTIVE</div>
+        </div>
+      </div>
+
+      <div className="flex h-full">
+        {/* Fake Sidebar */}
+        <div className="w-48 border-r border-white/5 p-4 space-y-6 hidden md:block">
+          <div className="space-y-2">
+            <div className="h-2 w-12 bg-white/10 rounded-full" />
+            <div className="space-y-1">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-6 w-full bg-white/[0.02] rounded-lg border border-white/5 flex items-center px-2 gap-2">
+                  <Box className="w-3 h-3 text-primary/40" />
+                  <div className="h-1.5 w-12 bg-white/5 rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2 pt-4 border-t border-white/5">
+            <div className="h-2 w-16 bg-white/10 rounded-full" />
+            <div className="h-24 w-full bg-primary/5 rounded-xl border border-primary/10 animate-pulse" />
+          </div>
+        </div>
+
+        {/* Fake Canvas */}
+        <div className="flex-1 relative flex flex-col items-center justify-center p-8 overflow-hidden">
+          <div className="absolute inset-0 canvas-grid opacity-20" />
+          
+          {/* Animated Component Injection Visualization */}
+          <motion.div 
+            initial={{ scale: 0.8, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ duration: 1, repeat: Infinity, repeatType: 'reverse' }}
+            className="relative z-10 w-48 h-96 rounded-[2.5rem] border-[8px] border-[#1a1a1a] bg-black shadow-2xl overflow-hidden flex flex-col"
+          >
+            <div className="h-8 w-full bg-white/[0.02] flex items-center justify-between px-4 pt-4">
+              <div className="h-1.5 w-8 bg-white/10 rounded-full" />
+              <div className="h-1.5 w-4 bg-white/10 rounded-full" />
+            </div>
+            <div className="flex-1 p-4 space-y-4">
+              <div className="h-32 w-full bg-primary/10 rounded-2xl border border-primary/20 flex items-center justify-center">
+                <Sparkles className="w-8 h-8 text-primary animate-pulse" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-2 w-full bg-white/10 rounded-full" />
+                <div className="h-2 w-2/3 bg-white/10 rounded-full" />
+              </div>
+              <div className="h-10 w-full bg-secondary/20 rounded-xl border border-secondary/20" />
+            </div>
+          </motion.div>
+
+          {/* Floating Atoms */}
+          <motion.div 
+            animate={{ 
+              y: [0, -20, 0],
+              x: [0, 10, 0]
+            }}
+            transition={{ duration: 4, repeat: Infinity }}
+            className="absolute top-20 left-20 p-3 bg-black/60 backdrop-blur-md rounded-2xl border border-white/10 shadow-xl flex items-center gap-3"
+          >
+            <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+              <Database className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-widest">Firebase Data</span>
+          </motion.div>
+
+          <motion.div 
+            animate={{ 
+              y: [0, 20, 0],
+              x: [0, -10, 0]
+            }}
+            transition={{ duration: 5, repeat: Infinity }}
+            className="absolute bottom-20 right-20 p-3 bg-black/60 backdrop-blur-md rounded-2xl border border-white/10 shadow-xl flex items-center gap-3"
+          >
+            <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400">
+              <Code2 className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-widest">Kotlin Native</span>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -84,10 +184,6 @@ export default function LandingPage() {
   const chapter2Opacity = useTransform(smoothProgress, [0.15, 0.3, 0.6, 0.8], [0, 1, 1, 0]);
   const chapter2Scale = useTransform(smoothProgress, [0.15, 0.4], [0.8, 1]);
 
-  // Chapter 3 Storytelling Reveal
-  const chapter3Y = useTransform(smoothProgress, [0.6, 0.85], [100, 0]);
-  const chapter3Opacity = useTransform(smoothProgress, [0.65, 0.8], [0, 1]);
-
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
   return (
@@ -95,8 +191,8 @@ export default function LandingPage() {
       {/* Background Vignette */}
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
       
-      {/* Fixed Navigation with Refined Glassmorphism */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl backdrop-saturate-[1.8] border-b border-white/5">
+      {/* Fixed Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl border-b border-white/5">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
             <Zap className="text-white w-6 h-6 fill-white" />
@@ -105,15 +201,15 @@ export default function LandingPage() {
         </div>
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
           <Link href="#" className="hover:text-primary transition-colors">Showcase</Link>
-          <Link href="#" className="hover:text-primary transition-colors">Technology</Link>
+          <Link href="#" className="hover:text-primary transition-colors">Native Bridging</Link>
           <div className="flex items-center gap-2 text-primary/80">
             <Sparkles className="w-3 h-3" />
-            <span className="tracking-widest">Powered by Gemini</span>
+            <span className="tracking-widest">Powered by Gemini 2.5 Flash</span>
           </div>
         </div>
         <div className="flex items-center gap-4">
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 rounded-full shadow-2xl shadow-primary/20 h-11">
-            <Link href="/editor">Launch Studio <ArrowRight className="ml-2 w-4 h-4" /></Link>
+            <Link href="/editor">Open Studio <ArrowRight className="ml-2 w-4 h-4" /></Link>
           </Button>
         </div>
       </nav>
@@ -136,19 +232,17 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
             >
               <Sparkles className="w-4 h-4" />
-              Gemini 2.5 Flash Enhanced UI Engine
+              The World's First AI Native Expo IDE
             </motion.div>
-            <h1 className="text-8xl md:text-[12rem] font-black tracking-tighter leading-[0.8] uppercase">
-              FORGE <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">FUTURE</span>
+            <h1 className="text-7xl md:text-[10rem] font-black tracking-tighter leading-[0.8] uppercase">
+              DRAG. DROP. <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">CODE AI.</span>
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
-              Design with the speed of thought. <br />
-              <span className="opacity-50">Transmute prompts into production-ready Expo apps.</span>
+              Synthesize production-ready React Native apps with visual drag-and-drop and the reasoning power of Gemini.
             </p>
           </div>
 
-          {/* DYNAMIC PROMPT INPUT WITH MOUSE GLOW */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -162,7 +256,7 @@ export default function LandingPage() {
               style={{ background: backgroundGlow }}
             />
             
-            <div className="relative bg-white/5 backdrop-blur-3xl backdrop-saturate-[1.8] border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
+            <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
               <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
                 <Command className="w-5 h-5 text-muted-foreground" />
               </div>
@@ -173,8 +267,8 @@ export default function LandingPage() {
                 value={promptValue}
                 onChange={(e) => setPromptValue(e.target.value)}
               />
-              <Button size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
-                <Send className="w-4 h-4" />
+              <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
+                <Link href="/editor"><Send className="w-4 h-4" /></Link>
               </Button>
             </div>
           </motion.div>
@@ -183,42 +277,54 @@ export default function LandingPage() {
         {/* CHAPTER 2: ENGINE REVEAL OVERLAY */}
         <motion.div 
           style={{ opacity: chapter2Opacity, scale: chapter2Scale }}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center"
         >
-          <div className="text-center space-y-4">
-             <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Gemini Neural Forge</h2>
-             <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Mapping conceptual geometry...</p>
+          <div className="w-full max-w-6xl px-8">
+            <div className="text-center space-y-4 mb-20">
+               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Live Visual Architecture</h2>
+               <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Real-time SDK 55 Synchronization</p>
+            </div>
+            <MockEditorPreview />
           </div>
-        </motion.div>
-
-        {/* CHAPTER 3: STORYTELLING REVEAL */}
-        <motion.div 
-          style={{ y: chapter3Y, opacity: chapter3Opacity }}
-          className="absolute z-50 text-center max-w-4xl px-6"
-        >
-          <h2 className="text-6xl md:text-[8rem] font-black tracking-tighter uppercase leading-none text-white">
-            UNLEASH <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">CREATIVITY.</span>
-          </h2>
-          <p className="mt-8 text-xl text-muted-foreground font-medium uppercase tracking-[0.3em]">
-            The barrier between imagination and mobile reality is gone.
-          </p>
         </motion.div>
       </div>
 
       {/* MARQUEE SECTION */}
       <section className="relative z-[60] py-20 bg-black overflow-hidden border-y border-white/5">
         <div className="flex whitespace-nowrap animate-marquee gap-20 items-center">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div key={i} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default">
-              <Globe className="w-8 h-8" />
-              <span className="text-2xl font-black tracking-tighter uppercase">Partner_{i}</span>
+          {[
+            { name: 'Expo', icon: <Smartphone /> },
+            { name: 'Firebase', icon: <Database /> },
+            { name: 'React Native', icon: <Code2 /> },
+            { name: 'Kotlin', icon: <Terminal /> },
+            { name: 'Swift', icon: <Zap /> },
+            { name: 'Gemini', icon: <Sparkles /> },
+            { name: 'Github', icon: <Github /> },
+            { name: 'Cloud', icon: <Cloud /> },
+          ].map((item, i) => (
+            <div key={i} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
+              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors">
+                {item.icon}
+              </div>
+              <span className="text-2xl font-black tracking-tighter uppercase">{item.name}</span>
             </div>
           ))}
           {/* Duplicate for infinite effect */}
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div key={`dup-${i}`} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default">
-              <Globe className="w-8 h-8" />
-              <span className="text-2xl font-black tracking-tighter uppercase">Partner_{i}</span>
+          {[
+            { name: 'Expo', icon: <Smartphone /> },
+            { name: 'Firebase', icon: <Database /> },
+            { name: 'React Native', icon: <Code2 /> },
+            { name: 'Kotlin', icon: <Terminal /> },
+            { name: 'Swift', icon: <Zap /> },
+            { name: 'Gemini', icon: <Sparkles /> },
+            { name: 'Github', icon: <Github /> },
+            { name: 'Cloud', icon: <Cloud /> },
+          ].map((item, i) => (
+            <div key={`dup-${i}`} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
+              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors">
+                {item.icon}
+              </div>
+              <span className="text-2xl font-black tracking-tighter uppercase">{item.name}</span>
             </div>
           ))}
         </div>
@@ -229,145 +335,54 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="flex flex-col md:flex-row justify-between items-end gap-8">
             <div className="space-y-4">
-              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Native Forge</h2>
-              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Browse & deploy high-fidelity mobile components</p>
+              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Forge Atoms</h2>
+              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Drag high-fidelity native components into your project</p>
             </div>
             <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto">
-              Browse Full Library <ArrowRight className="ml-2 w-4 h-4" />
+              View Asset Library <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </div>
           <DesignShowcase3D />
         </div>
       </section>
 
-      {/* CAPABILITIES GALAXY */}
+      {/* CAPABILITIES GRID */}
       <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto space-y-32">
           <div className="text-center space-y-4">
-             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Forge Intelligence</h2>
-             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Powered by the most advanced Gemini models</p>
+             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Native Intelligence</h2>
+             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Optimized for the modern mobile stack</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 auto-rows-[300px]">
-            {/* 1. Hyper-Core Engine */}
-            <div className="md:col-span-2 md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-12 flex flex-col justify-between group overflow-hidden relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-700" />
-              <div className="space-y-6 relative z-10">
-                <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center shadow-2xl shadow-primary/20">
-                  <Cpu className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-4xl font-black uppercase tracking-tighter">Gemini 2.5 Layout Core</h3>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
-                  Transmute complex prompts into semantic React Native layouts in under 400ms. Optimized for Expo and production readiness.
-                </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-primary/30 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Box className="w-8 h-8 text-primary" />
               </div>
-              <div className="relative h-48 w-full bg-black/60 rounded-3xl border border-white/5 overflow-hidden p-6 font-mono text-[10px] text-primary/40">
-                <div className="animate-pulse">Analyzing visual hierarchy...</div>
-                <div className="mt-2 text-white/40">DONE: App.js [12.4kb]</div>
-                <div className="mt-1 text-secondary/60">GEN: StyleSheet.create()</div>
+              <h3 className="text-3xl font-black uppercase tracking-tight">Drag & Drop Engine</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Build visually. Drop native atoms like Video, Blur, and Maps directly onto your device preview. AI handles the TypeScript implementation.
+              </p>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-secondary/30 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Terminal className="w-8 h-8 text-secondary" />
               </div>
+              <h3 className="text-3xl font-black uppercase tracking-tight">Kotlin Bridging</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Add native module logic with `.kt` and `.swift` support. Forge Studio understands Expo Modules and generates the necessary bridge code.
+              </p>
             </div>
 
-            {/* 2. Interactive Refinement */}
-            <div className="md:col-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-8 flex items-center gap-8 group overflow-hidden relative">
-              <div className="flex-1 space-y-4 relative z-10">
-                <h4 className="text-2xl font-black uppercase tracking-tight">AI Iteration</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">Refine your layout in real-time. Tell Gemini to change colors, add components, or restructure the entire screen.</p>
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-green-500/30 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-green-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Database className="w-8 h-8 text-green-500" />
               </div>
-              <div className="w-32 h-32 rounded-full border-4 border-dashed border-primary/20 animate-spin-slow flex items-center justify-center shrink-0">
-                <Wand2 className="w-10 h-10 text-primary animate-bounce" />
-              </div>
-            </div>
-
-            {/* 3. Multi-Runtime Export */}
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
-               <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                 <Layers className="w-6 h-6 text-secondary" />
-               </div>
-               <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Expo Export</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">One-click export to a full Expo project structure with semantic component separation.</p>
-               </div>
-            </div>
-
-            {/* 4. AI-Driven Accessibility */}
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
-               <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                 <Shield className="w-6 h-6 text-green-500" />
-               </div>
-               <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Native Audit</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini automatically ensures your mobile components follow iOS and Android accessibility guidelines.</p>
-               </div>
-            </div>
-
-            {/* 5. Edge Rendering */}
-            <div className="md:col-span-2 bg-gradient-to-r from-primary/10 to-secondary/10 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-center gap-4 group relative overflow-hidden">
-               <div className="absolute top-0 right-0 p-8 opacity-20 group-hover:opacity-40 transition-opacity">
-                 <Globe className="w-24 h-24 text-primary" />
-               </div>
-               <h4 className="text-3xl font-black uppercase tracking-tight">Global Device Preview</h4>
-               <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">Instantly preview your native designs on virtual iPhone and iPad viewports.</p>
-            </div>
-
-            {/* 6. Semantic Tokenization */}
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
-               <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center">
-                 <Database className="w-6 h-6 text-orange-500" />
-               </div>
-               <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">StyleSheet Forge</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Automatic generation of clean React Native StyleSheet objects from descriptions.</p>
-               </div>
-            </div>
-
-            {/* 7. Version Time Machine */}
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
-               <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                 <Clock className="w-6 h-6 text-blue-500" />
-               </div>
-               <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight">Iterative History</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini keeps track of your design journey, allowing for branching and refinement.</p>
-               </div>
-            </div>
-
-            {/* 8. Vision-to-Scene */}
-            <div className="md:row-span-2 bg-white/5 border border-white/10 rounded-[3rem] p-10 flex flex-col justify-between group relative overflow-hidden">
-               <div className="space-y-6 relative z-10">
-                 <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center">
-                   <Box className="w-8 h-8 text-secondary" />
-                 </div>
-                 <h3 className="text-3xl font-black uppercase tracking-tighter">Vision Forge</h3>
-                 <p className="text-sm text-muted-foreground leading-relaxed">
-                   Upload mobile screenshots. Gemini reconstructs the native component hierarchy and styles instantly.
-                 </p>
-               </div>
-               <div className="h-40 rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
-                  <div className="w-full h-full bg-mesh opacity-30 group-hover:scale-110 transition-transform duration-1000" />
-               </div>
-            </div>
-
-            {/* 9. One-Click Deployment */}
-            <div className="md:col-span-2 bg-primary/5 border border-primary/20 rounded-[3rem] p-10 flex items-center justify-between group overflow-hidden relative">
-               <div className="space-y-4">
-                 <h4 className="text-3xl font-black uppercase tracking-tight text-primary">Native Build</h4>
-                 <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">Direct export to Expo Go compatible code. Skip the configuration and start coding.</p>
-               </div>
-               <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center group-hover:rotate-12 transition-transform shadow-2xl shadow-primary/40">
-                 <Zap className="w-10 h-10 text-white fill-white" />
-               </div>
-            </div>
-
-            {/* 10. Logic Forge */}
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-8 space-y-6 group relative overflow-hidden">
-               <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
-                 <MessageSquare className="w-6 h-6 text-purple-500" />
-               </div>
-               <div className="space-y-2">
-                 <h4 className="text-xl font-bold uppercase tracking-tight text-white">Logic Engine</h4>
-                 <p className="text-xs text-muted-foreground leading-relaxed">Gemini generates React hooks for state management and API integration alongside your UI.</p>
-               </div>
+              <h3 className="text-3xl font-black uppercase tracking-tight">Firebase Connect</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Instantly link Google Cloud services. One-click integration for Firestore, Auth, and Storage with automatic dependency management.
+              </p>
             </div>
           </div>
         </div>
@@ -377,11 +392,11 @@ export default function LandingPage() {
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
         <div className="relative z-10 space-y-16">
            <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8]">
-             FORGE <br /> <span className="text-primary">NATIVE.</span>
+             BUILD <br /> <span className="text-primary">FASTER.</span>
            </h2>
            <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group">
              <Link href="/editor">
-               Enter The Studio
+               Launch Forge IDE
                <ArrowRight className="ml-4 w-8 h-8 group-hover:translate-x-3 transition-transform" />
              </Link>
            </Button>
@@ -399,10 +414,10 @@ export default function LandingPage() {
           </div>
           <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
             <Link href="#" className="hover:text-primary">Powered by Gemini</Link>
-            <Link href="#" className="hover:text-primary">Privacy</Link>
-            <Link href="#" className="hover:text-primary">Status</Link>
+            <Link href="#" className="hover:text-primary">Terms of Service</Link>
+            <Link href="#" className="hover:text-primary">API Docs</Link>
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-20">© 2024 Forge AI. Built with Gemini 2.5 Flash.</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-20">© 2024 Forge AI. SDK 55 Verified.</p>
         </div>
       </footer>
 

@@ -74,8 +74,7 @@ export default function DesignShowcase3D() {
             rotation={[0, 0, 0]}
             polar={[-Math.PI / 3, Math.PI / 3]}
             azimuth={[-Math.PI / 2, Math.PI / 2]}
-            config={{ mass: 2, tension: 500 }}
-            snap={{ mass: 4, tension: 1500 }}
+            snap={true}
           >
              <ShowcaseModel index={currentIndex} />
           </PresentationControls>

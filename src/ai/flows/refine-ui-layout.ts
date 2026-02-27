@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for refining React Native Expo layouts and native modules.
@@ -25,6 +26,10 @@ const refineUILayoutPrompt = ai.definePrompt({
 
 Rules:
 - **IMPORTANT**: Return only the full source code, perfectly formatted with standard line breaks and 2-space indentation. Do NOT return single-line code.
+- **FORMATTING & SYNTAX (CRITICAL)**:
+  - **NO STRAY CHARACTERS**: Never include pipes (\`|\`), markdown markers, or any non-code characters inside the file content.
+  - **CLEAN BREAKS**: Always include a newline after closing a class, interface, or object brace (\`}\`). Do not concatenate code on the same line as a brace.
+  - **NO MARKDOWN**: Do not wrap file content in backticks (\` \` \`). The content must be raw code.
 - Keep existing logic and imports where possible.
 - If editing TypeScript (.tsx), update styles using StyleSheet.create and ensure correct typing.
 - If editing Kotlin (.kt) or Swift (.swift), maintain proper Expo Module syntax.
@@ -41,3 +46,4 @@ export async function refineUILayout(input: RefineUILayoutInput): Promise<Refine
   const {output} = await refineUILayoutPrompt(input);
   return output!;
 }
+

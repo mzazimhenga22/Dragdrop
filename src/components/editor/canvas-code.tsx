@@ -1,24 +1,23 @@
+
 "use client";
 
 import { VFile } from '@/app/editor/types';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { FileCode, Copy, Check, Hash, ArrowUpRight, Terminal } from 'lucide-react';
+import { FileCode, Copy, Check, Terminal, Braces, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState, useMemo } from 'react';
-import { cn } from '@/lib/utils';
+import { useState, useRef } from 'react';
+import { cn, formatCode } from '@/lib/utils';
+import Editor from '@monaco-editor/react';
 
 interface CanvasCodeProps {
   activeFile: VFile | undefined;
+  onChange?: (content: string) => void;
 }
 
-export function CanvasCode({ activeFile }: CanvasCodeProps) {
+export function CanvasCode({ activeFile, onChange }: CanvasCodeProps) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-
-  const lines = useMemo(() => {
-    return activeFile?.content.split('\n') || [];
-  }, [activeFile?.content]);
+  const editorRef = useRef<any>(null);
 
   const handleCopy = () => {
     if (activeFile) {
@@ -29,84 +28,128 @@ export function CanvasCode({ activeFile }: CanvasCodeProps) {
     }
   };
 
+  const handleAutoFormat = async () => {
+    if (onChange && activeFile) {
+      const formatted = await formatCode(activeFile.content);
+      onChange(formatted);
+      toast({ title: "Auto-Formatted", description: "Applied Prettier formatting." });
+    }
+  };
+
+  function handleEditorDidMount(editor: any) {
+    editorRef.current = editor;
+  }
+
+  const getLanguage = (filename: string) => {
+    if (filename.endsWith('.tsx') || filename.endsWith('.ts')) return 'typescript';
+    if (filename.endsWith('.json')) return 'json';
+    if (filename.endsWith('.js') || filename.endsWith('.jsx')) return 'javascript';
+    return 'typescript';
+  };
+
   if (!activeFile) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-black/40 canvas-grid">
-        <FileCode className="w-12 h-12 text-muted-foreground opacity-20 mb-4" />
-        <p className="text-sm text-muted-foreground font-medium uppercase tracking-widest">Select a file to view source</p>
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#050505] canvas-grid">
+        <div className="w-20 h-20 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">
+           <Braces className="w-10 h-10 text-muted-foreground opacity-20" />
+        </div>
+        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.3em]">Select a file to inspect source</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#050505] overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#050505] overflow-hidden relative">
       {/* Editor Header */}
-      <div className="h-10 border-b border-white/5 bg-[#0a0a0a] flex items-center px-4 justify-between shrink-0">
+      <div className="h-12 border-b border-white/5 bg-[#0a0a0a] flex items-center px-6 justify-between shrink-0 z-20">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            {activeFile.type === 'native' ? <Terminal className="w-3.5 h-3.5 text-orange-500" /> : <FileCode className="w-3.5 h-3.5 text-primary" />}
-            <span className="text-[11px] font-bold uppercase tracking-widest text-primary/80">{activeFile.name}</span>
+          <div className="flex items-center gap-2.5">
+            <div className={cn(
+              "w-6 h-6 rounded flex items-center justify-center",
+              activeFile.type === 'native' ? "bg-orange-500/10" : "bg-primary/10"
+            )}>
+              {activeFile.type === 'native' ? <Terminal className="w-3.5 h-3.5 text-orange-500" /> : <FileCode className="w-3.5 h-3.5 text-primary" />}
+            </div>
+            <span className="text-[11px] font-black uppercase tracking-widest text-white/90">{activeFile.name}</span>
           </div>
           <div className="h-4 w-px bg-white/10" />
-          <span className="text-[9px] font-mono text-muted-foreground opacity-50">{activeFile.path}</span>
+          <span className="text-[9px] font-mono text-muted-foreground opacity-40 lowercase">{activeFile.path}</span>
         </div>
         
         <div className="flex items-center gap-2">
           <Button 
-            variant="secondary" 
+            variant="ghost" 
             size="sm" 
-            className="h-7 text-[10px] font-bold uppercase rounded-lg"
+            className="h-8 text-[10px] font-black uppercase rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 px-4 text-primary"
+            onClick={handleAutoFormat}
+          >
+            <Wand2 className="w-3.5 h-3.5 mr-2" /> Format
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-8 text-[10px] font-black uppercase rounded-lg border border-white/5 hover:bg-white/5 px-4"
             onClick={handleCopy}
           >
-            {copied ? <Check className="w-3 h-3 mr-1.5" /> : <Copy className="w-3 h-3 mr-1.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 mr-2 text-green-500" /> : <Copy className="w-3.5 h-3.5 mr-2" />}
             {copied ? "Copied" : "Copy Source"}
           </Button>
         </div>
       </div>
 
-      {/* Code Editor Body */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Gutter / Line Numbers */}
-        <div className="w-12 bg-[#080808] border-r border-white/5 py-4 flex flex-col items-center text-[#333] font-mono text-[10px] select-none shrink-0">
-          {lines.map((_, i) => (
-            <div key={i} className="h-5 leading-5">{i + 1}</div>
-          ))}
-        </div>
-
-        {/* Code Content */}
-        <ScrollArea className="flex-1 h-full bg-[#0a0a0a]">
-          <div className="p-4 pt-4 min-w-full">
-            <pre className="text-[13px] font-mono leading-5 whitespace-pre selection:bg-primary/20 text-white/80">
-              {lines.map((line, i) => (
-                <div key={i} className="flex hover:bg-white/[0.03] transition-colors h-5 group">
-                  <span className={cn(
-                    "w-full block transition-colors",
-                    line.includes('import') && "text-blue-400/80",
-                    line.includes('export') && "text-purple-400/80",
-                    line.includes('function') && "text-yellow-400/80",
-                    line.includes('return') && "text-purple-400/80",
-                    line.trim().startsWith('//') && "text-green-500/40"
-                  )}>
-                    {line || ' '}
-                  </span>
-                </div>
-              ))}
-            </pre>
-          </div>
-        </ScrollArea>
+      {/* Monaco Editor Body */}
+      <div className="flex-1 overflow-hidden relative">
+        <Editor
+          height="100%"
+          defaultLanguage={getLanguage(activeFile.name)}
+          language={getLanguage(activeFile.name)}
+          value={activeFile.content}
+          theme="vs-dark"
+          onChange={(value) => onChange?.(value || '')}
+          onMount={handleEditorDidMount}
+          options={{
+            minimap: { enabled: true },
+            fontSize: 13,
+            lineHeight: 24,
+            fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+            fontWeight: '500',
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+            padding: { top: 24, bottom: 24 },
+            backgroundColor: '#0a0a0a',
+            lineNumbers: 'on',
+            renderLineHighlight: 'all',
+            cursorBlinking: 'smooth',
+            cursorSmoothCaretAnimation: 'on',
+            smoothScrolling: true,
+            scrollbar: {
+              vertical: 'visible',
+              horizontal: 'visible',
+              useShadows: false,
+              verticalScrollbarSize: 10,
+              horizontalScrollbarSize: 10,
+            },
+            bracketPairColorization: { enabled: true },
+            guides: { bracketPairs: true, indentation: true },
+          }}
+        />
       </div>
 
       {/* Footer Info */}
-      <div className="h-6 border-t border-white/5 bg-[#080808] flex items-center px-4 justify-between shrink-0 text-[9px] font-mono text-muted-foreground opacity-40">
-        <div className="flex items-center gap-4">
-          <span>UTF-8</span>
-          <span>{activeFile.name.endsWith('.tsx') ? 'TypeScript JSX' : 'Source Code'}</span>
+      <div className="h-8 border-t border-white/5 bg-[#080808] flex items-center px-6 justify-between shrink-0 text-[10px] font-mono text-muted-foreground/40 font-bold z-20">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
+            <span>UTF-8</span>
+          </div>
+          <span>{activeFile.name.endsWith('.tsx') ? 'TypeScript JSX' : activeFile.name.endsWith('.json') ? 'JSON Config' : 'Source Code'}</span>
         </div>
-        <div className="flex items-center gap-4">
-          <span>Lines: {lines.length}</span>
-          <span>Spaces: 2</span>
+        <div className="flex items-center gap-6">
+          <span>Tab Size: 2</span>
         </div>
       </div>
     </div>
   );
 }
+
+

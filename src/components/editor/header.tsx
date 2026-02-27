@@ -2,24 +2,27 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Zap, Eye, Code2, Grid, Download, History, MonitorSmartphone, Share2, Play } from 'lucide-react';
+import { Zap, Eye, Code2, Grid, Download, History, MonitorSmartphone, Share2, Play, LayoutPanelLeft, Save, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 
 interface HeaderProps {
   projectName: string;
-  viewTab: 'design' | 'code' | 'overview';
-  setViewTab: (tab: 'design' | 'code' | 'overview') => void;
+  viewTab: 'design' | 'code' | 'overview' | 'split';
+  setViewTab: (tab: 'design' | 'code' | 'overview' | 'split') => void;
   onBundle: () => void;
   onBuild: () => void;
+  onSave?: () => void;
+  onNewProject?: () => void;
 }
 
-export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild }: HeaderProps) {
+export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild, onSave, onNewProject }: HeaderProps) {
   return (
     <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0 z-50">
       <div className="flex items-center gap-6">
@@ -48,6 +51,14 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
           <Eye className="h-3.5 w-3.5 mr-2" /> Design
         </Button>
         <Button 
+          variant={viewTab === 'split' ? 'secondary' : 'ghost'} 
+          size="sm" 
+          onClick={() => setViewTab('split')} 
+          className={cn("h-8 rounded-lg text-[10px] font-black uppercase px-4", viewTab === 'split' && "bg-card shadow-sm text-primary")}
+        >
+          <LayoutPanelLeft className="h-3.5 w-3.5 mr-2" /> Split
+        </Button>
+        <Button 
           variant={viewTab === 'code' ? 'secondary' : 'ghost'} 
           size="sm" 
           onClick={() => setViewTab('code')} 
@@ -66,8 +77,12 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
       </div>
 
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-green-500" onClick={onBuild}>
+        <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-green-500 hover:bg-green-500/10" onClick={onBuild}>
           <Play className="w-3.5 h-3.5 mr-2" /> Run Build
+        </Button>
+
+        <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-primary hover:bg-primary/10" onClick={onSave}>
+          <Save className="w-3.5 h-3.5 mr-2" /> Save Project
         </Button>
 
         <DropdownMenu>
@@ -77,8 +92,12 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 bg-black border-white/10">
-            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest">Snapshot: Initial Prompt</DropdownMenuItem>
-            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest">Snapshot: Auth Integration</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest cursor-pointer" onClick={onNewProject}>
+              <Plus className="w-3.5 h-3.5 mr-2" /> New Project
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-white/10" />
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-50">Snapshot: Initial Prompt</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-50">Snapshot: Auth Integration</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -87,7 +106,7 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
         </Button>
 
         <Button size="sm" className="h-9 px-4 bg-primary hover:bg-primary/90 rounded-lg shadow-lg text-[10px] font-black uppercase" onClick={onBundle}>
-          <Download className="h-4 w-4 mr-2" /> Bundle Project
+          <Download className="h-4 w-4 mr-2" /> Bundle
         </Button>
       </div>
     </header>
