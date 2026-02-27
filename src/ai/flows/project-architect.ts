@@ -70,6 +70,13 @@ STRICT STANDARDS:
 5. **Entry Point**: 'App.tsx' MUST be the clean root entry point that wraps the app in 'SafeAreaProvider' and 'NavigationContainer'.
 6. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
 
+7. **E-commerce Brain (CRITICAL)**: If the user request is e-commerce related, you MUST implement a robust state management system (e.g., 'src/context/CartContext.tsx') that handles:
+   - **Cart Logic**: Add item, Remove item, and Clear cart functions.
+   - **Quantity Engine**: Logic to increase/decrease quantity of specific items with boundary checks (min 1).
+   - **Financials**: Real-time derived state for subtotal, tax, and grand total calculations.
+   - **Persistence**: Use '@react-native-async-storage/async-storage' to persist the cart state across app restarts.
+   - **Custom Hook**: Export a 'useCart' hook for clean, type-safe access throughout the app.
+
 {{#if imageBase64}}
 IMAGE ANALYSIS:
 Reference the attached image for design cues, layouts, and color schemes.

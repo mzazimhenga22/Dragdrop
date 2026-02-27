@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, useRef } from 'react';
@@ -27,7 +26,10 @@ import {
   Tags,
   Plus,
   Navigation,
-  ImageIcon
+  ImageIcon,
+  Calculator,
+  Save,
+  Trash
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -43,16 +45,21 @@ const COMMANDS = [
   { id: 'gen-mock', name: 'Generate Mock Data API', icon: <Database className="w-4 h-4" />, category: 'AI Forge' },
   { id: 'view-logic', name: 'Analyze Business Logic', icon: <Code2 className="w-4 h-4" />, category: 'Development' },
   
-  // E-commerce Atoms (Requested)
-  { id: 'atom-prod-card', name: 'Add Product Card', icon: <Package className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-prod-grid', name: 'Add Product Grid', icon: <Layout className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-banner', name: 'Add Banner Hero', icon: <ImageIcon className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-search', name: 'Add Search Bar', icon: <Search className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-chips', name: 'Add Category Chips', icon: <Tags className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-cart-btn', name: 'Add "Add to Cart" Button', icon: <ShoppingCart className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-qty', name: 'Add Quantity Selector', icon: <Plus className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-checkout', name: 'Add Checkout Form', icon: <CreditCard className="w-4 h-4" />, category: 'E-commerce' },
-  { id: 'atom-tabs', name: 'Add Bottom Tab Navigation', icon: <Navigation className="w-4 h-4" />, category: 'E-commerce' },
+  // E-commerce Brain Logic (New)
+  { id: 'logic-cart', name: 'Architect Cart Brain', icon: <Calculator className="w-4 h-4" />, category: 'E-commerce Logic' },
+  { id: 'logic-persist', name: 'Add Persistent Storage', icon: <Save className="w-4 h-4" />, category: 'E-commerce Logic' },
+  { id: 'logic-total', name: 'Implement Tax/Total Engine', icon: <Zap className="w-4 h-4" />, category: 'E-commerce Logic' },
+  
+  // E-commerce Atoms
+  { id: 'atom-prod-card', name: 'Add Product Card', icon: <Package className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-prod-grid', name: 'Add Product Grid', icon: <Layout className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-banner', name: 'Add Banner Hero', icon: <ImageIcon className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-search', name: 'Add Search Bar', icon: <Search className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-chips', name: 'Add Category Chips', icon: <Tags className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-cart-btn', name: 'Add "Add to Cart" Button', icon: <ShoppingCart className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-qty', name: 'Add Quantity Selector', icon: <Plus className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-checkout', name: 'Add Checkout Form', icon: <CreditCard className="w-4 h-4" />, category: 'E-commerce UI' },
+  { id: 'atom-tabs', name: 'Add Bottom Tab Navigation', icon: <Navigation className="w-4 h-4" />, category: 'E-commerce UI' },
   
   // Project Actions
   { id: 'clear-all', name: 'Wipe Project Files', icon: <Trash2 className="w-4 h-4" />, category: 'Project' },
@@ -120,7 +127,7 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
             <CommandIcon className="w-4 h-4 text-primary animate-pulse" />
           </div>
           <Input 
-            placeholder="Search E-commerce components or IDE commands..." 
+            placeholder="Search atoms, cart logic, or IDE commands..." 
             className="flex-1 border-none bg-transparent focus-visible:ring-0 text-lg placeholder:text-muted-foreground/30 font-medium text-white"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -191,7 +198,7 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
                 <Search className="w-8 h-8 text-muted-foreground/20" />
               </div>
               <p className="text-sm font-bold text-white/40">No atoms matching "{search}"</p>
-              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try 'Product' or 'Checkout'</p>
+              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try 'Cart Brain' or 'Checkout'</p>
             </div>
           )}
         </div>

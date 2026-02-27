@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import {
   Navigation, BellRing, Share2, Eye, MousePointerClick, Wand2, Loader2, Star,
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
   MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
-  Package, Tags, CreditCard as PaymentIcon
+  Package, Tags, CreditCard as PaymentIcon, Calculator, Brain
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -36,6 +35,12 @@ const CLOUD_SERVICES = [
   { name: 'FirebaseFirestore', icon: <Database className="w-4 h-4 text-orange-500" />, desc: 'Realtime NoSQL' },
   { name: 'FirebaseAuth', icon: <Lock className="w-4 h-4 text-orange-500" />, desc: 'User Authentication' },
   { name: 'FirebaseStorage', icon: <Cloud className="w-4 h-4 text-orange-500" />, desc: 'Media & File Hosting' },
+];
+
+const ECOMMERCE_LOGIC = [
+  { name: 'Cart Brain', icon: <Brain className="w-4 h-4" />, desc: 'Full Add/Remove/Update cart logic with persistence' },
+  { name: 'Checkout Logic', icon: <CreditCard className="w-4 h-4" />, desc: 'Payment state and processing simulation' },
+  { name: 'Total Engine', icon: <Calculator className="w-4 h-4" />, desc: 'Real-time calculation of totals and taxes' },
 ];
 
 const ECOMMERCE_ATOMS = [
@@ -95,14 +100,42 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
           <div className="space-y-6">
             <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 flex items-start gap-3 relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
-              <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+              <Brain className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10 font-medium">
-                Drag <span className="text-sky-500 font-bold">Generic Connectors</span> onto your mockup to auto-generate data binding logic for any API.
+                Drag <span className="text-primary font-bold">Cart Brain</span> onto your mockup to automatically architect a persistent state engine with total calculations.
               </p>
             </div>
 
-            {/* E-commerce Atoms Section */}
+            {/* E-commerce Logic Section (The Brain) */}
             <div className="space-y-3">
+              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                <Brain className="w-3 h-3 text-primary" /> E-commerce Brain
+              </label>
+              <div className="grid grid-cols-1 gap-2">
+                {ECOMMERCE_LOGIC.map(item => (
+                  <div 
+                    key={item.name}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('atom', item.name);
+                    }}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors group-hover:bg-primary/10">
+                      {item.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
+                      <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
+                    </div>
+                    <Zap className="w-3 h-3 text-muted-foreground/20 group-hover:text-primary/40" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* E-commerce Atoms Section */}
+            <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
                 <ShoppingCart className="w-3 h-3 text-primary" /> E-commerce Essentials
               </label>
@@ -241,7 +274,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </label>
               <div className="grid grid-cols-1 gap-2">
                 {[
-                  { id: 'ecommerce', label: 'E-commerce Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement Zod-validated API calls for product data.' },
+                  { id: 'ecommerce', label: 'E-commerce Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement a robust Cart Brain (CartContext) with persistent storage and total calculations.' },
                   { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list, an active Chat screen with message bubbles, and user profiles. Wire up local mock state for messages.' },
                   { id: 'auth', label: 'Auth Flow Suite', icon: <Lock className="w-4 h-4" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery. Use Firebase Auth patterns.' },
                 ].map(action => (
@@ -316,7 +349,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
           <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-purple-500/20 rounded-2xl blur opacity-0 group-focus-within:opacity-100 transition duration-500" />
           <Textarea 
             placeholder="Describe logic linking or app features..."
-            className="relative min-h-[60px] max-h-[120px] text-[11px] bg-[#0a0a0a] border-white/10 focus-visible:ring-primary/20 rounded-2xl p-4 pr-14 leading-relaxed scrollbar-hide resize-none font-medium" 
+            className="relative min-h-[60px] max-h Durand-2xl p-4 pr-14 leading-relaxed scrollbar-hide resize-none font-medium" 
             value={prompt} 
             onChange={(e) => setPrompt(e.target.value)} 
           />
