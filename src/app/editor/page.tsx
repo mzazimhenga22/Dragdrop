@@ -37,7 +37,6 @@ export default function EditorPage() {
   const [showTerminal, setShowTerminal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   
-  // Project State
   const [dataSources, setDataSources] = useState<DataSource[]>([
     { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
   ]);

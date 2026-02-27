@@ -99,21 +99,23 @@ const NavigationProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+const DEFAULT_THEME = {
+  dark: false,
+  colors: {
+    primary: '#D54AF7',
+    background: '#ffffff',
+    card: '#f8f8f8',
+    text: '#000000',
+    border: '#dddddd',
+    notification: '#ff3b30',
+  },
+};
+
 const STUBS: Record<string, any> = {
   '@react-navigation/native': {
-    NavigationContainer: ({ children }: any) => <NavigationProvider>{children}</NavigationProvider>,
+    NavigationContainer: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
     ThemeProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
-    useTheme: () => ({
-      dark: true,
-      colors: {
-        primary: '#D54AF7',
-        background: '#ffffff',
-        card: '#f8f8f8',
-        text: '#000000',
-        border: '#dddddd',
-        notification: '#ff3b30',
-      },
-    }),
+    useTheme: () => DEFAULT_THEME,
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
       return { 
@@ -135,14 +137,11 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        // Find active screen or fallback to first
         const activeScreen: any = childrenArray.find((child: any) => child.props.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
         const { push, pop, setRoute } = useContext(NavigationContext);
-        
-        // Construct standard navigation object passed as prop
         const navigation = {
           navigate: push,
           goBack: pop,
@@ -249,7 +248,6 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
           }
 
           if (newModules[moduleName]) return newModules[moduleName];
-          
           return createResilientModule(moduleName);
         };
 
@@ -270,7 +268,7 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         }
 
         if (!Component) {
-          throw new Error('No renderable component found. Ensure you export your screen as default or named.');
+          throw new Error('No renderable component found.');
         }
 
         setRenderedComponent(() => Component);
@@ -310,7 +308,9 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
 
   return (
     <div className="flex-1 w-full h-full overflow-hidden bg-black flex flex-col relative">
-      <RenderedComponent />
+      <NavigationProvider>
+        <RenderedComponent />
+      </NavigationProvider>
     </div>
   );
 }
