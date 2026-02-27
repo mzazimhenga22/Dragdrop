@@ -3,6 +3,7 @@
 
 import { motion, useTransform, MotionValue } from 'framer-motion';
 import { Box, Check, Smartphone, Zap, Code2, Globe, Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface DualDeviceShowcaseProps {
   progress: MotionValue<number>;
