@@ -281,6 +281,29 @@ export default function LandingPage() {
               </Button>
             </div>
           </motion.div>
+
+          {/* FEATURE CARDS BELOW INPUT */}
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 1 }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-20"
+          >
+            {[
+              { title: 'AI Synthesis', icon: <Sparkles className="w-5 h-5" />, desc: 'Prompt to Production' },
+              { title: 'Visual Forge', icon: <MousePointer2 className="w-5 h-5" />, desc: 'Drag & Drop UI' },
+              { title: 'Cloud Sync', icon: <Cloud className="w-5 h-5" />, desc: 'Firebase Ready' },
+              { title: 'Native Bridge', icon: <CpuIcon className="w-5 h-5" />, desc: 'Kotlin & Swift' },
+            ].map((card, i) => (
+              <div key={i} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md hover:bg-white/[0.05] hover:border-primary/20 transition-all group text-left">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
+                  {card.icon}
+                </div>
+                <h3 className="text-xs font-black uppercase tracking-widest text-white mb-1">{card.title}</h3>
+                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">{card.desc}</p>
+              </div>
+            ))}
+          </motion.div>
         </motion.div>
 
         {/* CHAPTER 2: ENGINE REVEAL OVERLAY */}
