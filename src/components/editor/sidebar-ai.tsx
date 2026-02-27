@@ -13,7 +13,7 @@ import {
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
   MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
   Package, Tags, CreditCard as PaymentIcon, Calculator, Brain, TrendingUp, BarChart4, ClipboardList,
-  Heart, UserPlus, MessageCircleMore
+  Heart, UserPlus, MessageCircleMore, Rows2, Columns2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -30,6 +30,16 @@ interface SidebarAIProps {
   dataSources?: DataSource[];
   onAddDataSource?: (ds: DataSource) => void;
 }
+
+const LAYOUT_ATOMS = [
+  { name: 'Header', icon: <Layout className="w-4 h-4" />, desc: 'Page header with title & actions' },
+  { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Themed surface with elevation' },
+  { name: 'Container', icon: <Box className="w-4 h-4" />, desc: 'Safe area wrapper with padding' },
+  { name: 'Row', icon: <Rows2 className="w-4 h-4" />, desc: 'Horizontal flex container' },
+  { name: 'Column', icon: <Columns2 className="w-4 h-4" />, desc: 'Vertical flex container' },
+  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive touchable action' },
+  { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography & content node' },
+];
 
 const SOCIAL_ATOMS = [
   { name: 'Post Card', icon: <ImageIcon className="w-4 h-4" />, desc: 'Interactive post with media & actions' },
@@ -50,6 +60,7 @@ const ADMIN_ATOMS = [
 ];
 
 export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [], onAddDataSource }: SidebarAIProps) {
+  const [searchTerm, setSearchTerm] = useState('');
   const [imagesBase64, setImagesBase64] = useState<string[]>([]);
   const [isAddingAPI, setIsAddingAPI] = useState(false);
   const [newApi, setNewApi] = useState({ name: '', endpoint: '' });
@@ -74,6 +85,10 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatHistory, isGenerating]);
 
+  const filteredLayoutAtoms = LAYOUT_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredSocialAtoms = SOCIAL_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredAdminAtoms = ADMIN_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
   const hasContent = prompt.trim() || imagesBase64.length > 0;
 
   return (
@@ -89,56 +104,97 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
               </p>
             </div>
 
-            <div className="space-y-3">
-              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Users className="w-3 h-3 text-pink-400" /> Social & Messaging
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {SOCIAL_ATOMS.map(item => (
-                  <div 
-                    key={item.name}
-                    draggable={true}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('atom', item.name);
-                    }}
-                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-pink-500/[0.08] hover:border-pink-500/20 cursor-grab transition-all aspect-square group"
-                    title={item.desc}
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-pink-400 transition-colors group-hover:bg-pink-400/10">
-                      {item.icon}
-                    </div>
-                    <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-pink-400 transition-colors text-center truncate w-full">{item.name}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="relative px-1">
+              <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground opacity-40" />
+              <Input 
+                placeholder="Search header, card, rows..." 
+                className="h-9 pl-9 bg-white/[0.03] border-white/5 text-[11px] rounded-xl focus-visible:ring-primary/20"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-white/5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <TrendingUp className="w-3 h-3 text-sky-400" /> Admin & Dashboards
-              </label>
-              <div className="grid grid-cols-1 gap-2">
-                {ADMIN_ATOMS.map(item => (
-                  <div 
-                    key={item.name}
-                    draggable={true}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('atom', item.name);
-                    }}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-sky-500/[0.08] hover:border-sky-500/20 cursor-grab transition-all group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-400 transition-colors group-hover:bg-sky-400/10">
-                      {item.icon}
+            {/* Layout Essentials - The new core atoms */}
+            {(filteredLayoutAtoms.length > 0) && (
+              <div className="space-y-3">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <Layout className="w-3 h-3 text-primary" /> Essentials
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {filteredLayoutAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all aspect-square group"
+                      title={item.desc}
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors group-hover:bg-primary/10">
+                        {item.icon}
+                      </div>
+                      <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-primary transition-colors text-center truncate w-full">{item.name}</span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
-                      <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
-                    </div>
-                    <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-sky-400/40" />
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+
+            {filteredSocialAtoms.length > 0 && (
+              <div className="space-y-3 pt-4 border-t border-white/5">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <Users className="w-3 h-3 text-pink-400" /> Social & Messaging
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {filteredSocialAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-pink-500/[0.08] hover:border-pink-500/20 cursor-grab transition-all aspect-square group"
+                      title={item.desc}
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-pink-400 transition-colors group-hover:bg-pink-400/10">
+                        {item.icon}
+                      </div>
+                      <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-pink-400 transition-colors text-center truncate w-full">{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredAdminAtoms.length > 0 && (
+              <div className="space-y-3 pt-4 border-t border-white/5">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <TrendingUp className="w-3 h-3 text-sky-400" /> Admin & Dashboards
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {filteredAdminAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-sky-500/[0.08] hover:border-sky-500/20 cursor-grab transition-all group"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-400 transition-colors group-hover:bg-sky-400/10">
+                        {item.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
+                        <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
+                      </div>
+                      <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-sky-400/40" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="space-y-3 pt-4 border-t border-white/5">
               <div className="flex items-center justify-between px-1">
