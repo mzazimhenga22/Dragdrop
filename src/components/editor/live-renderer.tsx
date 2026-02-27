@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
@@ -53,7 +54,11 @@ interface LiveRendererProps {
 
 const createResilientModule = (name: string): any => {
   const target = function resilientStub() { return createResilientModule(`${name}()`); };
-  const Stub: React.FC<any> = (props) => <div className="p-2 border border-dashed border-white/20 text-[8px] text-white/40 uppercase">{name} (Stub)</div>;
+  const Stub: React.FC<any> = (props) => (
+    <div className="p-2 border border-dashed border-white/20 text-[8px] text-white/40 uppercase">
+      {name} (Stub)
+    </div>
+  );
   Object.assign(target, { default: Stub, __esModule: true, displayName: `Resilient(${name})`, results: [], items: [], data: [] });
   return new Proxy(target, {
     get: (t: any, p) => {
@@ -68,7 +73,12 @@ const createResilientModule = (name: string): any => {
   });
 };
 
-const NavigationContext = createContext<{ currentRoute: string; push: (name: string) => void; pop: () => void; setRoute: (name: string) => void; }>({
+const NavigationContext = createContext<{ 
+  currentRoute: string; 
+  push: (name: string) => void; 
+  pop: () => void; 
+  setRoute: (name: string) => void; 
+}>({
   currentRoute: 'Home', push: () => {}, pop: () => {}, setRoute: () => {}
 });
 
@@ -179,7 +189,25 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         const fn = new Function('React', 'require', 'exports', 'module', transpiled!);
         fn(React, customRequire, exports, module);
 
-        const Component = module.exports.default || module.exports || exports.default;
+        // Resilient component extraction
+        let Component = module.exports.default || exports.default;
+        
+        // If no default export, scan named exports for a function
+        if (!Component || typeof Component !== 'function') {
+           const namedExports = Object.values(module.exports);
+           const firstFunction = namedExports.find(v => typeof v === 'function');
+           if (firstFunction) {
+             Component = firstFunction;
+           } else if (typeof module.exports === 'function') {
+             // Rare case where module.exports itself is the function
+             Component = module.exports;
+           }
+        }
+
+        if (typeof Component !== 'function' && typeof Component !== 'string') {
+          throw new Error('No renderable component found. Ensure you have an "export default" component or at least one named component function.');
+        }
+
         setRenderedComponent(() => Component);
         setError(null);
       } catch (err: any) {
@@ -194,11 +222,18 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-red-500/5 h-full">
       <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
       <h3 className="text-xs font-black uppercase text-red-500 tracking-widest">Runtime Error</h3>
-      <pre className="mt-4 p-4 bg-black/40 rounded-xl text-[10px] font-mono text-red-400 text-left overflow-auto max-w-full">{error}</pre>
+      <p className="mt-2 text-[10px] text-red-400 font-medium max-w-xs">Forge was unable to render this module.</p>
+      <pre className="mt-6 p-4 bg-black/60 rounded-xl text-[10px] font-mono text-red-400 text-left overflow-auto max-w-full border border-red-500/20 shadow-2xl">
+        {error}
+      </pre>
     </div>
   );
 
-  if (!RenderedComponent) return <div className="flex-1 bg-black animate-pulse" />;
+  if (!RenderedComponent) return (
+    <div className="flex-1 bg-black flex items-center justify-center">
+       <div className="w-12 h-12 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
+    </div>
+  );
 
   return (
     <div className="flex-1 w-full h-full overflow-hidden bg-black flex flex-col relative">
