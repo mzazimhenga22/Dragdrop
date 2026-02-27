@@ -111,15 +111,15 @@ export default function DesignShowcase3D() {
   const nextDesign = () => setCurrentIndex((prev) => (prev + 1) % designs.length);
   const prevDesign = () => setCurrentIndex((prev) => (prev - 1 + designs.length) % designs.length);
 
-  if (!hasMounted) return <div className="w-full max-w-6xl mx-auto h-[700px] bg-black rounded-[4rem] animate-pulse" />;
+  if (!hasMounted) return <div className="w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black rounded-[4rem] animate-pulse" />;
 
   return (
-    <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-[#020202] border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)] group">
+    <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)]">
       
-      {/* Stable Background Glows (Persistent) */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary blur-[150px] rounded-full animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
+      {/* Stable Atmospheric Layer (Black base to prevent white flashes) */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 blur-[150px] rounded-full animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* 3D Canvas Area */}
@@ -128,20 +128,23 @@ export default function DesignShowcase3D() {
         onMouseDown={() => setIsInteracting(true)}
         onMouseUp={() => setIsInteracting(false)}
       >
-        <Canvas camera={{ position: [0, 0, 6], fov: 40 }} shadows>
-          <ambientLight intensity={0.5} />
+        <Canvas camera={{ position: [0, 0, 6], fov: 40 }} shadows gl={{ alpha: false, antialias: true }}>
+          {/* Explicitly attach a solid black background to the renderer */}
+          <color attach="background" args={['#020202']} />
           
-          {/* Stabilized Cinematic Spotlights */}
+          <ambientLight intensity={0.4} />
+          
+          {/* Stabilized Cinematic Spotlights (Reduced intensity to avoid washout) */}
           <spotLight 
             position={[10, 10, 10]} 
             angle={0.15} 
             penumbra={1} 
-            intensity={2} 
+            intensity={1.5} 
             color="#ffffff" 
             castShadow 
           />
-          <pointLight position={[-10, -5, -5]} intensity={1.5} color="#D54AF7" />
-          <pointLight position={[5, -5, 5]} intensity={1} color="#5538E0" />
+          <pointLight position={[-10, -5, -5]} intensity={1} color="#D54AF7" />
+          <pointLight position={[5, -5, 5]} intensity={0.8} color="#5538E0" />
           
           <PresentationControls
             global
@@ -156,27 +159,27 @@ export default function DesignShowcase3D() {
 
           <ContactShadows 
             position={[0, -2.5, 0]} 
-            opacity={0.4} 
-            scale={12} 
+            opacity={0.3} 
+            scale={10} 
             blur={2.5} 
-            far={4.5} 
+            far={4} 
             color="#000000" 
           />
-          <Environment preset="city" />
+          <Environment preset="night" />
         </Canvas>
         
         {/* Navigation Overlays */}
-        <div className="absolute inset-x-0 bottom-10 flex items-center justify-center gap-8 z-20">
+        <div className="absolute inset-x-0 bottom-10 flex items-center justify-center gap-8 z-20 pointer-events-none">
           <Button 
             size="icon" 
             variant="ghost" 
-            className="rounded-2xl h-14 w-14 bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90" 
+            className="rounded-2xl h-14 w-14 bg-black/40 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto" 
             onClick={prevDesign}
           >
             <ChevronLeft className="w-6 h-6" />
           </Button>
           
-          <div className="flex gap-3 px-6 py-3 rounded-full bg-black/40 backdrop-blur-3xl border border-white/5">
+          <div className="flex gap-3 px-6 py-3 rounded-full bg-black/60 backdrop-blur-3xl border border-white/10 pointer-events-auto">
             {designs.map((_, i) => (
               <button 
                 key={i} 
@@ -192,7 +195,7 @@ export default function DesignShowcase3D() {
           <Button 
             size="icon" 
             variant="ghost" 
-            className="rounded-2xl h-14 w-14 bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90" 
+            className="rounded-2xl h-14 w-14 bg-black/40 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto" 
             onClick={nextDesign}
           >
             <ChevronRight className="w-6 h-6" />
@@ -203,21 +206,21 @@ export default function DesignShowcase3D() {
         <motion.div 
           animate={{ y: [0, -5, 0] }}
           transition={{ duration: 4, repeat: Infinity }}
-          className="absolute top-10 left-10 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/5 backdrop-blur-3xl border border-white/10 text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] pointer-events-none"
+          className="absolute top-10 left-10 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-black/40 backdrop-blur-3xl border border-white/10 text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] pointer-events-none"
         >
           <Box className="w-4 h-4 text-primary" /> Drag to Rotate
         </motion.div>
       </div>
 
-      {/* Glassmorphic Info Panel (More Opaque for Stability) */}
-      <div className="w-full md:w-[450px] bg-black/80 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-10 backdrop-blur-[40px]">
+      {/* Info Panel (Lock background to solid black/80 to prevent leaks) */}
+      <div className="w-full md:w-[450px] bg-black/90 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-20 backdrop-blur-[30px]">
         <AnimatePresence mode="wait">
           <motion.div 
             key={currentIndex}
-            initial={{ opacity: 0, x: 40, filter: 'blur(10px)' }}
+            initial={{ opacity: 0, x: 20, filter: 'blur(10px)' }}
             animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, x: -40, filter: 'blur(10px)' }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: -20, filter: 'blur(10px)' }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-8"
           >
             <div className="flex items-center gap-4">

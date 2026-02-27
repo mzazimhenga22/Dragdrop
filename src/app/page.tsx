@@ -38,15 +38,15 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { EditorMockup } from '@/components/landing/editor-mockup';
 import { DualDeviceShowcase } from '@/components/landing/dual-device-showcase';
 
-// Dynamically import Three.js scene to avoid hydration issues
+// Dynamically import Three.js scenes with black loading states to prevent white flashes
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-black animate-pulse" />
+  loading: () => <div className="absolute inset-0 bg-black" />
 });
 
 const DesignShowcase3D = dynamic(() => import('@/components/design-showcase-3d'), { 
   ssr: false,
-  loading: () => <div className="w-full max-w-6xl mx-auto h-[600px] bg-white/5 animate-pulse rounded-[3rem]" />
+  loading: () => <div className="w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black rounded-[4rem] animate-pulse" />
 });
 
 export default function LandingPage() {
