@@ -122,93 +122,25 @@ export default function EditorPage() {
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
-      content: `import React from 'react';
+      content: `import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Smartphone } from 'lucide-react-native';
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
-          <View style={styles.logoContainer}>
-            <Smartphone size={48} color="#000000" />
-          </View>
-          <Text style={styles.title}>Welcome to your Expo App</Text>
-          <Text style={styles.subtitle}>
-            Open up <Text style={styles.code}>App.tsx</Text> to start working on your app!
-          </Text>
-          
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>FORGE STUDIO SDK 55 ACTIVE</Text>
-          </View>
-        </View>
-        <StatusBar style="auto" />
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <View style={styles.container}>
+      <Text>Open up App.tsx to start working on your app!</Text>
+      <StatusBar style="auto" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
-  },
-  content: {
-    flex: 1,
+    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
   },
-  logoContainer: {
-    marginBottom: 32,
-    width: 96,
-    height: 96,
-    backgroundColor: '#f3f4f6',
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#6b7280',
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  code: {
-    fontWeight: 'bold',
-    color: '#000000',
-    fontFamily: 'monospace',
-    backgroundColor: '#f3f4f6',
-    paddingHorizontal: 4,
-    borderRadius: 4,
-  },
-  footer: {
-    marginTop: 64,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#f9fafb',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#f3f4f6',
-  },
-  footerText: {
-    fontSize: 10,
-    color: '#9ca3af',
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  }
 });` 
     }
   ];
