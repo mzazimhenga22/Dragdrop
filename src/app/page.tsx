@@ -325,7 +325,7 @@ export default function LandingPage() {
       </section>
 
       {/* WORKFLOW STORY CHAPTER */}
-      <section id="workflow" workflowRef={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
+      <section id="workflow" ref={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(213,74,247,0.05),transparent_70%)] pointer-events-none" />
         
         <div className="max-w-7xl mx-auto">
@@ -555,7 +555,7 @@ export default function LandingPage() {
       </section>
 
       {/* NATIVE BRIDGE STORY CHAPTER (THE CONVERGENCE) */}
-      <section id="stack" stackRef={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+      <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#020202] to-transparent z-10" />
         <motion.div 
           style={{ opacity: bridgeFlowOpacity }}
@@ -660,7 +660,7 @@ export default function LandingPage() {
       </section>
 
       {/* CLOUD STORY CHAPTER */}
-      <section cloudRef={cloudRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+      <section ref={cloudRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <CloudNeuralScene scrollProgress={cloudSmooth} />
 
         <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10">
@@ -699,8 +699,10 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-2xl font-black uppercase tracking-tight text-white">{item.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-                  <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto text-[10px] group">
-                    Learn More <ChevronRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                  <Button variant="link" asChild className="text-primary font-black uppercase tracking-widest p-0 h-auto text-[10px] group">
+                    <Link href="#">
+                      Learn More <ChevronRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                    </Link>
                   </Button>
                 </motion.div>
               ))}
