@@ -123,15 +123,17 @@ export default function EditorPage() {
       path: 'App.tsx', 
       type: 'screen', 
       content: `import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.content}>
+        <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
+      </View>
       <StatusBar style="auto" />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -139,6 +141,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  content: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -261,6 +266,8 @@ const styles = StyleSheet.create({
       templatePrompt = "Create a high-fidelity Auth Flow template with a Login screen, a Signup screen (Google/FB/Github options), and a modern Home dashboard navigation. Use Expo SDK 55 standards.";
     } else if (templateId === 'social') {
       templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
+    } else if (templateId === 'hr') {
+      templatePrompt = "Create a high-fidelity Internal Employee Portal (HR) with a Hero section showing company name, action cards for 'Employee Referral' and 'Leave Request', and a bottom tab bar for 'HR & Recruitment' and 'Employee Rotation'. Use a clean, professional aesthetic as seen in modern internal portals.";
     } else if (templateId === 'store') {
       templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
     } else if (templateId === 'admin') {
@@ -268,7 +275,6 @@ const styles = StyleSheet.create({
     } else if (templateId === 'onboarding') {
       templatePrompt = "Create a cinematic Onboarding experience with step-by-step walkthrough screens and high-fidelity mock data.";
     } else {
-      // Default to blank
       setFiles(BLANK_EXPO_FILES);
       setProjectName("New Mobile Project");
       setActiveFileId('app-tsx');
@@ -281,7 +287,7 @@ const styles = StyleSheet.create({
     try {
       const result = await projectArchitect({ 
         prompt: templatePrompt,
-        currentFiles: [], // Fresh start
+        currentFiles: [], 
         intent: 'create'
       });
       

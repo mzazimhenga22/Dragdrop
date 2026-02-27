@@ -14,7 +14,10 @@ import {
   ArrowRight,
   Monitor,
   Smartphone,
-  Check
+  Check,
+  Briefcase,
+  UserPlus,
+  ClipboardList
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -39,6 +42,14 @@ const TEMPLATES = [
     color: 'sky',
   },
   {
+    id: 'hr',
+    name: 'Employee Portal (HR)',
+    desc: 'Internal recruitment, employee referrals, and leave management portal.',
+    icon: <Briefcase className="w-5 h-5 text-purple-400" />,
+    color: 'purple',
+    isNew: true
+  },
+  {
     id: 'store',
     name: 'Storefront Engine',
     desc: 'Premium product grids, search filters, and shopping cart logic.',
@@ -51,13 +62,6 @@ const TEMPLATES = [
     desc: 'Sales analytics, order management, and data visualizers.',
     icon: <Layout className="w-5 h-5 text-emerald-400" />,
     color: 'emerald',
-  },
-  {
-    id: 'onboarding',
-    name: 'Onboarding Journey',
-    desc: 'Cinematic step-by-step feature walkthroughs and mock data.',
-    icon: <Globe className="w-5 h-5 text-indigo-400" />,
-    color: 'indigo',
   },
 ];
 
@@ -81,16 +85,21 @@ export function SidebarTemplates({ onSelectTemplate, isGenerating }: SidebarTemp
               className="group p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-primary/20 hover:bg-primary/[0.03] transition-all cursor-pointer relative overflow-hidden"
               onClick={() => !isGenerating && onSelectTemplate(template.id)}
             >
-              <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 blur-2xl rounded-full -mr-10 -mt-10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-2xl rounded-full -mr-12 -mt-12 opacity-0 group-hover:opacity-100 transition-opacity" />
               
               <div className="flex items-start gap-4 relative z-10">
                 <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-all">
                   {template.icon}
                 </div>
                 <div className="flex-1 space-y-1">
-                  <h4 className="text-[11px] font-black uppercase tracking-tight text-white group-hover:text-primary transition-colors">
-                    {template.name}
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-[11px] font-black uppercase tracking-tight text-white group-hover:text-primary transition-colors">
+                      {template.name}
+                    </h4>
+                    {template.isNew && (
+                      <span className="text-[7px] font-black bg-primary/20 text-primary px-1.5 py-0.5 rounded uppercase tracking-widest">New</span>
+                    )}
+                  </div>
                   <p className="text-[9px] text-muted-foreground leading-relaxed">
                     {template.desc}
                   </p>
