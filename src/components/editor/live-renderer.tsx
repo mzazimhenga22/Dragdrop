@@ -94,6 +94,18 @@ const NavigationProvider = ({ children }: { children: React.ReactNode }) => {
 const STUBS: Record<string, any> = {
   '@react-navigation/native': {
     NavigationContainer: ({ children }: any) => <NavigationProvider>{children}</NavigationProvider>,
+    ThemeProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
+    useTheme: () => ({
+      dark: true,
+      colors: {
+        primary: '#D54AF7',
+        background: '#ffffff',
+        card: '#f8f8f8',
+        text: '#000000',
+        border: '#dddddd',
+        notification: '#ff3b30',
+      },
+    }),
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
       return { navigate: push, goBack: pop, reset: (o: any) => setRoute(o.routes[0].name) };

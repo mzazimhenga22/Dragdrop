@@ -49,7 +49,7 @@ export default function EditorPage() {
       path: 'package.json', 
       type: 'json', 
       content: JSON.stringify({
-        name: "new-expo-app",
+        name: "my-new-app",
         version: "1.0.0",
         main: "node_modules/expo/AppEntry.js",
         scripts: {
