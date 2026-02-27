@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ATOM_SNIPPETS: Record<string, string | ((...args: any[]) => string)> = {
-  'Header': `<View style={{ height: 60, width: '100%', backgroundColor: 'transparent', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Page Title</Text>\n  <View style={{ flexDirection: 'row', gap: 12 }}>\n    {/* Actions */}\n  </View>\n</View>`,
+  'Header': `<View style={{ height: 60, width: '100%', backgroundColor: 'transparent', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 12 }}>\n    {/* Actions */}\n  </View>\n</View>`,
   'AppBar': `<View style={{ height: 56, width: '100%', backgroundColor: '#D54AF7', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }}>\n  <TouchableOpacity><Icon name="ArrowLeft" size={24} color="#fff" /></TouchableOpacity>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', marginLeft: 16, flex: 1 }}>Title</Text>\n  <TouchableOpacity><Icon name="Search" size={24} color="#fff" /></TouchableOpacity>\n</View>`,
   'Card': `<View style={{ padding: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>\n  <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>Card Title</Text>\n  <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>Card content goes here...</Text>\n</View>`,
   'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 8 }}>\n  <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>Button</Text>\n</TouchableOpacity>`,
@@ -93,14 +93,14 @@ export default function EditorPage() {
       path: 'App.tsx', 
       type: 'screen', 
       content: `import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View, SafeAreaView, ScrollView, TouchableOpacity, Image, TextInput, Switch } from 'react-native';
 import { useTheme } from '@react-navigation/native';
 
 export default function App() {
   const { colors } = useTheme();
   
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: 'transparent' }]}>
       <SafeAreaView style={styles.content}>
         <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
       </SafeAreaView>

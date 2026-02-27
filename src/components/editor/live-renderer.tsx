@@ -114,6 +114,36 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const renderContainerRef = useRef<HTMLDivElement>(null);
 
+  const customRequire = (moduleName: string): any => {
+    if (moduleName === 'react') return React;
+    if (moduleName === 'react-native' || moduleName === 'react-native-web') {
+      return { 
+        ...RNW, 
+        StatusBar: () => null,
+        View: React.forwardRef((props: any, ref) => <RNW.View {...props} ref={ref} data-component="View" />),
+        Text: React.forwardRef((props: any, ref) => <RNW.Text {...props} ref={ref} data-component="Text" />),
+        Image: React.forwardRef((props: any, ref) => <RNW.Image {...props} ref={ref} data-component="Image" />),
+        ScrollView: React.forwardRef((props: any, ref) => <RNW.ScrollView {...props} ref={ref} data-component="ScrollView" />),
+        TouchableOpacity: React.forwardRef((props: any, ref) => <RNW.TouchableOpacity {...props} ref={ref} data-component="TouchableOpacity" />),
+        Pressable: React.forwardRef((props: any, ref) => <RNW.Pressable {...props} ref={ref} data-component="Pressable" />),
+        TextInput: React.forwardRef((props: any, ref) => <RNW.TextInput {...props} ref={ref} data-component="TextInput" />),
+        Switch: React.forwardRef((props: any, ref) => <RNW.Switch {...props} ref={ref} data-component="Switch" />),
+        FlatList: React.forwardRef((props: any, ref) => <RNW.FlatList {...props} ref={ref} data-component="FlatList" />),
+      };
+    }
+    if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
+    if (moduleName === 'react-native-safe-area-context') return {
+      SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
+      SafeAreaView: React.forwardRef(({ children, style }: any, ref) => <div ref={ref as any} data-component="SafeAreaView" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%', ...style }}>{children}</div>),
+      useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+    };
+    if (STUBS[moduleName]) return STUBS[moduleName];
+    if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
+       return new Proxy(BASE_ICONS, { get: (t, p) => (p in t ? t[p as string] : Circle) });
+    }
+    return createResilientModule(moduleName);
+  };
+
   const STUBS: Record<string, any> = useMemo(() => ({
     '@react-navigation/native': {
       NavigationContainer: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
@@ -179,41 +209,17 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
   const runRenderer = async () => {
     setIsLoading(true);
     try {
-      const customRequire = (moduleName: string): any => {
-        if (moduleName === 'react') return React;
-        if (moduleName === 'react-native' || moduleName === 'react-native-web') {
-          return { 
-            ...RNW, 
-            StatusBar: () => null,
-            View: React.forwardRef((props: any, ref) => <RNW.View {...props} ref={ref} data-component="View" />),
-            Text: React.forwardRef((props: any, ref) => <RNW.Text {...props} ref={ref} data-component="Text" />),
-            Image: React.forwardRef((props: any, ref) => <RNW.Image {...props} ref={ref} data-component="Image" />),
-            ScrollView: React.forwardRef((props: any, ref) => <RNW.ScrollView {...props} ref={ref} data-component="ScrollView" />),
-            TouchableOpacity: React.forwardRef((props: any, ref) => <RNW.TouchableOpacity {...props} ref={ref} data-component="TouchableOpacity" />),
-            Pressable: React.forwardRef((props: any, ref) => <RNW.Pressable {...props} ref={ref} data-component="Pressable" />),
-            TextInput: React.forwardRef((props: any, ref) => <RNW.TextInput {...props} ref={ref} data-component="TextInput" />),
-            Switch: React.forwardRef((props: any, ref) => <RNW.Switch {...props} ref={ref} data-component="Switch" />),
-            FlatList: React.forwardRef((props: any, ref) => <RNW.FlatList {...props} ref={ref} data-component="FlatList" />),
-          };
-        }
-        if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
-        if (moduleName === 'react-native-safe-area-context') return {
-          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
-          SafeAreaView: React.forwardRef(({ children, style }: any, ref) => <div ref={ref as any} data-component="SafeAreaView" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%', ...style }}>{children}</div>),
-          useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-        };
-        if (STUBS[moduleName]) return STUBS[moduleName];
-        if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
-           return new Proxy(BASE_ICONS, { get: (t, p) => (p in t ? t[p as string] : Circle) });
-        }
-        return createResilientModule(moduleName);
-      };
-
       const transpiled = Babel.transform(code, { presets: [['env', { modules: 'commonjs' }], 'react', 'typescript'], filename: 'App.tsx' }).code;
       const exports: any = {};
       const module = { exports };
-      const fn = new Function('React', 'require', 'exports', 'module', 'Icon', transpiled!);
-      fn(React, customRequire, exports, module, Icon);
+      
+      const rn = customRequire('react-native');
+      const commonNames = Object.keys(rn);
+      const commonValues = Object.values(rn);
+
+      // Inject React Native components into the global function scope so snippets work without explicit imports
+      const fn = new Function('React', 'require', 'exports', 'module', 'Icon', ...commonNames, transpiled!);
+      fn(React, customRequire, exports, module, Icon, ...commonValues);
 
       let Component = module.exports.default || exports.default;
       if (!Component) Component = Object.values(module.exports).find(v => typeof v === 'function');
@@ -232,8 +238,19 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
   const handleGlobalClick = (e: React.MouseEvent) => {
     if (!onElementClick) return;
     let target = e.target as HTMLElement;
-    let name = target.innerText ? "Text" : (target.tagName === 'IMG' ? "Image" : "View");
-    onElementClick(name, target.getBoundingClientRect(), target.innerText);
+    
+    // Find the nearest component name from the hierarchy
+    let componentName = "View";
+    let current: HTMLElement | null = target;
+    while (current && current !== renderContainerRef.current) {
+      if (current.getAttribute('data-component')) {
+        componentName = current.getAttribute('data-component')!;
+        break;
+      }
+      current = current.parentElement;
+    }
+
+    onElementClick(componentName, target.getBoundingClientRect(), target.innerText);
   };
 
   if (error) return (
