@@ -22,22 +22,17 @@ const refineUILayoutPrompt = ai.definePrompt({
   name: 'refineUILayoutPrompt',
   input: {schema: RefineUILayoutInputSchema},
   output: {schema: RefineUILayoutOutputSchema},
-  prompt: `You are an expert React Native and Native Module developer. Modify the provided source code based on the refinement request.
+  prompt: `You are an expert React Native developer. Modify the provided source code based on the refinement request.
 
-RULES (CRITICAL):
-- **NO STRAY CHARACTERS**: Never include pipes (\`|\`), markdown markers, or any non-code characters inside the file content.
-- **STYLE RESOLUTION**: Ensure 'const styles = StyleSheet.create({ ... });' is used at the bottom. Never return malformed object literals after functions.
-- **CLEAN BREAKS**: Always include a newline after closing a class, interface, or object brace (\`}\`). Do not concatenate code on the same line as a brace.
-- **NO MARKDOWN**: Do not wrap file content in backticks (\` \` \`). The content must be raw code.
-- **INDENTATION**: Return only the full source code, perfectly formatted with 2-space indentation.
-
-ERROR FIXING:
-If the refinement request mentions a "Syntax Error", "Unexpected Token", or "Metro Error", find the offending character (like a stray '|') and remove it. Ensure the JSX and Style objects are perfectly balanced.
+CRITICAL SYNTAX RULES:
+1. **NO HALLUCINATED TAGS**: If the current code contains <styleSheet.create> or </styleSheet.create>, REMOVE THEM IMMEDIATELY.
+2. **NO STRAY CHARACTERS**: Remove any pipes (|), backticks, or non-code artifacts.
+3. **StyleSheet.create**: Ensure 'const styles = StyleSheet.create({ ... });' is correctly structured at the bottom.
+4. **Imports**: Ensure all referenced constants (Colors, Layout, etc.) are imported. If they don't exist in the project, define them inline or create them.
+5. **INDENTATION**: Return only the full source code, perfectly formatted with 2-space indentation.
 
 Current File Content:
-\`\`\`
 {{{currentFileContent}}}
-\`\`\`
 
 Refinement Request:
 {{{refinementPrompt}}}

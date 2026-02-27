@@ -37,16 +37,24 @@ const architectPrompt = ai.definePrompt({
   input: { schema: ProjectArchitectInputSchema },
   output: { schema: ProjectArchitectOutputSchema },
   config: {
-    maxOutputTokens: 10000,
+    maxOutputTokens: 15000,
     temperature: 0.1,
   },
-  prompt: `You are a Senior Expo/React Native Architect and Master Designer. 
+  prompt: `You are a Senior Expo/React Native Architect. 
 
 MISSION:
 Transform the user's vision into a PRODUCTION-READY high-fidelity Expo project.
 
 INTENT: {{{intent}}}
 USER PROMPT: {{{prompt}}}
+
+STRICT CODE STANDARDS (NON-NEGOTIABLE):
+1. **NO CUSTOM TAGS**: NEVER include tags like <styleSheet.create>, <root>, or any non-standard XML/Markdown markers inside the code.
+2. **NO STRAY CHARACTERS**: Never include pipes (|) or markdown backticks inside the 'content' field.
+3. **CONSTANTS FIRST**: If you use 'Colors' or 'Layout' in your styles, you MUST generate 'src/constants/Colors.ts' and 'src/constants/Layout.ts'. 
+4. **StyleSheet.create**: Always use 'const styles = StyleSheet.create({ ... });' at the BOTTOM of the file.
+5. **Vertical Indentation**: All code MUST be well-formatted with 2-space indentation and proper vertical spacing.
+6. **Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define routes in 'src/navigation/AppNavigator.tsx'.
 
 {{#if history}}
 CONVERSATION CONTEXT:
@@ -55,36 +63,19 @@ CONVERSATION CONTEXT:
 {{/each}}
 {{/if}}
 
+{{#if currentFiles}}
 CURRENT PROJECT STATE:
 {{#each currentFiles}}
 - FILE: {{path}}
-\`\`\`
 {{{content}}}
-\`\`\`
 {{/each}}
-
-STRICT STANDARDS (CRITICAL):
-1. **Full Scaffold**: If intent is 'create', you MUST generate a full Expo SDK 55 structure (App.tsx, package.json, app.json, babel.config.js, metro.config.js).
-2. **Vertical Arrangement**: Code MUST be vertically arranged with 2-space indentation. NEVER generate single-line exports or concatenated JSX.
-3. **Syntax Safety**: 
-   - NEVER include stray pipes (\`|\`), markdown markers, or backticks inside the file content.
-   - ALWAYS use template literals (\`) for multi-line strings.
-   - Ensure all braces and quotes are balanced.
-4. **StyleSheet usage**: Always use 'const styles = StyleSheet.create({ ... });' at the bottom of the file. NEVER append an object literal directly to a component function.
-5. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list, "Chat" bubbles, and "Profile" indicators.
-6. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define routes in 'src/navigation/AppNavigator.tsx'.
-7. **Mock Data**: Use realistic content (actual messages, professional names).
+{{/if}}
 
 ERROR RESOLUTION:
-If the USER PROMPT includes an "Unexpected token", "Metro Error", or "Runtime Exception", your ABSOLUTE PRIORITY is to LOCATE and FIX that error in the 'CURRENT PROJECT STATE'. 
-- Look for stray characters like '|'.
-- Look for missing semicolons or braces.
-- Ensure 'StyleSheet.create' is correctly structured.
-
-{{#if imageBase64}}
-IMAGE ANALYSIS:
-Reference the attached image for design cues, layouts, and color schemes.
-{{/if}}
+If the user mentions "Unexpected token" or "Cannot read properties of undefined", your ABSOLUTE PRIORITY is to:
+- Identify and remove hallucinated tags like <styleSheet.create>.
+- Ensure all used constants (e.g. Colors.primary) are properly defined and imported.
+- Fix malformed StyleSheet objects.
 
 Return a 100% complete JSON object.`,
 });
