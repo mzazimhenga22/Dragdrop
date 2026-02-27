@@ -7,6 +7,59 @@ import { PerspectiveCamera, Stars, Box as DreiBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { MotionValue } from 'framer-motion';
 
+function OrbitalRings() {
+  const groupRef = useRef<THREE.Group>(null);
+  
+  useFrame((state) => {
+    if (groupRef.current) {
+      // Gentle, complex rotation
+      groupRef.current.rotation.z += 0.001;
+      groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.15;
+      groupRef.current.rotation.y = Math.cos(state.clock.elapsedTime * 0.3) * 0.15;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {/* Inner Ring */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[3.2, 0.015, 16, 100]} />
+        <meshStandardMaterial 
+          color="#D54AF7" 
+          emissive="#D54AF7" 
+          emissiveIntensity={3} 
+          transparent 
+          opacity={0.4} 
+        />
+      </mesh>
+      
+      {/* Middle Ring */}
+      <mesh rotation={[Math.PI / 2.5, 0.5, 0]}>
+        <torusGeometry args={[3.8, 0.01, 16, 100]} />
+        <meshStandardMaterial 
+          color="#5538E0" 
+          emissive="#5538E0" 
+          emissiveIntensity={2} 
+          transparent 
+          opacity={0.3} 
+        />
+      </mesh>
+      
+      {/* Outer Ring */}
+      <mesh rotation={[Math.PI / 3, -0.5, 0.2]}>
+        <torusGeometry args={[4.5, 0.008, 16, 100]} />
+        <meshStandardMaterial 
+          color="#D54AF7" 
+          emissive="#D54AF7" 
+          emissiveIntensity={1.5} 
+          transparent 
+          opacity={0.2} 
+        />
+      </mesh>
+    </group>
+  );
+}
+
 function DataNodes({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
   const nodes = useMemo(() => {
     return Array.from({ length: 80 }).map((_, i) => ({
@@ -65,7 +118,7 @@ export default function Forge3DScene({ scrollProgress }: { scrollProgress: Motio
         
         <Stars radius={100} depth={50} count={7000} factor={4} saturation={0} fade speed={1.5} />
         
-        {/* We have removed ForgeCore (the star/rings) to let the Siri UI centerpiece shine */}
+        <OrbitalRings />
         <DataNodes scrollProgress={scrollProgress} />
         
         <fog attach="fog" args={['#020202', 2, 35]} />
