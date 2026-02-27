@@ -141,9 +141,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -323,6 +324,10 @@ const styles = StyleSheet.create({
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
 
+  const problemsCount = useMemo(() => {
+    return terminalLogs.filter(log => log.includes('METRO ERROR')).length;
+  }, [terminalLogs]);
+
   const renderSidebarContent = () => {
     switch (activeActivity) {
       case 'explorer':
@@ -388,6 +393,14 @@ const styles = StyleSheet.create({
     }
   };
 
+  const handleEmulatorError = useCallback((err: string) => {
+    setTerminalLogs(prev => {
+      // Avoid duplicate identical errors to prevent log bloat
+      if (prev[prev.length - 1] === `METRO ERROR: ${err}`) return prev;
+      return [...prev, `METRO ERROR: ${err}`];
+    });
+  }, []);
+
   return (
     <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body selection:bg-primary/30">
       <EditorHeader 
@@ -446,7 +459,7 @@ const styles = StyleSheet.create({
                   if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
                   if (source) handleGenerate(`Architect a full data binding for the selected source: ${source}.`, false, 'refine');
                 }}
-                onError={(err) => setTerminalLogs(prev => [...prev, `METRO ERROR: ${err}`])}
+                onError={handleEmulatorError}
               />
             )}
             {viewTab === 'code' && (
@@ -481,6 +494,7 @@ const styles = StyleSheet.create({
         projectName={projectName} 
         lineCount={activeFile?.content.split('\n').length || 0}
         activeFile={activeFile}
+        problemsCount={problemsCount}
         onToggleTerminal={() => setShowTerminal(prev => !prev)}
       />
       

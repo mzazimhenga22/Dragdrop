@@ -166,6 +166,7 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   const [error, setError] = useState<string | null>(null);
   const [externalModules, setExternalModules] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const extractDeps = (source: string) => {
     const importRegex = /import\s+.*?\s+from\s+['"](.*?)['"]/g;
@@ -179,109 +180,119 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
 
   useEffect(() => {
     if (!code) return;
-    
-    const runRenderer = async () => {
-      setIsLoading(true);
-      try {
-        const deps = extractDeps(code);
-        const newModules: Record<string, any> = { ...externalModules };
-        
-        await Promise.all(deps.map(async (dep) => {
-          if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 'lucide-react-native'].includes(dep)) return;
-          if (!newModules[dep]) {
-            try {
-              const mod = await import(`https://esm.sh/${dep}?external=react,react-native-web`);
-              newModules[dep] = mod;
-            } catch (e) {
-              console.warn(`Failed to load ${dep} from esm.sh, using stub.`);
-              newModules[dep] = createResilientModule(dep);
-            }
-          }
-        }));
-        setExternalModules(newModules);
 
-        const customRequire = (moduleName: string): any => {
-          if (moduleName === 'react') return React;
-          if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
-          if (moduleName === 'react-native-safe-area-context') return {
-            SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
-            SafeAreaView: RNW.View,
-            useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-          };
-          if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
-          if (STUBS[moduleName]) return STUBS[moduleName];
+    // Debounce to prevent hanging during rapid typing
+    if (debounceRef.current) clearTimeout(debounceRef.current);
 
-          if (moduleName.startsWith('.')) {
-             const normalizedPath = moduleName.replace(/^\.\//, '');
-             const targetFile = files.find(f => 
-               f.path === normalizedPath || 
-               f.path === `${normalizedPath}.tsx` || 
-               f.path === `src/${normalizedPath}.tsx` ||
-               f.name === normalizedPath.split('/').pop() ||
-               f.name === `${normalizedPath.split('/').pop()}.tsx`
-             );
+    debounceRef.current = setTimeout(() => {
+      runRenderer();
+    }, 300);
 
-             if (targetFile) {
-                const transpiled = Babel.transform(targetFile.content, {
-                  presets: [['env', { modules: 'commonjs' }], 'react', 'typescript'],
-                  filename: targetFile.name
-                }).code;
-                const subExports: any = {};
-                const subModule = { exports: subExports };
-                const subFn = new Function('React', 'require', 'exports', 'module', transpiled!);
-                subFn(React, customRequire, subExports, subModule);
-                return subModule.exports.default || subModule.exports || subExports.default;
-             }
-             return createResilientModule(moduleName);
-          }
-
-          if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
-             const baseIcons: any = { 
-               Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, 
-               Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star,
-               Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight,
-               Package, Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn,
-               ClipboardList, TrendingUp, BarChart4, MessageCircle, UserPlus, 
-               MessageSquare, Share2, MoreHorizontal
-             };
-             return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
-          }
-
-          if (newModules[moduleName]) return newModules[moduleName];
-          return createResilientModule(moduleName);
-        };
-
-        const transpiled = Babel.transform(code, {
-          presets: [['env', { modules: 'commonjs' }], 'react', 'typescript'],
-          filename: 'App.tsx'
-        }).code;
-
-        const exports: any = {};
-        const module = { exports };
-        const fn = new Function('React', 'require', 'exports', 'module', transpiled!);
-        fn(React, customRequire, exports, module);
-
-        let Component = module.exports.default || exports.default;
-        if (!Component || (typeof Component !== 'function' && typeof Component !== 'string')) {
-           const namedExports = Object.values(module.exports);
-           Component = namedExports.find(v => typeof v === 'function' || typeof v === 'string');
-        }
-
-        if (!Component) {
-          throw new Error('No renderable component found.');
-        }
-
-        setRenderedComponent(() => Component);
-        setError(null);
-      } catch (err: any) {
-        setError(err.message);
-        if (onError) onError(err.message);
-      } finally {
-        setIsLoading(false);
-      }
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-    runRenderer();
   }, [code, files, onError]);
+
+  const runRenderer = async () => {
+    setIsLoading(true);
+    try {
+      const deps = extractDeps(code);
+      const newModules: Record<string, any> = { ...externalModules };
+      
+      await Promise.all(deps.map(async (dep) => {
+        if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 'lucide-react-native'].includes(dep)) return;
+        if (!newModules[dep]) {
+          try {
+            const mod = await import(`https://esm.sh/${dep}?external=react,react-native-web`);
+            newModules[dep] = mod;
+          } catch (e) {
+            console.warn(`Failed to load ${dep} from esm.sh, using stub.`);
+            newModules[dep] = createResilientModule(dep);
+          }
+        }
+      }));
+      setExternalModules(newModules);
+
+      const customRequire = (moduleName: string): any => {
+        if (moduleName === 'react') return React;
+        if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
+        if (moduleName === 'react-native-safe-area-context') return {
+          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
+          SafeAreaView: RNW.View,
+          useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+        };
+        if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
+        if (STUBS[moduleName]) return STUBS[moduleName];
+
+        if (moduleName.startsWith('.')) {
+           const normalizedPath = moduleName.replace(/^\.\//, '');
+           const targetFile = files.find(f => 
+             f.path === normalizedPath || 
+             f.path === `${normalizedPath}.tsx` || 
+             f.path === `src/${normalizedPath}.tsx` ||
+             f.name === normalizedPath.split('/').pop() ||
+             f.name === `${normalizedPath.split('/').pop()}.tsx`
+           );
+
+           if (targetFile) {
+              const transpiled = Babel.transform(targetFile.content, {
+                presets: [['env', { modules: 'commonjs' }], 'react', 'typescript'],
+                filename: targetFile.name
+              }).code;
+              const subExports: any = {};
+              const subModule = { exports: subExports };
+              const subFn = new Function('React', 'require', 'exports', 'module', transpiled!);
+              subFn(React, customRequire, subExports, subModule);
+              return subModule.exports.default || subModule.exports || subExports.default;
+           }
+           return createResilientModule(moduleName);
+        }
+
+        if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
+           const baseIcons: any = { 
+             Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, 
+             Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star,
+             Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight,
+             Package, Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn,
+             ClipboardList, TrendingUp, BarChart4, MessageCircle, UserPlus, 
+             MessageSquare, Share2, MoreHorizontal
+           };
+           return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
+        }
+
+        if (newModules[moduleName]) return newModules[moduleName];
+        return createResilientModule(moduleName);
+      };
+
+      const transpiled = Babel.transform(code, {
+        presets: [['env', { modules: 'commonjs' }], 'react', 'typescript'],
+        filename: 'App.tsx'
+      }).code;
+
+      const exports: any = {};
+      const module = { exports };
+      const fn = new Function('React', 'require', 'exports', 'module', transpiled!);
+      fn(React, customRequire, exports, module);
+
+      let Component = module.exports.default || exports.default;
+      if (!Component || (typeof Component !== 'function' && typeof Component !== 'string')) {
+         const namedExports = Object.values(module.exports);
+         Component = namedExports.find(v => typeof v === 'function' || typeof v === 'string');
+      }
+
+      if (!Component) {
+        throw new Error('No renderable component found.');
+      }
+
+      setRenderedComponent(() => Component);
+      setError(null);
+    } catch (err: any) {
+      setError(err.message);
+      if (onError) onError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   if (error) return (
     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-red-500/5 h-full">

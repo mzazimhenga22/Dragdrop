@@ -9,10 +9,11 @@ interface StatusBarProps {
   projectName: string;
   lineCount: number;
   activeFile?: VFile;
+  problemsCount?: number;
   onToggleTerminal?: () => void;
 }
 
-export function StatusBar({ projectName, lineCount, activeFile, onToggleTerminal }: StatusBarProps) {
+export function StatusBar({ projectName, lineCount, activeFile, problemsCount = 0, onToggleTerminal }: StatusBarProps) {
   return (
     <footer className="h-6 bg-primary text-primary-foreground flex items-center justify-between px-3 text-[10px] font-medium shrink-0 z-[100] selection:bg-white/30">
       <div className="flex items-center h-full">
@@ -20,12 +21,17 @@ export function StatusBar({ projectName, lineCount, activeFile, onToggleTerminal
           <GitBranch className="w-3 h-3" />
           <span>main*</span>
         </button>
-        <div className="flex items-center gap-1.5 px-3 h-full hover:bg-black/10 transition-colors">
-          <AlertTriangle className="w-3 h-3" />
-          <span>0</span>
-          <CheckCircle2 className="w-3 h-3" />
-          <span>12</span>
-        </div>
+        <button 
+          onClick={onToggleTerminal}
+          className="flex items-center gap-1.5 px-3 h-full hover:bg-black/10 transition-colors"
+        >
+          {problemsCount > 0 ? (
+            <AlertTriangle className="w-3 h-3 text-red-900" />
+          ) : (
+            <CheckCircle2 className="w-3 h-3" />
+          )}
+          <span>{problemsCount}</span>
+        </button>
         <div className="flex items-center gap-2 px-3 h-full hover:bg-black/10 transition-colors">
           <Wifi className="w-3 h-3" />
           <span className="opacity-80 uppercase tracking-tighter">Expo-Sync: Active</span>

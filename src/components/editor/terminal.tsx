@@ -23,7 +23,7 @@ export function Terminal({ logs, outputLogs = [], onClose, onRunCommand, onSendT
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [activeTab, setActiveTab] = useState<'problems' | 'output' | 'terminal'>('terminal');
 
-  const problems = useMemo(() => logs.filter(log => log.includes('ERROR')), [logs]);
+  const problems = useMemo(() => logs.filter(log => log.includes('METRO ERROR')), [logs]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -116,7 +116,7 @@ export function Terminal({ logs, outputLogs = [], onClose, onRunCommand, onSendT
                     <span className="text-muted-foreground/40 shrink-0 select-none w-6">{i + 1}</span>
                     <span className={cn(
                       "flex-1 break-all",
-                      log.includes('ERROR') ? 'text-destructive' : 'text-white/70'
+                      log.includes('METRO ERROR') ? 'text-destructive' : 'text-white/70'
                     )}>
                       {log}
                     </span>
@@ -148,7 +148,7 @@ export function Terminal({ logs, outputLogs = [], onClose, onRunCommand, onSendT
                   <div key={i} className="group flex items-start gap-4 p-2 rounded-lg hover:bg-destructive/5 border border-transparent hover:border-destructive/20 transition-all">
                     <AlertCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-destructive font-bold mb-1">[Error] Runtime Trace</div>
+                      <div className="text-destructive font-bold mb-1">[Metro Error] Runtime Exception</div>
                       <div className="text-white/80 break-words">{log.replace('METRO ERROR: ', '')}</div>
                     </div>
                     <Button 
