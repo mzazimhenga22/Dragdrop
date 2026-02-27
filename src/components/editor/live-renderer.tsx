@@ -35,7 +35,12 @@ import {
   LogIn,
   ClipboardList,
   TrendingUp,
-  BarChart4
+  BarChart4,
+  MessageCircle,
+  UserPlus,
+  MessageSquare,
+  Share2,
+  MoreHorizontal
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VFile } from '@/app/editor/types';
@@ -155,7 +160,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
                Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star,
                Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight,
                Package, Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn,
-               ClipboardList, TrendingUp, BarChart4
+               ClipboardList, TrendingUp, BarChart4, MessageCircle, UserPlus, 
+               MessageSquare, Share2, MoreHorizontal
              };
              return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
           }

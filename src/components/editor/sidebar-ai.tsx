@@ -11,7 +11,8 @@ import {
   Navigation, BellRing, Share2, Eye, MousePointerClick, Wand2, Loader2, Star,
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
   MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
-  Package, Tags, CreditCard as PaymentIcon, Calculator, Brain, TrendingUp, BarChart4, ClipboardList
+  Package, Tags, CreditCard as PaymentIcon, Calculator, Brain, TrendingUp, BarChart4, ClipboardList,
+  Heart, UserPlus, MessageCircleMore
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -31,10 +32,15 @@ interface SidebarAIProps {
   onAddDataSource?: (ds: DataSource) => void;
 }
 
-const CLOUD_SERVICES = [
-  { name: 'FirebaseFirestore', icon: <Database className="w-4 h-4 text-orange-500" />, desc: 'Realtime NoSQL' },
-  { name: 'FirebaseAuth', icon: <Lock className="w-4 h-4 text-orange-500" />, desc: 'User Authentication' },
-  { name: 'FirebaseStorage', icon: <Cloud className="w-4 h-4 text-orange-500" />, desc: 'Media & File Hosting' },
+const SOCIAL_ATOMS = [
+  { name: 'Post Card', icon: <ImageIcon className="w-4 h-4" />, desc: 'Interactive post with media & actions' },
+  { name: 'Activity Feed', icon: <Layers className="w-4 h-4" />, desc: 'Scrollable social stream' },
+  { name: 'Profile Header', icon: <UserIcon className="w-4 h-4" />, desc: 'User stats and follow controls' },
+  { name: 'Comment Section', icon: <MessageCircle className="w-4 h-4" />, desc: 'Nested social discussion logic' },
+  { name: 'Like Button', icon: <Heart className="w-4 h-4" />, desc: 'Heart toggle with state' },
+  { name: 'Follow Toggle', icon: <UserPlus className="w-4 h-4" />, desc: 'User connection button' },
+  { name: 'Chat Bubbles', icon: <MessageSquareMore className="w-4 h-4" />, desc: 'Messaging UI infrastructure' },
+  { name: 'Story Bar', icon: <Plus className="w-4 h-4" />, desc: 'Horizontal user highlights' },
 ];
 
 const ADMIN_ATOMS = [
@@ -42,12 +48,6 @@ const ADMIN_ATOMS = [
   { name: 'Product Manager', icon: <Package className="w-4 h-4" />, desc: 'CRUD interface for store items' },
   { name: 'Order Tracker', icon: <ClipboardList className="w-4 h-4" />, desc: 'Fulfillment and status manager' },
   { name: 'Growth Stats', icon: <TrendingUp className="w-4 h-4" />, desc: 'KPI and traffic dashboards' },
-];
-
-const ECOMMERCE_LOGIC = [
-  { name: 'Cart Brain', icon: <Brain className="w-4 h-4" />, desc: 'Full Add/Remove/Update cart logic with persistence' },
-  { name: 'Checkout Logic', icon: <CreditCard className="w-4 h-4" />, desc: 'Payment state and processing simulation' },
-  { name: 'Total Engine', icon: <Calculator className="w-4 h-4" />, desc: 'Real-time calculation of totals and taxes' },
 ];
 
 const ECOMMERCE_ATOMS = [
@@ -77,7 +77,6 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
   const [isAddingAPI, setIsAddingAPI] = useState(false);
   const [newApi, setNewApi] = useState({ name: '', endpoint: '' });
   
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const handleAddAPI = () => {
@@ -109,12 +108,37 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
               <Brain className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10 font-medium">
-                Drag <span className="text-primary font-bold">Admin Brain</span> into your mockup to architect full product management, order fulfillment, and analytics dashboards.
+                Drag <span className="text-primary font-bold">Social Atoms</span> to architect high-fidelity feeds, profile headers, and interactive messaging UI.
               </p>
             </div>
 
-            {/* Admin & Management Section */}
+            {/* Social Media Section */}
             <div className="space-y-3">
+              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                <Users className="w-3 h-3 text-pink-400" /> Social & Messaging
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {SOCIAL_ATOMS.map(item => (
+                  <div 
+                    key={item.name}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('atom', item.name);
+                    }}
+                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-pink-500/[0.08] hover:border-pink-500/20 cursor-grab transition-all aspect-square group"
+                    title={item.desc}
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-pink-400 transition-colors group-hover:bg-pink-400/10">
+                      {item.icon}
+                    </div>
+                    <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-pink-400 transition-colors text-center truncate w-full">{item.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Store Management Section */}
+            <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
                 <TrendingUp className="w-3 h-3 text-sky-400" /> Store Management
               </label>
@@ -141,34 +165,6 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
-            {/* E-commerce Logic Section */}
-            <div className="space-y-3 pt-4 border-t border-white/5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Brain className="w-3 h-3 text-primary" /> E-commerce Brain
-              </label>
-              <div className="grid grid-cols-1 gap-2">
-                {ECOMMERCE_LOGIC.map(item => (
-                  <div 
-                    key={item.name}
-                    draggable={true}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('atom', item.name);
-                    }}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors group-hover:bg-primary/10">
-                      {item.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
-                      <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
-                    </div>
-                    <Zap className="w-3 h-3 text-muted-foreground/20 group-hover:text-primary/40" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {/* E-commerce Atoms Section */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
@@ -182,7 +178,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
                     onDragStart={(e) => {
                       e.dataTransfer.setData('atom', item.name);
                     }}
-                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all aspect-square active:cursor-grabbing hover:scale-[1.02] group"
+                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all aspect-square group"
                     title={item.desc}
                   >
                     <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors group-hover:bg-primary/10">
@@ -211,7 +207,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               {isAddingAPI && (
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-3 animate-in fade-in slide-in-from-top-1">
                   <Input 
-                    placeholder="Connector Name (e.g. Products)" 
+                    placeholder="Connector Name" 
                     className="h-8 text-[10px] bg-black/40 border-white/5"
                     value={newApi.name}
                     onChange={(e) => setNewApi({ ...newApi, name: e.target.value })}
@@ -281,9 +277,10 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </label>
               <div className="grid grid-cols-1 gap-2">
                 {[
-                  { id: 'admin', label: 'Admin Dashboard Blueprint', icon: <TrendingUp className="w-4 h-4" />, prompt: 'Architect a comprehensive Store Admin Dashboard. Include a Product Inventory Manager with full edit/add forms, an Order Fulfillment screen with status updates, and a Sales Analytics dashboard with charts. Implement the Admin Brain logic for CRUD operations.' },
-                  { id: 'ecommerce', label: 'E-commerce Store Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement a robust Cart Brain (CartContext) with persistent storage and total calculations.' },
-                  { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list, an active Chat screen with message bubbles, and user profiles. Wire up local mock state for messages.' },
+                  { id: 'social', label: 'Social Media Feed Blueprint', icon: <Users className="w-4 h-4" />, prompt: 'Architect a high-fidelity Social Media Feed app. Include a Story Bar, scrollable Activity Feed with Post Cards containing images and like/comment buttons, and a detailed Profile Header with stats. Implement state for social interactions.' },
+                  { id: 'admin', label: 'Admin Dashboard Blueprint', icon: <TrendingUp className="w-4 h-4" />, prompt: 'Architect a comprehensive Store Admin Dashboard. Include a Product Inventory Manager, an Order Fulfillment screen, and Sales Analytics charts. Implement full CRUD logic.' },
+                  { id: 'ecommerce', label: 'E-commerce Store Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full e-commerce app with Home product feed, Category browsing, and Product View. Implement a robust Cart Brain (CartContext) with persistence.' },
+                  { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list and an active Chat screen with sender/receiver message bubbles.' },
                 ].map(action => (
                   <button 
                     key={action.id}
@@ -324,31 +321,11 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
                     </div>
                   </div>
                 ))}
-                {isGenerating && (
-                  <div className="mr-auto flex flex-col max-w-[95%] items-start animate-pulse">
-                    <div className="p-3.5 rounded-2xl text-[11px] bg-white/[0.03] border border-white/10 rounded-tl-none flex items-center gap-2 text-muted-foreground">
-                      <div className="w-1 h-1 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
-                      <div className="w-1 h-1 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
-                      <div className="w-1 h-1 rounded-full bg-primary animate-bounce" />
-                    </div>
-                  </div>
-                )}
                 <div ref={chatEndRef} />
               </div>
             </div>
           </div>
         )}
-
-        <div className="pt-10 border-t border-white/5">
-          <div className="bg-[#020202] rounded-2xl p-4 font-mono text-[9px] text-primary/60 min-h-[140px] max-h-[140px] overflow-auto space-y-2 scrollbar-hide border border-white/5">
-            {logs.map((log, i) => (
-              <div key={i} className="flex gap-2">
-                <span className="opacity-20 shrink-0 select-none w-4">{i+1}</span>
-                <span className="opacity-80 break-all leading-relaxed">{log}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-5 bg-[#080808]/90 backdrop-blur-2xl border-t border-white/5 space-y-3 z-20">
@@ -366,7 +343,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               className="h-8 w-8 bg-primary hover:bg-primary/90 text-white rounded-xl" 
               onClick={() => {
                 if (hasContent) {
-                  onGenerate(undefined, false, chatHistory.length > 0 ? 'refine' : 'create', undefined, imagesBase64);
+                  onGenerate(undefined, false, chatHistory.length > 0 ? 'refine' : 'create');
                 }
               }} 
               disabled={isGenerating || !hasContent}

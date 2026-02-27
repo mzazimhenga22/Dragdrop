@@ -70,17 +70,22 @@ STRICT STANDARDS:
 5. **Entry Point**: 'App.tsx' MUST be the clean root entry point that wraps the app in 'SafeAreaProvider' and 'NavigationContainer'.
 6. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
 
-7. **E-commerce Brain (CRITICAL)**: If the user request is e-commerce related, you MUST implement a robust state management system (e.g., 'src/context/CartContext.tsx') that handles:
+7. **E-commerce Brain (CRITICAL)**: If the user request is e-commerce related, you MUST implement:
    - **Cart Logic**: Add item, Remove item, and Clear cart functions.
-   - **Quantity Engine**: Logic to increase/decrease quantity of specific items with boundary checks (min 1).
-   - **Financials**: Real-time derived state for subtotal, tax, and grand total calculations.
-   - **Persistence**: Use '@react-native-async-storage/async-storage' to persist the cart state.
+   - **Quantity Engine**: Logic to increase/decrease quantity with boundary checks (min 1).
+   - **Financials**: Real-time derived state for subtotal, tax, and grand total.
+   - **Persistence**: Use '@react-native-async-storage/async-storage' for the cart state.
 
-8. **Admin Dashboard Brain (CRITICAL)**: If the user request involves management or dashboards, you MUST implement:
-   - **Product CRUD Logic**: Functions to add, edit, and delete products from a central store.
-   - **Order Fulfillment Engine**: Logic to track order status (Pending, Shipped, Delivered) and update them in real-time.
-   - **Analytics Aggregator**: A mock data engine that calculates daily sales, user growth, and traffic trends for chart visualization.
-   - **Image Management Stubs**: Logic for simulating image uploads and mapping them to product objects.
+8. **Admin Dashboard Brain (CRITICAL)**: If the request involves management, you MUST implement:
+   - **Product CRUD Logic**: Functions to add, edit, and delete products.
+   - **Order Fulfillment Engine**: Logic to track order status (Pending, Shipped, Delivered).
+   - **Analytics Aggregator**: A mock data engine for sales, user growth, and traffic trends.
+
+9. **Social & Messaging Brain (CRITICAL)**: If the request is social or messaging related, you MUST implement:
+   - **Interaction Logic**: Functions for liking, following, and commenting with optimistic UI updates.
+   - **Feed Management**: Logic for handling scrollable activity feeds with mock pagination.
+   - **Messaging Infrastructure**: State management for chat conversations, message bubbles (sender vs receiver), and real-time typing indicators simulation.
+   - **Profile Architecture**: Deep profile headers with follower stats, bio sections, and interactive 'Follow' states.
 
 {{#if imageBase64}}
 IMAGE ANALYSIS:
