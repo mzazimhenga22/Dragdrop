@@ -3,7 +3,7 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { VFile, DEVICE_PRESETS, Asset, ProjectTheme } from './types';
+import { VFile, DEVICE_PRESETS, ProjectTheme } from './types';
 import { EditorHeader } from '@/components/editor/header';
 import { SidebarAI } from '@/components/editor/sidebar-ai';
 import { SidebarFiles } from '@/components/editor/sidebar-files';
@@ -17,6 +17,7 @@ import { InspectorPanel } from '@/components/editor/inspector-panel';
 import { Terminal } from '@/components/editor/terminal';
 import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 export default function EditorPage() {
   const { toast } = useToast();
@@ -28,7 +29,7 @@ export default function EditorPage() {
   const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "Ready..."]);
   const [showTerminal, setShowTerminal] = useState(false);
   
-  // Project State & History
+  // Project State
   const [files, setFiles] = useState<VFile[]>([
     { 
       id: 'pkg', 
@@ -44,6 +45,8 @@ export default function EditorPage() {
           "react-native": "0.76.1",
           "expo-status-bar": "~2.0.0",
           "react-native-safe-area-context": "4.12.0",
+          "@react-navigation/native": "*",
+          "@react-navigation/stack": "*",
           "lucide-react-native": "*"
         }
       }, null, 2) 
@@ -53,13 +56,49 @@ export default function EditorPage() {
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
-      content: `import React from 'react';\nimport { View, Text, StyleSheet } from 'react-native';\n\nexport default function App() {\n  return (\n    <View style={styles.container}>\n      <Text style={styles.text}>Welcome to your new app.</Text>\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  container: {\n    flex: 1,\n    backgroundColor: '#000', \n    alignItems: 'center',\n    justifyContent: 'center',\n  },\n  text: {\n    color: '#fff',\n    fontSize: 18,\n    fontWeight: 'bold',\n  },\n});` 
+      content: `import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <View style={styles.container}>
+        <Text style={styles.text}>Welcome to Forge Studio.</Text>
+        <Text style={styles.subtext}>Navigate through your app here.</Text>
+      </View>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#050505', 
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+  subtext: {
+    color: 'rgba(255,255,255,0.4)',
+    fontSize: 12,
+    marginTop: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    fontWeight: 'bold'
+  }
+});` 
     }
   ]);
 
-  const [history, setHistory] = useState<VFile[][]>([]);
-  const [historyPointer, setHistoryPointer] = useState(-1);
   const [activeFileId, setActiveFileId] = useState<string | null>('app-tsx');
+  const [previewFileId, setPreviewFileId] = useState<string | null>('app-tsx');
+  
   const [theme, setTheme] = useState<ProjectTheme>({
     primary: '#D54AF7',
     secondary: '#5538E0',
@@ -74,44 +113,21 @@ export default function EditorPage() {
   const [zoom, setZoom] = useState(0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
-  // History Sync
-  const pushToHistory = useCallback((newFiles: VFile[]) => {
-    setHistory(prev => {
-      const current = prev.slice(0, historyPointer + 1);
-      return [...current, newFiles].slice(-20);
-    });
-    setHistoryPointer(prev => prev + 1);
-  }, [historyPointer]);
-
-  const handleUndo = useCallback(() => {
-    if (historyPointer > 0) {
-      const prevFiles = history[historyPointer - 1];
-      setFiles(prevFiles);
-      setHistoryPointer(prev => prev - 1);
-      toast({ title: "Undo successful" });
-    }
-  }, [history, historyPointer, toast]);
-
   // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('forge-project-v2');
+    const saved = localStorage.getItem('forge-project-v3');
     if (saved) {
       try {
         const data = JSON.parse(saved);
         setFiles(data.files);
         setProjectName(data.projectName);
         setTheme(data.theme);
-        setHistory([data.files]);
-        setHistoryPointer(0);
       } catch (e) {}
-    } else {
-      setHistory([files]);
-      setHistoryPointer(0);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('forge-project-v2', JSON.stringify({ files, projectName, theme }));
+    localStorage.setItem('forge-project-v3', JSON.stringify({ files, projectName, theme }));
   }, [files, projectName, theme]);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
@@ -149,6 +165,9 @@ export default function EditorPage() {
           content: f.content,
           type: f.path.includes('/screens/') ? 'screen' : f.path.endsWith('.json') ? 'json' : 'logic'
         }));
+        // Auto-focus the root App.tsx after creation
+        const root = nextFiles.find(f => f.path === 'App.tsx');
+        if (root) setPreviewFileId(root.id);
       } else {
         const merged = [...files];
         formattedIncoming.forEach(f => {
@@ -160,7 +179,6 @@ export default function EditorPage() {
       }
 
       setFiles(nextFiles);
-      pushToHistory(nextFiles);
       setProjectName(result.projectName);
       setChatHistory(prev => [...prev, { role: 'assistant', content: result.explanation }]);
       addLog("Sync Complete.");
@@ -173,6 +191,8 @@ export default function EditorPage() {
   };
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
+  const previewFile = useMemo(() => files.find(f => f.id === previewFileId) || files.find(f => f.path === 'App.tsx') || files[0], [files, previewFileId]);
+  
   const currentDevice = useMemo(() => {
     const d = DEVICE_PRESETS.find(d => d.id === selectedDeviceId) || DEVICE_PRESETS[0];
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
@@ -192,14 +212,14 @@ export default function EditorPage() {
         onBuild={() => setShowTerminal(true)}
         onNewProject={() => {
           if (confirm("Wipe project and start fresh?")) {
-            localStorage.removeItem('forge-project-v2');
+            localStorage.removeItem('forge-project-v3');
             window.location.reload();
           }
         }}
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[320px] border-r bg-card flex flex-col shrink-0">
+        <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
           <div className="flex items-center justify-around border-b h-12 shrink-0 bg-card">
             {['forge', 'chat', 'files', 'theme'].map(tab => (
               <button 
@@ -231,6 +251,8 @@ export default function EditorPage() {
                 files={files} 
                 activeFileId={activeFileId} 
                 setActiveFileId={setActiveFileId} 
+                previewFileId={previewFileId}
+                setPreviewFileId={setPreviewFileId}
                 onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
                 onAddFile={() => {
                   const name = prompt("File name (e.g. Home.tsx):");
@@ -242,7 +264,7 @@ export default function EditorPage() {
                 }}
               />
             )}
-            {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply the updated project theme colors and radius to all UI components.", false, 'refine')} />}
+            {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme.", false, 'refine')} />}
           </div>
         </aside>
 
@@ -257,17 +279,15 @@ export default function EditorPage() {
             {viewTab === 'design' && (
               <CanvasDesign 
                 files={files}
-                activeFile={activeFile} 
+                activeFile={previewFile} 
                 isGenerating={isGenerating} 
                 currentDevice={currentDevice} 
                 zoom={zoom} 
                 onDrop={(e) => {
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
-                  const cloud = e.dataTransfer.getData('cloudService');
                   if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current layout.`, false, 'refine');
-                  if (source) handleGenerate(`Connect the ${source} data source to this screen.`, false, 'refine');
-                  if (cloud) handleGenerate(`Integrate ${cloud} backend logic into this file.`, false, 'refine');
+                  if (source) handleGenerate(`Connect ${source} data to this screen.`, false, 'refine');
                 }} 
               />
             )}
@@ -295,5 +315,3 @@ export default function EditorPage() {
     </div>
   );
 }
-
-    
