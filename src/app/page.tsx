@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef, useState, useEffect } from 'react';
@@ -234,7 +233,7 @@ export default function LandingPage() {
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
   return (
-    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", !isMobile && "h-[1200vh]")}>
+    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1200vh]")}>
       {/* Background Vignette */}
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
       
@@ -347,7 +346,7 @@ export default function LandingPage() {
         {/* CHAPTER 2: DUAL DEVICE SHOWCASE OVERLAY */}
         <motion.div 
           style={{ opacity: deviceShowcaseOpacity, scale: deviceShowcaseScale }}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none"
         >
           <div className="w-full h-full flex flex-col items-center justify-center px-8">
             <div className="text-center space-y-4 mb-20">
