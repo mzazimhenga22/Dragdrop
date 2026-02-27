@@ -123,10 +123,16 @@ export default function LandingPage() {
   // Editor Showcase Transforms
   const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
 
-  // Stack/Native Bridge Transforms
-  const bridgeProgress = useTransform(stackSmooth, [0.2, 0.6], [0, 1]);
+  // Stack/Native Bridge Transforms (Convergence Logic)
+  const bridgeProgress = useTransform(stackSmooth, [0.1, 0.5], [0, 1]);
   const bridgeOpacity = useTransform(stackSmooth, [0.1, 0.3], [0, 1]);
-  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.9, 1]);
+  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.8, 1]);
+  
+  const bridgeTitleLeftX = useTransform(stackSmooth, [0.05, 0.3], [-1500, 0]);
+  const bridgeTitleRightX = useTransform(stackSmooth, [0.05, 0.3], [1500, 0]);
+  const bridgeSubtitleY = useTransform(stackSmooth, [0.2, 0.4], [300, 0]);
+  const bridgeSubtitleOpacity = useTransform(stackSmooth, [0.2, 0.4], [0, 1]);
+  const bridgeSubtitleScale = useTransform(stackSmooth, [0.2, 0.4], [0.5, 1]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -606,23 +612,28 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-7xl mx-auto space-y-40 relative z-10">
-          <div className="text-center space-y-8">
+          <div className="text-center space-y-8 flex flex-col items-center">
             <motion.div 
               style={{ opacity: bridgeOpacity, scale: bridgeScale }}
               className="inline-flex items-center gap-3 text-secondary font-black uppercase tracking-[0.5em] text-[11px] bg-secondary/5 px-6 py-2 rounded-full border border-secondary/20 backdrop-blur-md"
             >
               <Network className="w-4 h-4" /> Native Module Intelligence
             </motion.div>
+            
+            {/* CONVERGENCE TITLE ANIMATION */}
             <motion.h2 
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="text-6xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.8]"
+              className="text-6xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.8] mb-8"
             >
-              Bridge the <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Native Gap.</span>
+              <motion.span style={{ x: bridgeTitleLeftX, display: 'inline-block' }}>Bridge the</motion.span> <br />
+              <motion.span style={{ x: bridgeTitleRightX, display: 'inline-block' }} className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Native Gap.</motion.span>
             </motion.h2>
-            <p className="text-muted-foreground text-sm md:text-lg uppercase tracking-[0.4em] font-medium max-w-2xl mx-auto">
+            
+            <motion.p 
+              style={{ y: bridgeSubtitleY, opacity: bridgeSubtitleOpacity, scale: bridgeSubtitleScale }}
+              className="text-muted-foreground text-sm md:text-lg uppercase tracking-[0.4em] font-medium max-w-2xl mx-auto"
+            >
               Automated JSI Bridging for performance-critical logic.
-            </p>
+            </motion.p>
           </div>
 
           {/* CINEMATIC NATIVE BRIDGE VISUAL */}
