@@ -43,7 +43,13 @@ const PROJECT_ATOMS = [
   { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Styled Container Card' },
   { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography & labeling' },
   { name: 'Image', icon: <ImageIcon className="w-4 h-4" />, desc: 'Asset display' },
-  { name: 'BarChart', icon: <BarChart className="w-4 h-4" />, desc: 'Data Visualization' },
+  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive Button' },
+  { name: 'Input', icon: <Type className="w-4 h-4" />, desc: 'Form Input field' },
+  { name: 'List', icon: <List className="w-4 h-4" />, desc: 'Vertical Data List' },
+  { name: 'Avatar', icon: <UserIcon className="w-4 h-4" />, desc: 'User profile image' },
+  { name: 'Badge', icon: <Star className="w-4 h-4" />, desc: 'Small status indicator' },
+  { name: 'Tabs', icon: <Navigation className="w-4 h-4" />, desc: 'Bottom Tab Navigator' },
+  { name: 'Chart', icon: <BarChart className="w-4 h-4" />, desc: 'Data Visualization' },
 ];
 
 export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [], onAddDataSource }: SidebarAIProps) {

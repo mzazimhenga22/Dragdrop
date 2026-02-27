@@ -4,7 +4,10 @@
 import { useEffect, useState, useRef } from 'react';
 import { 
   Dialog, 
-  DialogContent, 
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { 
@@ -87,6 +90,11 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black/95 border-white/10 backdrop-blur-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] border-t-primary/20">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Command Palette</DialogTitle>
+          <DialogDescription>Search for commands and actions to perform in the IDE.</DialogDescription>
+        </DialogHeader>
+        
         <div className="p-4 border-b border-white/10 flex items-center gap-4 bg-white/[0.02]">
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
             <CommandIcon className="w-4 h-4 text-primary animate-pulse" />
