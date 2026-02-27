@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
@@ -30,13 +31,13 @@ export default function EditorPage() {
   const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
-  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "API CONNECTOR: Active", "DATA ENGINE: Ready..."]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "DATA ENGINE: Ready for linking..."]);
   const [showTerminal, setShowTerminal] = useState(false);
   
-  // Data Logic State
+  // Data Logic State - Now Generic
   const [dataSources, setDataSources] = useState<DataSource[]>([
-    { id: 'tmdb-trending', name: 'TMDB Trending', type: 'api', endpoint: 'https://api.themoviedb.org/3/trending/all/day', schema: { title: 'string', backdrop_path: 'string', vote_average: 'number' } },
-    { id: 'mock-products', name: 'Product Catalog', type: 'mock', endpoint: '/api/mock/products', schema: { name: 'string', price: 'number', image: 'string' } },
+    { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
+    { id: 'api-2', name: 'User Feed', type: 'api', endpoint: 'https://api.example.com/feed', schema: { username: 'string', content: 'string', timestamp: 'string' } },
   ]);
   const [bindings, setBindings] = useState<DataBinding[]>([]);
 
@@ -245,6 +246,7 @@ const styles = StyleSheet.create({
             githubUrl=""
             setGithubUrl={() => {}}
             dataSources={dataSources}
+            onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])}
           />
         )}
         {sidebarTab === 'files' && (

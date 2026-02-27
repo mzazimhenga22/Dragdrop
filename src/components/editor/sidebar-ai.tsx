@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ interface SidebarAIProps {
   logs: string[];
   chatHistory?: { role: 'user' | 'assistant', content: string }[];
   dataSources?: DataSource[];
+  onAddDataSource?: (ds: DataSource) => void;
 }
 
 const CLOUD_SERVICES = [
@@ -44,8 +46,11 @@ const PROJECT_ATOMS = [
   { name: 'BarChart', icon: <BarChart className="w-4 h-4" />, desc: 'Data Visualization' },
 ];
 
-export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [] }: SidebarAIProps) {
+export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [], onAddDataSource }: SidebarAIProps) {
   const [imagesBase64, setImagesBase64] = useState<string[]>([]);
+  const [isAddingAPI, setIsAddingAPI] = useState(false);
+  const [newApi, setNewApi] = useState({ name: '', endpoint: '' });
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -63,13 +68,22 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
     }
   };
 
-  const removeImage = (index: number) => {
-    setImagesBase64(prev => prev.filter((_, i) => i !== index));
-    if (fileInputRef.current) fileInputRef.current.value = '';
+  const handleAddAPI = () => {
+    if (newApi.name && newApi.endpoint && onAddDataSource) {
+      onAddDataSource({
+        id: Math.random().toString(36).substr(2, 9),
+        name: newApi.name,
+        type: 'api',
+        endpoint: newApi.endpoint,
+        schema: { id: 'string', title: 'string', description: 'string' }
+      });
+      setNewApi({ name: '', endpoint: '' });
+      setIsAddingAPI(false);
+    }
   };
 
-  const clearImages = () => {
-    setImagesBase64([]);
+  const removeImage = (index: number) => {
+    setImagesBase64(prev => prev.filter((_, i) => i !== index));
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -88,15 +102,42 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
               <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10 font-medium">
-                Drag <span className="text-sky-500 font-bold">API Connectors</span> onto your device mockup to auto-generate data binding logic and Zod schemas.
+                Drag <span className="text-sky-500 font-bold">Generic Connectors</span> onto your mockup to auto-generate data binding logic for any API.
               </p>
             </div>
 
             {/* API Connectors System */}
             <div className="space-y-3">
-              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Database className="w-3 h-3 text-sky-500" /> API Connector System
-              </label>
+              <div className="flex items-center justify-between px-1">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2">
+                  <Database className="w-3 h-3 text-sky-500" /> API Connectors
+                </label>
+                <button 
+                  onClick={() => setIsAddingAPI(!isAddingAPI)}
+                  className="w-5 h-5 rounded-md bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors"
+                >
+                  <Plus className="w-3 h-3 text-muted-foreground" />
+                </button>
+              </div>
+
+              {isAddingAPI && (
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-3 animate-in fade-in slide-in-from-top-1">
+                  <Input 
+                    placeholder="Connector Name (e.g. Products)" 
+                    className="h-8 text-[10px] bg-black/40 border-white/5"
+                    value={newApi.name}
+                    onChange={(e) => setNewApi({ ...newApi, name: e.target.value })}
+                  />
+                  <Input 
+                    placeholder="REST Endpoint URL" 
+                    className="h-8 text-[10px] bg-black/40 border-white/5"
+                    value={newApi.endpoint}
+                    onChange={(e) => setNewApi({ ...newApi, endpoint: e.target.value })}
+                  />
+                  <Button size="sm" className="w-full h-8 text-[9px] font-black uppercase" onClick={handleAddAPI}>Add Connector</Button>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-2">
                 {dataSources.map(source => (
                   <div 

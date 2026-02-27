@@ -1,3 +1,4 @@
+
 "use client";
 
 import { VFile, ProjectTheme, DataSource } from '@/app/editor/types';
@@ -148,12 +149,12 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
           <TabsContent value="data" className="pt-6 space-y-8 animate-in fade-in slide-in-from-bottom-2">
             <div className="space-y-6">
               <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
-                <Database className="w-3.5 h-3.5 text-sky-500" /> JSON Schema Mapper
+                <Database className="w-3.5 h-3.5 text-sky-500" /> API Logic Mapper
               </label>
               
               <div className="space-y-4">
                 <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Map API response fields directly to UI components.
+                  Map any generic REST response fields directly to your screen logic.
                 </p>
                 
                 <select 
@@ -161,7 +162,7 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
                   value={selectedSourceId}
                   onChange={(e) => setSelectedSourceId(e.target.value)}
                 >
-                  <option value="">Select API Connector...</option>
+                  <option value="">Select Generic Connector...</option>
                   {dataSources.map(s => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
@@ -185,13 +186,13 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
                     </div>
 
                     <div className="space-y-3">
-                      <label className="text-[8px] font-black uppercase text-muted-foreground/40">Data Binding Logic</label>
+                      <label className="text-[8px] font-black uppercase text-muted-foreground/40">Data Linking Engine</label>
                       <Button 
                         size="sm" 
                         className="w-full h-10 bg-primary/20 text-primary border border-primary/30 text-[9px] font-black uppercase rounded-xl hover:bg-primary hover:text-white group"
-                        onClick={() => onRefine(`Create a production-ready data binding for the ${activeSource.name} connector. Implement a useFetch hook with Zod schema validation for the following fields: ${Object.keys(activeSource.schema || {}).join(', ')}. Then, bind this data to a high-fidelity scrollable list on the current screen.`)}
+                        onClick={() => onRefine(`Architect a production-ready logic link for the ${activeSource.name} API. Implement a custom useFetch hook with Zod schema validation for the ${activeSource.endpoint} endpoint. Then, bind this data to a high-fidelity scrollable list on the current screen.`)}
                       >
-                        <Zap className="w-3.5 h-3.5 mr-2 fill-primary group-hover:fill-white" /> Link Data Engine
+                        <Zap className="w-3.5 h-3.5 mr-2 fill-primary group-hover:fill-white" /> Architect Binding
                       </Button>
                     </div>
                   </div>
@@ -201,14 +202,14 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
 
             <div className="pt-8 border-t border-white/5 space-y-4">
                <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
-                  <Activity className="w-3.5 h-3.5 text-green-500" /> Binding Status
+                  <Activity className="w-3.5 h-3.5 text-green-500" /> Live Data Status
                </label>
                <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Link className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-[10px] font-bold uppercase text-white/40">Live Linking</span>
+                    <span className="text-[10px] font-bold uppercase text-white/40">Module Linking</span>
                   </div>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">IDLE</span>
+                  <span className="text-[9px] font-mono text-muted-foreground/40">READY</span>
                </div>
             </div>
           </TabsContent>
