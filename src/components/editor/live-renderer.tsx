@@ -123,12 +123,44 @@ const STUBS: Record<string, any> = {
 export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   const [RenderedComponent, setRenderedComponent] = useState<React.ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [externalModules, setExternalModules] = useState<Record<string, any>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Extract dependencies using regex (simple but effective for IDE)
+  const extractDeps = (source: string) => {
+    const importRegex = /import\s+.*?\s+from\s+['"](.*?)['"]/g;
+    const requireRegex = /require\(['"](.*?)['"]\)/g;
+    const deps = new Set<string>();
+    let match;
+    while ((match = importRegex.exec(source)) !== null) if (!match[1].startsWith('.')) deps.add(match[1]);
+    while ((match = requireRegex.exec(source)) !== null) if (!match[1].startsWith('.')) deps.add(match[1]);
+    return Array.from(deps);
+  };
 
   useEffect(() => {
     if (!code) return;
     
     const runRenderer = async () => {
+      setIsLoading(true);
       try {
+        const deps = extractDeps(code);
+        const newModules: Record<string, any> = { ...externalModules };
+        
+        // Load real modules from esm.sh
+        await Promise.all(deps.map(async (dep) => {
+          if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 'lucide-react-native'].includes(dep)) return;
+          if (!newModules[dep]) {
+            try {
+              const mod = await import(`https://esm.sh/${dep}?external=react,react-native-web`);
+              newModules[dep] = mod;
+            } catch (e) {
+              console.warn(`Failed to load ${dep} from esm.sh, using stub.`);
+              newModules[dep] = createResilientModule(dep);
+            }
+          }
+        }));
+        setExternalModules(newModules);
+
         const customRequire = (moduleName: string) => {
           if (moduleName === 'react') return React;
           if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
@@ -175,6 +207,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
              };
              return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
           }
+
+          if (newModules[moduleName]) return newModules[moduleName];
           
           return createResilientModule(moduleName);
         };
@@ -189,23 +223,14 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         const fn = new Function('React', 'require', 'exports', 'module', transpiled!);
         fn(React, customRequire, exports, module);
 
-        // Resilient component extraction
         let Component = module.exports.default || exports.default;
-        
-        // If no default export, scan named exports for a function
         if (!Component || typeof Component !== 'function') {
            const namedExports = Object.values(module.exports);
-           const firstFunction = namedExports.find(v => typeof v === 'function');
-           if (firstFunction) {
-             Component = firstFunction;
-           } else if (typeof module.exports === 'function') {
-             // Rare case where module.exports itself is the function
-             Component = module.exports;
-           }
+           Component = namedExports.find(v => typeof v === 'function');
         }
 
         if (typeof Component !== 'function' && typeof Component !== 'string') {
-          throw new Error('No renderable component found. Ensure you have an "export default" component or at least one named component function.');
+          throw new Error('No renderable component found.');
         }
 
         setRenderedComponent(() => Component);
@@ -213,6 +238,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
       } catch (err: any) {
         setError(err.message);
         if (onError) onError(err.message);
+      } finally {
+        setIsLoading(false);
       }
     };
     runRenderer();
@@ -229,11 +256,17 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
     </div>
   );
 
-  if (!RenderedComponent) return (
-    <div className="flex-1 bg-black flex items-center justify-center">
+  if (isLoading) return (
+    <div className="flex-1 bg-black flex flex-col items-center justify-center gap-4">
        <div className="w-12 h-12 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
+       <div className="flex flex-col items-center gap-1">
+          <p className="text-[10px] font-black uppercase text-primary tracking-widest">Resolving Cloud Modules</p>
+          <p className="text-[8px] font-mono text-muted-foreground/40">Fetching from esm.sh...</p>
+       </div>
     </div>
   );
+
+  if (!RenderedComponent) return null;
 
   return (
     <div className="flex-1 w-full h-full overflow-hidden bg-black flex flex-col relative">

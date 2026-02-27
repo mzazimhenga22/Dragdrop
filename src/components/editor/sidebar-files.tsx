@@ -3,7 +3,7 @@
 
 import { VFile } from '@/app/editor/types';
 import { cn } from '@/lib/utils';
-import { FileType, FileJson, FileCode, FilePlus, ChevronRight, ChevronDown, Folder, Eye, Trash2, X, Cog, Hash } from 'lucide-react';
+import { FileType, FileJson, FileCode, FilePlus, ChevronRight, ChevronDown, Folder, Eye, Trash2, X, Cog, Hash, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo } from 'react';
 
@@ -31,6 +31,17 @@ export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFile
     if (file.type === 'native') return <FileCode className="w-3.5 h-3.5 text-orange-500" />;
     return <FileCode className="w-3.5 h-3.5 text-blue-400" />;
   };
+
+  const installedPackages = useMemo(() => {
+    const pkg = files.find(f => f.name === 'package.json');
+    if (!pkg) return [];
+    try {
+      const data = JSON.parse(pkg.content);
+      return Object.keys(data.dependencies || {});
+    } catch (e) {
+      return [];
+    }
+  }, [files]);
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -88,13 +99,11 @@ export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFile
         </button>
         {isExplorerOpen && (
           <div className="pb-4">
-            {/* Mock Folders */}
             <div className="px-4 py-1.5 flex items-center gap-2 text-xs text-muted-foreground/40 italic cursor-default">
               <Folder className="w-3.5 h-3.5" />
               <span>assets/</span>
             </div>
             
-            {/* Real Files */}
             {files.map(file => (
               <div 
                 key={file.id}
@@ -133,27 +142,31 @@ export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFile
           </div>
         )}
 
-        {/* Mock node_modules Section */}
+        {/* Real node_modules Section */}
         <div className="border-t border-white/5">
           <button 
             onClick={() => setIsModulesOpen(!isModulesOpen)}
-            className="flex items-center gap-1 w-full p-2 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest text-muted-foreground/40"
+            className="flex items-center gap-1 w-full p-2 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest text-muted-foreground"
           >
             {isModulesOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
             node_modules
           </button>
           {isModulesOpen && (
             <div className="pb-8">
-               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
-                  <Folder className="w-3 h-3" /> expo
+               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/60">
+                  <Folder className="w-3 h-3 text-primary" />
+                  <span>expo@55.0.0</span>
                </div>
-               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
-                  <Folder className="w-3 h-3" /> react-native
+               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/60">
+                  <Folder className="w-3 h-3 text-sky-400" />
+                  <span>react-native-web</span>
                </div>
-               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
-                  <Folder className="w-3 h-3" /> lucide-react-native
-               </div>
-               <div className="px-6 py-0.5 text-[8px] text-muted-foreground/10 uppercase font-black">...and 452 others</div>
+               {installedPackages.map(pkg => (
+                 <div key={pkg} className="px-6 py-1 flex items-center gap-2 text-[9px] text-muted-foreground/40">
+                    <Package className="w-2.5 h-2.5" />
+                    <span>{pkg}</span>
+                 </div>
+               ))}
             </div>
           )}
         </div>
