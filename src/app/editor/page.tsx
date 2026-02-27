@@ -18,7 +18,7 @@ import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Menu, Settings2, FolderOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -289,6 +289,10 @@ const styles = StyleSheet.create({
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-[300px] bg-card border-r-white/5">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Editor Sidebar</SheetTitle>
+                  <SheetDescription>Access project files, AI architect, and theme settings.</SheetDescription>
+                </SheetHeader>
                 {renderSidebar()}
               </SheetContent>
             </Sheet>
@@ -300,6 +304,10 @@ const styles = StyleSheet.create({
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="p-0 w-[280px] bg-card border-l-white/5">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Inspector</SheetTitle>
+                  <SheetDescription>Edit properties and styles for the selected component.</SheetDescription>
+                </SheetHeader>
                 <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
               </SheetContent>
             </Sheet>
