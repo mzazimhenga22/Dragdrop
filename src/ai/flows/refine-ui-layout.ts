@@ -32,10 +32,12 @@ RULES (CRITICAL):
 - **INDENTATION**: Return only the full source code, perfectly formatted with 2-space indentation.
 
 ERROR FIXING:
-If the refinement request mentions a "Syntax Error" or "Unexpected Token", find the offending character (like a stray '|') and remove it. Ensure the JSX and Style objects are perfectly balanced.
+If the refinement request mentions a "Syntax Error", "Unexpected Token", or "Metro Error", find the offending character (like a stray '|') and remove it. Ensure the JSX and Style objects are perfectly balanced.
 
 Current File Content:
+\`\`\`
 {{{currentFileContent}}}
+\`\`\`
 
 Refinement Request:
 {{{refinementPrompt}}}

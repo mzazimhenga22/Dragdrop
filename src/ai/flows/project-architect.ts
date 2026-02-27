@@ -58,9 +58,9 @@ CONVERSATION CONTEXT:
 CURRENT PROJECT STATE:
 {{#each currentFiles}}
 - FILE: {{path}}
-```
+\`\`\`
 {{{content}}}
-```
+\`\`\`
 {{/each}}
 
 STRICT STANDARDS (CRITICAL):
