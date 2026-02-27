@@ -561,14 +561,19 @@ export default function LandingPage() {
 
       {/* 3D DESIGN SHOWCASE */}
       <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
-        <div className="max-w-7xl mx-auto space-y-20">
-          <div className="flex flex-col md:flex-row justify-between items-end gap-8">
-            <div className="space-y-4">
-              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter text-white">Forge Atoms</h2>
-              <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Drag high-fidelity native components into your project</p>
+        <div className="max-w-7xl mx-auto space-y-24">
+          <div className="flex flex-col md:flex-row justify-between items-end gap-12">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.4em] text-[10px] bg-primary/5 px-4 py-1.5 rounded-full border border-primary/20">
+                <Box className="w-4 h-4" /> Component Architecture
+              </div>
+              <h2 className="text-6xl md:text-8xl font-black uppercase tracking-tighter text-white leading-none">
+                Forge <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Atoms.</span>
+              </h2>
+              <p className="text-muted-foreground text-sm uppercase tracking-[0.5em] font-medium">Drag high-fidelity native components into your project</p>
             </div>
-            <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto">
-              View Asset Library <ArrowRight className="ml-2 w-4 h-4" />
+            <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto group text-xs">
+              Explore Component Library <ArrowRight className="ml-3 w-5 h-5 group-hover:translate-x-2 transition-transform" />
             </Button>
           </div>
           <DesignShowcase3D />

@@ -1,34 +1,73 @@
+
 "use client";
 
 import { useState, useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Environment, PresentationControls, ContactShadows } from '@react-three/drei';
+import { Float, Environment, PresentationControls, ContactShadows, MeshDistortMaterial, MeshWobbleMaterial } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Download, Code2, Box } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Code2, Box, Sparkles, Cpu, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import * as THREE from 'three';
+import { cn } from '@/lib/utils';
 
 const designs = [
   {
     id: 1,
     name: "Holographic Nexus",
-    description: "A continuous loop representing infinite data flows. Ideal for loading states or background ambiance in high-tech interfaces.",
-    geometry: <torusKnotGeometry args={[1.2, 0.3, 256, 32]} />,
-    material: <meshPhysicalMaterial color="#D54AF7" metalness={0.8} roughness={0.1} clearcoat={1} clearcoatRoughness={0.1} emissive="#5538E0" emissiveIntensity={0.2} />
+    description: "A continuous loop representing infinite data flows. Engineered with high-transmission glass materials for cinematic refraction in modern UI headers.",
+    icon: <Sparkles className="w-5 h-5" />,
+    geometry: <torusKnotGeometry args={[1.2, 0.35, 256, 32]} />,
+    material: (
+      <meshPhysicalMaterial 
+        color="#D54AF7" 
+        metalness={0.9} 
+        roughness={0.1} 
+        clearcoat={1} 
+        clearcoatRoughness={0.1} 
+        emissive="#5538E0" 
+        emissiveIntensity={0.5} 
+        transmission={0.2}
+        thickness={1}
+      />
+    )
   },
   {
     id: 2,
     name: "Neural Core",
-    description: "Geodesic structure. Perfect for representing AI models, network nodes, or central processing units in data visualization dashboards.",
-    geometry: <icosahedronGeometry args={[1.5, 0]} />,
-    material: <meshStandardMaterial color="#5538E0" wireframe metalness={0.5} roughness={0.2} emissive="#D54AF7" emissiveIntensity={0.8} />
+    description: "Geodesic pulse architecture. A living wireframe structure ideal for representing AI processing states or network hierarchy in technical dashboards.",
+    icon: <Cpu className="w-5 h-5" />,
+    geometry: <icosahedronGeometry args={[1.5, 1]} />,
+    material: (
+      <meshStandardMaterial 
+        color="#5538E0" 
+        wireframe 
+        metalness={0.8} 
+        roughness={0.2} 
+        emissive="#D54AF7" 
+        emissiveIntensity={1.2} 
+      />
+    )
   },
   {
     id: 3,
     name: "Quantum Prism",
-    description: "Sharp, angular data representation. Best suited for high-tech, cyber-security, and cryptographic application heroic headers.",
-    geometry: <octahedronGeometry args={[1.5, 0]} />,
-    material: <meshPhysicalMaterial color="#00f0ff" transmission={0.9} opacity={1} transparent metalness={0.1} roughness={0} ior={1.5} thickness={0.5} />
+    description: "Hyper-refractive geometric atom. Utilizes real-time light scattering to create an 'impossible' glass effect for high-end boutique e-commerce experiences.",
+    icon: <Layers className="w-5 h-5" />,
+    geometry: <octahedronGeometry args={[1.6, 0]} />,
+    material: (
+      <meshPhysicalMaterial 
+        color="#00f0ff" 
+        transmission={0.95} 
+        opacity={1} 
+        transparent 
+        metalness={0.1} 
+        roughness={0} 
+        ior={2.4} 
+        thickness={2}
+        attenuationColor="#5538E0"
+        attenuationDistance={0.5}
+      />
+    )
   }
 ];
 
@@ -37,15 +76,21 @@ function ShowcaseModel({ index }: { index: number }) {
   
   useFrame((state, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.3;
-      meshRef.current.rotation.x += delta * 0.1;
+      meshRef.current.rotation.y += delta * 0.4;
+      meshRef.current.rotation.x += delta * 0.15;
+      
+      // Dynamic scaling pulse for the "Neural Core"
+      if (index === 1) {
+        const s = 1 + Math.sin(state.clock.getElapsedTime() * 2) * 0.05;
+        meshRef.current.scale.set(s, s, s);
+      }
     }
   });
 
   const design = designs[index];
 
   return (
-    <Float speed={2} rotationIntensity={0.5} floatIntensity={1}>
+    <Float speed={2.5} rotationIntensity={0.8} floatIntensity={1.5}>
       <mesh ref={meshRef}>
         {design.geometry}
         {design.material}
@@ -56,80 +101,151 @@ function ShowcaseModel({ index }: { index: number }) {
 
 export default function DesignShowcase3D() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isInteracting, setIsInteracting] = useState(false);
 
   const nextDesign = () => setCurrentIndex((prev) => (prev + 1) % designs.length);
   const prevDesign = () => setCurrentIndex((prev) => (prev - 1 + designs.length) % designs.length);
 
   return (
-    <div className="relative w-full max-w-6xl mx-auto h-[600px] bg-[#050505] border border-white/10 rounded-[3rem] overflow-hidden flex flex-col md:flex-row shadow-2xl">
+    <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-[#020202] border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)] group">
+      
+      {/* Dynamic Background Glows */}
+      <div className="absolute inset-0 pointer-events-none opacity-20">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary blur-[150px] rounded-full animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
+      </div>
+
       {/* 3D Canvas Area */}
-      <div className="relative flex-1 h-[300px] md:h-full cursor-grab active:cursor-grabbing">
-        <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
-          <ambientLight intensity={0.5} />
-          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} color="#ffffff" />
-          <pointLight position={[-10, -10, -10]} intensity={1} color="#D54AF7" />
+      <div 
+        className="relative flex-1 h-[350px] md:h-full cursor-grab active:cursor-grabbing z-10"
+        onMouseDown={() => setIsInteracting(true)}
+        onMouseUp={() => setIsInteracting(false)}
+      >
+        <Canvas camera={{ position: [0, 0, 6], fov: 40 }} shadows>
+          <ambientLight intensity={0.4} />
+          
+          {/* Cinematic Spotlights */}
+          <spotLight 
+            position={[10, 10, 10]} 
+            angle={0.15} 
+            penumbra={1} 
+            intensity={3} 
+            color="#ffffff" 
+            castShadow 
+          />
+          <pointLight position={[-10, -5, -5]} intensity={2} color="#D54AF7" />
+          <pointLight position={[5, -5, 5]} intensity={1.5} color="#5538E0" />
           
           <PresentationControls
             global
             rotation={[0, 0, 0]}
-            polar={[-Math.PI / 3, Math.PI / 3]}
+            polar={[-Math.PI / 4, Math.PI / 4]}
             azimuth={[-Math.PI / 2, Math.PI / 2]}
-            snap={true}
+            snap={{ mass: 4, tension: 400 }}
+            config={{ mass: 2, tension: 400 }}
           >
              <ShowcaseModel index={currentIndex} />
           </PresentationControls>
 
-          <ContactShadows position={[0, -2, 0]} opacity={0.4} scale={10} blur={2} far={4} color="#D54AF7" />
-          <Environment preset="city" />
+          <ContactShadows 
+            position={[0, -2.5, 0]} 
+            opacity={0.6} 
+            scale={12} 
+            blur={2.5} 
+            far={4.5} 
+            color="#000000" 
+          />
+          <Environment preset="night" />
         </Canvas>
         
-        {/* Controls */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
-          <Button size="icon" variant="outline" className="rounded-full bg-black/50 backdrop-blur-md border-white/20 hover:bg-white/10 text-white" onClick={prevDesign}>
-            <ChevronLeft className="w-5 h-5" />
+        {/* Navigation Overlays */}
+        <div className="absolute inset-x-0 bottom-10 flex items-center justify-center gap-8 z-20">
+          <Button 
+            size="icon" 
+            variant="ghost" 
+            className="rounded-2xl h-14 w-14 bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90" 
+            onClick={prevDesign}
+          >
+            <ChevronLeft className="w-6 h-6" />
           </Button>
-          <div className="flex gap-2">
+          
+          <div className="flex gap-3 px-6 py-3 rounded-full bg-black/40 backdrop-blur-3xl border border-white/5">
             {designs.map((_, i) => (
-              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i === currentIndex ? 'bg-primary w-6' : 'bg-white/30 w-2'}`} />
+              <button 
+                key={i} 
+                onClick={() => setCurrentIndex(i)}
+                className={cn(
+                  "h-2 rounded-full transition-all duration-500",
+                  i === currentIndex ? "bg-primary w-10" : "bg-white/20 w-2 hover:bg-white/40"
+                )} 
+              />
             ))}
           </div>
-          <Button size="icon" variant="outline" className="rounded-full bg-black/50 backdrop-blur-md border-white/20 hover:bg-white/10 text-white" onClick={nextDesign}>
-            <ChevronRight className="w-5 h-5" />
+
+          <Button 
+            size="icon" 
+            variant="ghost" 
+            className="rounded-2xl h-14 w-14 bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90" 
+            onClick={nextDesign}
+          >
+            <ChevronRight className="w-6 h-6" />
           </Button>
         </div>
         
-        <div className="absolute top-6 left-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-white/10 text-muted-foreground text-xs font-bold uppercase tracking-widest pointer-events-none">
-          <Box className="w-4 h-4" /> Interactive 3D
-        </div>
+        {/* Hint Badge */}
+        <motion.div 
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 4, repeat: Infinity }}
+          className="absolute top-10 left-10 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/5 backdrop-blur-3xl border border-white/10 text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] pointer-events-none"
+        >
+          <Box className="w-4 h-4 text-primary" /> Drag to Rotate
+        </motion.div>
       </div>
 
-      {/* Info Area */}
-      <div className="w-full md:w-[400px] bg-black/40 border-t md:border-t-0 md:border-l border-white/5 p-10 flex flex-col justify-center gap-8 relative z-10 backdrop-blur-xl">
+      {/* Glassmorphic Info Panel */}
+      <div className="w-full md:w-[450px] bg-black/40 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-10 backdrop-blur-[60px]">
         <AnimatePresence mode="wait">
           <motion.div 
             key={currentIndex}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
+            initial={{ opacity: 0, x: 40, filter: 'blur(10px)' }}
+            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, x: -40, filter: 'blur(10px)' }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-8"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest border border-primary/20">
-              Asset ID: 00{designs[currentIndex].id}
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-[0_0_30px_rgba(213,74,247,0.3)]">
+                {designs[currentIndex].icon}
+              </div>
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60">Atom System</span>
+                <h3 className="text-4xl font-black uppercase tracking-tighter text-white leading-none">
+                  {designs[currentIndex].name}
+                </h3>
+              </div>
             </div>
-            <h3 className="text-4xl font-black uppercase tracking-tighter text-white leading-none">
-              {designs[currentIndex].name}
-            </h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+
+            <p className="text-muted-foreground text-sm leading-relaxed font-medium">
               {designs[currentIndex].description}
             </p>
             
-            <div className="pt-4 space-y-3">
-              <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-12 rounded-xl transition-transform active:scale-95">
-                <Download className="w-4 h-4 mr-2" /> Add to Workspace
+            <div className="grid grid-cols-2 gap-4">
+               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+                  <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">Type</div>
+                  <div className="text-xs font-bold text-white uppercase">React Native</div>
+               </div>
+               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+                  <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">ID</div>
+                  <div className="text-xs font-bold text-primary uppercase">FORGE_{designs[currentIndex].id}</div>
+               </div>
+            </div>
+
+            <div className="pt-6 space-y-4">
+              <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 rounded-[1.5rem] shadow-2xl shadow-primary/20 transition-all active:scale-[0.98] group/btn text-xs uppercase tracking-widest">
+                <Download className="w-4 h-4 mr-3 group-hover:translate-y-1 transition-transform" /> Drag to Workspace
               </Button>
-              <Button variant="outline" className="w-full border-white/10 hover:bg-white/5 font-bold h-12 rounded-xl transition-transform active:scale-95 text-white">
-                <Code2 className="w-4 h-4 mr-2" /> View Source Code
+              <Button variant="outline" className="w-full border-white/10 hover:bg-white/5 font-black h-14 rounded-[1.5rem] text-xs uppercase tracking-widest text-white transition-all active:scale-[0.98]">
+                <Code2 className="w-4 h-4 mr-3" /> Inspect Code
               </Button>
             </div>
           </motion.div>
