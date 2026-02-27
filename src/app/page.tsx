@@ -43,6 +43,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { EditorMockup } from '@/components/landing/editor-mockup';
 import { DualDeviceShowcase } from '@/components/landing/dual-device-showcase';
 import { PricingSection } from '@/components/landing/pricing-section';
+import { SiriUI } from '@/components/landing/siri-ui';
 
 // Dynamically import Three.js scenes
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
@@ -224,35 +225,39 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.5 }}
-            className="relative max-w-2xl mx-auto group"
-            onMouseMove={handleMouseMove}
-            ref={promptRef}
-          >
-            <motion.div 
-              className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              style={{ background: backgroundGlow }}
-            />
+          <div className="relative max-w-2xl mx-auto space-y-12">
+            <SiriUI className="absolute -top-32 left-1/2 -translate-x-1/2 pointer-events-none" />
             
-            <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
-              <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                <Command className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <input 
-                type="text"
-                placeholder="Describe your mobile vision..."
-                className="bg-transparent border-0 focus:ring-0 text-lg w-full placeholder:text-muted-foreground/50 text-white"
-                value={promptValue}
-                onChange={(e) => setPromptValue(e.target.value)}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5 }}
+              className="relative group"
+              onMouseMove={handleMouseMove}
+              ref={promptRef}
+            >
+              <motion.div 
+                className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style={{ background: backgroundGlow }}
               />
-              <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
-                <Link href="/editor"><Send className="w-4 h-4 text-white" /></Link>
-              </Button>
-            </div>
-          </motion.div>
+              
+              <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
+                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                  <Command className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <input 
+                  type="text"
+                  placeholder="Describe your mobile vision..."
+                  className="bg-transparent border-0 focus:ring-0 text-lg w-full placeholder:text-muted-foreground/50 text-white"
+                  value={promptValue}
+                  onChange={(e) => setPromptValue(e.target.value)}
+                />
+                <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
+                  <Link href="/editor"><Send className="w-4 h-4 text-white" /></Link>
+                </Button>
+              </div>
+            </motion.div>
+          </div>
 
           <motion.div 
             initial={{ opacity: 0, y: 40 }}
