@@ -79,7 +79,10 @@ const NavigationContext = createContext<{
   pop: () => void; 
   setRoute: (name: string) => void; 
 }>({
-  currentRoute: 'Home', push: () => {}, pop: () => {}, setRoute: () => {}
+  currentRoute: 'Home', 
+  push: () => {}, 
+  pop: () => {}, 
+  setRoute: () => {}
 });
 
 const NavigationProvider = ({ children }: { children: React.ReactNode }) => {
@@ -88,7 +91,12 @@ const NavigationProvider = ({ children }: { children: React.ReactNode }) => {
   const push = (name: string) => setStack(prev => [...prev, name]);
   const pop = () => setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev));
   const setRoute = (name: string) => setStack([name]);
-  return <NavigationContext.Provider value={{ currentRoute, push, pop, setRoute }}>{children}</NavigationContext.Provider>;
+  
+  return (
+    <NavigationContext.Provider value={{ currentRoute, push, pop, setRoute }}>
+      {children}
+    </NavigationContext.Provider>
+  );
 };
 
 const STUBS: Record<string, any> = {
@@ -108,7 +116,14 @@ const STUBS: Record<string, any> = {
     }),
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
-      return { navigate: push, goBack: pop, reset: (o: any) => setRoute(o.routes[0].name) };
+      return { 
+        navigate: push, 
+        goBack: pop, 
+        reset: (o: any) => setRoute(o.routes?.[0]?.name || 'Home'),
+        dispatch: () => {},
+        setOptions: () => {},
+        addListener: () => () => {},
+      };
     },
     useRoute: () => {
       const { currentRoute } = useContext(NavigationContext);
@@ -120,12 +135,27 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
+        // Find active screen or fallback to first
         const activeScreen: any = childrenArray.find((child: any) => child.props.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
-      Screen: ({ component: Component, children }: any) => {
-        if (Component) return <Component />;
-        if (typeof children === 'function') return children();
+      Screen: ({ component: Component, children, name }: any) => {
+        const { push, pop, setRoute } = useContext(NavigationContext);
+        
+        // Construct standard navigation object passed as prop
+        const navigation = {
+          navigate: push,
+          goBack: pop,
+          reset: (o: any) => setRoute(o.routes?.[0]?.name || 'Home'),
+          dispatch: () => {},
+          setOptions: () => {},
+          addListener: () => () => {},
+          removeListener: () => {},
+        };
+        const route = { name, params: {} };
+
+        if (Component) return <Component navigation={navigation} route={route} />;
+        if (typeof children === 'function') return children({ navigation, route });
         return children || null;
       },
     }),
@@ -138,7 +168,6 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   const [externalModules, setExternalModules] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  // Extract dependencies using regex (simple but effective for IDE)
   const extractDeps = (source: string) => {
     const importRegex = /import\s+.*?\s+from\s+['"](.*?)['"]/g;
     const requireRegex = /require\(['"](.*?)['"]\)/g;
@@ -158,7 +187,6 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         const deps = extractDeps(code);
         const newModules: Record<string, any> = { ...externalModules };
         
-        // Load real modules from esm.sh
         await Promise.all(deps.map(async (dep) => {
           if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 'lucide-react-native'].includes(dep)) return;
           if (!newModules[dep]) {
@@ -173,7 +201,7 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         }));
         setExternalModules(newModules);
 
-        const customRequire = (moduleName: string) => {
+        const customRequire = (moduleName: string): any => {
           if (moduleName === 'react') return React;
           if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
           if (moduleName === 'react-native-safe-area-context') return {
@@ -236,13 +264,13 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         fn(React, customRequire, exports, module);
 
         let Component = module.exports.default || exports.default;
-        if (!Component || typeof Component !== 'function') {
+        if (!Component || (typeof Component !== 'function' && typeof Component !== 'string')) {
            const namedExports = Object.values(module.exports);
-           Component = namedExports.find(v => typeof v === 'function');
+           Component = namedExports.find(v => typeof v === 'function' || typeof v === 'string');
         }
 
-        if (typeof Component !== 'function' && typeof Component !== 'string') {
-          throw new Error('No renderable component found.');
+        if (!Component) {
+          throw new Error('No renderable component found. Ensure you export your screen as default or named.');
         }
 
         setRenderedComponent(() => Component);
