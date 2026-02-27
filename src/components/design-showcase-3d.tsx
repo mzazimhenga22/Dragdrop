@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Environment, PresentationControls, ContactShadows, MeshDistortMaterial, MeshWobbleMaterial } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,14 +102,21 @@ function ShowcaseModel({ index }: { index: number }) {
 export default function DesignShowcase3D() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const nextDesign = () => setCurrentIndex((prev) => (prev + 1) % designs.length);
   const prevDesign = () => setCurrentIndex((prev) => (prev - 1 + designs.length) % designs.length);
 
+  if (!hasMounted) return <div className="w-full max-w-6xl mx-auto h-[700px] bg-black rounded-[4rem] animate-pulse" />;
+
   return (
     <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-[#020202] border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)] group">
       
-      {/* Dynamic Background Glows */}
+      {/* Stable Background Glows (Persistent) */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary blur-[150px] rounded-full animate-pulse" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
@@ -122,19 +129,19 @@ export default function DesignShowcase3D() {
         onMouseUp={() => setIsInteracting(false)}
       >
         <Canvas camera={{ position: [0, 0, 6], fov: 40 }} shadows>
-          <ambientLight intensity={0.4} />
+          <ambientLight intensity={0.5} />
           
-          {/* Cinematic Spotlights */}
+          {/* Stabilized Cinematic Spotlights */}
           <spotLight 
             position={[10, 10, 10]} 
             angle={0.15} 
             penumbra={1} 
-            intensity={3} 
+            intensity={2} 
             color="#ffffff" 
             castShadow 
           />
-          <pointLight position={[-10, -5, -5]} intensity={2} color="#D54AF7" />
-          <pointLight position={[5, -5, 5]} intensity={1.5} color="#5538E0" />
+          <pointLight position={[-10, -5, -5]} intensity={1.5} color="#D54AF7" />
+          <pointLight position={[5, -5, 5]} intensity={1} color="#5538E0" />
           
           <PresentationControls
             global
@@ -149,13 +156,13 @@ export default function DesignShowcase3D() {
 
           <ContactShadows 
             position={[0, -2.5, 0]} 
-            opacity={0.6} 
+            opacity={0.4} 
             scale={12} 
             blur={2.5} 
             far={4.5} 
             color="#000000" 
           />
-          <Environment preset="night" />
+          <Environment preset="city" />
         </Canvas>
         
         {/* Navigation Overlays */}
@@ -202,8 +209,8 @@ export default function DesignShowcase3D() {
         </motion.div>
       </div>
 
-      {/* Glassmorphic Info Panel */}
-      <div className="w-full md:w-[450px] bg-black/40 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-10 backdrop-blur-[60px]">
+      {/* Glassmorphic Info Panel (More Opaque for Stability) */}
+      <div className="w-full md:w-[450px] bg-black/80 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-10 backdrop-blur-[40px]">
         <AnimatePresence mode="wait">
           <motion.div 
             key={currentIndex}
