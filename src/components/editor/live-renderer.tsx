@@ -99,8 +99,11 @@ const createResilientModule = (name: string): any => {
       // For any other access, return a nested resilient module
       return createResilientModule(`${name}.${String(prop)}`);
     },
-    // If called as a function, return the component
-    apply: () => Component
+    // If called as a function (React calling the component), return the render result
+    apply: (target, thisArg, argumentsList) => {
+      // We must return the result of calling the component function, not the function itself
+      return Component(argumentsList[0] || {});
+    }
   });
 
   return proxy;
