@@ -64,28 +64,15 @@ CURRENT PROJECT STATE:
 
 STRICT STANDARDS:
 1. **Vertical Arrangement**: Code MUST be vertically arranged with 2-space indentation. NEVER generate single-line exports or concatenated JSX.
-2. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list with unread badges, a "Chat" screen with distinct message bubbles, and a "Profile" screen with status indicators.
-3. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define clear routes in 'src/navigation/AppNavigator.tsx'.
-4. **Mock Data**: Populate arrays with realistic content (e.g., actual chat messages, timestamps, and professional user names).
-5. **Entry Point**: 'App.tsx' MUST be the clean root entry point that wraps the app in 'SafeAreaProvider' and 'NavigationContainer'.
-6. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
-
-7. **E-commerce Brain (CRITICAL)**: If the user request is e-commerce related, you MUST implement:
-   - **Cart Logic**: Add item, Remove item, and Clear cart functions.
-   - **Quantity Engine**: Logic to increase/decrease quantity with boundary checks (min 1).
-   - **Financials**: Real-time derived state for subtotal, tax, and grand total.
-   - **Persistence**: Use '@react-native-async-storage/async-storage' for the cart state.
-
-8. **Admin Dashboard Brain (CRITICAL)**: If the request involves management, you MUST implement:
-   - **Product CRUD Logic**: Functions to add, edit, and delete products.
-   - **Order Fulfillment Engine**: Logic to track order status (Pending, Shipped, Delivered).
-   - **Analytics Aggregator**: A mock data engine for sales, user growth, and traffic trends.
-
-9. **Social & Messaging Brain (CRITICAL)**: If the request is social or messaging related, you MUST implement:
-   - **Interaction Logic**: Functions for liking, following, and commenting with optimistic UI updates.
-   - **Feed Management**: Logic for handling scrollable activity feeds with mock pagination.
-   - **Messaging Infrastructure**: State management for chat conversations, message bubbles (sender vs receiver), and real-time typing indicators simulation.
-   - **Profile Architecture**: Deep profile headers with follower stats, bio sections, and interactive 'Follow' states.
+2. **Syntax Safety (CRITICAL)**: 
+   - ALWAYS use template literals (backticks \`) for multi-line strings or mock text to avoid "Unterminated string constant" errors.
+   - Ensure all quotes are balanced.
+   - Use standard TypeScript syntax.
+3. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list with unread badges, a "Chat" screen with distinct message bubbles, and a "Profile" screen with status indicators.
+4. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define clear routes in 'src/navigation/AppNavigator.tsx'.
+5. **Mock Data**: Populate arrays with realistic content (e.g., actual chat messages, timestamps, and professional user names).
+6. **Entry Point**: 'App.tsx' MUST be the clean root entry point that wraps the app in 'SafeAreaProvider' and 'NavigationContainer'.
+7. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
 
 {{#if imageBase64}}
 IMAGE ANALYSIS:

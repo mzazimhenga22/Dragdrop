@@ -9,6 +9,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export async function formatCode(code: string, path?: string) {
+  if (!code || typeof code !== 'string') return code;
+  
   try {
     const isJson = path?.endsWith('.json');
     const formatted = await prettier.format(code, {
@@ -22,7 +24,9 @@ export async function formatCode(code: string, path?: string) {
     });
     return formatted;
   } catch (error) {
-    console.error("Formatting error:", error);
+    // If formatting fails (e.g. invalid syntax from AI), return original code
+    // gracefully rather than breaking the UI.
+    console.warn("Formatting failed, returning raw source:", error);
     return code;
   }
 }

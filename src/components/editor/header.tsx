@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,10 @@ import {
   Users, 
   Cloud,
   ChevronDown,
-  Command
+  Command,
+  GitBranch,
+  Activity,
+  Bell
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -66,11 +68,14 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
               <ChevronDown className="w-3 h-3 text-muted-foreground/40" />
             </div>
             <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-white/5 border border-white/5">
+                <GitBranch className="w-2.5 h-2.5 text-muted-foreground/60" />
+                <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-tighter">main*</span>
+              </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-tighter">Live Sync</span>
+                <span className="text-[8px] font-bold text-muted-foreground/30 uppercase tracking-tighter">Syncing...</span>
               </div>
-              <span className="text-[8px] font-bold text-muted-foreground/30 uppercase tracking-tighter">• v1.0.4</span>
             </div>
           </div>
         </div>
@@ -136,7 +141,7 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             ].map((collab, i) => (
               <Tooltip key={i}>
                 <TooltipTrigger asChild>
-                  <div className={cn("w-7 h-7 rounded-full border-2 border-card relative group cursor-pointer", collab.color)}>
+                  <div className={cn("w-7 h-7 rounded-full border-2 border-card relative group cursor-pointer transition-transform hover:scale-110", collab.color)}>
                     {collab.img ? (
                       <img src={collab.img} className="w-full h-full rounded-full object-cover grayscale group-hover:grayscale-0 transition-all" alt={collab.name} />
                     ) : (
@@ -156,8 +161,21 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
           </Button>
         </div>
 
+        <div className="h-8 w-px bg-white/10 mx-2 hidden lg:block" />
+
         {!isMobile && (
           <div className="flex items-center gap-2">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 border border-white/5 rounded-lg text-muted-foreground hover:text-primary">
+                    <History className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="bg-black border-white/10 text-[9px] font-bold uppercase">History</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
             <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-green-500 hover:bg-green-500/10 transition-all group" onClick={onBuild}>
               <Play className="w-3.5 h-3.5 mr-2 group-hover:fill-green-500" /> Build
             </Button>
@@ -197,11 +215,11 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
               <Save className="w-3.5 h-3.5 mr-2 text-primary" /> Save Snapshot
             </DropdownMenuItem>
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2">
-              <History className="w-3.5 h-3.5 mr-2 text-primary" /> Version History
+              <Share2 className="w-3.5 h-3.5 mr-2 text-primary" /> Collaboration
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/5" />
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2">
-              <Settings className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Settings
+              <Settings className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> IDE Settings
             </DropdownMenuItem>
             <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2 text-red-500 hover:bg-red-500/10 hover:text-red-500">
               Sign Out
