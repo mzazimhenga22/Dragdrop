@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
+import { DataSource } from '@/app/editor/types';
 
 interface SidebarAIProps {
   activeTab?: 'forge' | 'chat';
@@ -25,13 +26,8 @@ interface SidebarAIProps {
   onGenerate: (customPrompt?: string, isClone?: boolean, intent?: 'create' | 'refine', imageBase64?: string, imagesBase64?: string[]) => void;
   logs: string[];
   chatHistory?: { role: 'user' | 'assistant', content: string }[];
+  dataSources?: DataSource[];
 }
-
-const DATA_SOURCES = [
-  { id: 'tmdb-trending', name: 'TMDB Trending', icon: <Database className="w-4 h-4 text-green-500" />, desc: 'Trending movies & shows' },
-  { id: 'mock-products', name: 'Product Catalog', icon: <ShoppingCart className="w-4 h-4 text-emerald-500" />, desc: 'E-commerce inventory API' },
-  { id: 'chat-messages', name: 'Chat Stream', icon: <MessageSquareMore className="w-4 h-4 text-sky-500" />, desc: 'Real-time message feed' },
-];
 
 const CLOUD_SERVICES = [
   { name: 'FirebaseFirestore', icon: <Database className="w-4 h-4 text-orange-500" />, desc: 'Realtime NoSQL' },
@@ -45,9 +41,10 @@ const PROJECT_ATOMS = [
   { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Styled Container Card' },
   { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography & labeling' },
   { name: 'Image', icon: <ImageIcon className="w-4 h-4" />, desc: 'Asset display' },
+  { name: 'BarChart', icon: <BarChart className="w-4 h-4" />, desc: 'Data Visualization' },
 ];
 
-export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [] }: SidebarAIProps) {
+export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [] }: SidebarAIProps) {
   const [imagesBase64, setImagesBase64] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -91,17 +88,17 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
               <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10 font-medium">
-                Drag <span className="text-sky-500 font-bold">Data Connectors</span> onto your device to link UI components to live logic.
+                Drag <span className="text-sky-500 font-bold">API Connectors</span> onto your device mockup to auto-generate data binding logic and Zod schemas.
               </p>
             </div>
 
-            {/* Data Connectors */}
+            {/* API Connectors System */}
             <div className="space-y-3">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Database className="w-3 h-3 text-sky-500" /> Data Connectors
+                <Database className="w-3 h-3 text-sky-500" /> API Connector System
               </label>
               <div className="grid grid-cols-1 gap-2">
-                {DATA_SOURCES.map(source => (
+                {dataSources.map(source => (
                   <div 
                     key={source.id}
                     draggable={true}
@@ -111,11 +108,11 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
                     className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-sky-500/[0.08] hover:border-sky-500/20 cursor-grab transition-all group"
                   >
                     <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-500 transition-colors">
-                      {source.icon}
+                      <Database className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold text-white/90 truncate">{source.name}</p>
-                      <p className="text-[8px] text-muted-foreground truncate">{source.desc}</p>
+                      <p className="text-[8px] text-muted-foreground truncate font-mono">{source.endpoint}</p>
                     </div>
                     <Link className="w-3 h-3 text-muted-foreground/20 group-hover:text-sky-500/40" />
                   </div>
@@ -183,9 +180,9 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </label>
               <div className="grid grid-cols-1 gap-2">
                 {[
-                  { id: 'ecommerce', label: 'E-commerce Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55.' },
-                  { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list, an active Chat screen with message bubbles, and user profiles.' },
-                  { id: 'auth', label: 'Auth Flow Suite', icon: <Lock className="w-4 h-4" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery.' },
+                  { id: 'ecommerce', label: 'E-commerce Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement Zod-validated API calls for product data.' },
+                  { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list, an active Chat screen with message bubbles, and user profiles. Wire up local mock state for messages.' },
+                  { id: 'auth', label: 'Auth Flow Suite', icon: <Lock className="w-4 h-4" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery. Use Firebase Auth patterns.' },
                 ].map(action => (
                   <button 
                     key={action.id}

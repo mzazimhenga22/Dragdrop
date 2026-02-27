@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 // Dynamically import Three.js scene to avoid hydration issues
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
@@ -191,6 +192,7 @@ function DualDeviceShowcase({ progress }: { progress: any }) {
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
@@ -232,7 +234,7 @@ export default function LandingPage() {
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
   return (
-    <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[1200vh] selection:bg-primary/30 overflow-x-hidden">
+    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", !isMobile && "h-[1200vh]")}>
       {/* Background Vignette */}
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
       

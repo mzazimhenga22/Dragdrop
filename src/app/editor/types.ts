@@ -12,11 +12,13 @@ export interface DataSource {
   name: string;
   type: 'tmdb' | 'mock' | 'api' | 'firebase';
   endpoint: string;
+  schema?: Record<string, string>; // Field name to type mapping
 }
 
 export interface DataBinding {
-  componentId: string;
+  fileId: string;
   sourceId: string;
+  mappings: Record<string, string>; // UI prop to JSON path mapping
 }
 
 export interface Asset {

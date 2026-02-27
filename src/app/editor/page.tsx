@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { VFile, DEVICE_PRESETS, ProjectTheme } from './types';
+import { VFile, DEVICE_PRESETS, ProjectTheme, DataSource, DataBinding } from './types';
 import { EditorHeader } from '@/components/editor/header';
 import { SidebarAI } from '@/components/editor/sidebar-ai';
 import { SidebarFiles } from '@/components/editor/sidebar-files';
@@ -19,7 +18,7 @@ import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Menu, Settings2, FolderOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -31,9 +30,16 @@ export default function EditorPage() {
   const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
-  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "READY..."]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "API CONNECTOR: Active", "DATA ENGINE: Ready..."]);
   const [showTerminal, setShowTerminal] = useState(false);
   
+  // Data Logic State
+  const [dataSources, setDataSources] = useState<DataSource[]>([
+    { id: 'tmdb-trending', name: 'TMDB Trending', type: 'api', endpoint: 'https://api.themoviedb.org/3/trending/all/day', schema: { title: 'string', backdrop_path: 'string', vote_average: 'number' } },
+    { id: 'mock-products', name: 'Product Catalog', type: 'mock', endpoint: '/api/mock/products', schema: { name: 'string', price: 'number', image: 'string' } },
+  ]);
+  const [bindings, setBindings] = useState<DataBinding[]>([]);
+
   // Project State
   const [files, setFiles] = useState<VFile[]>([
     { 
@@ -53,7 +59,8 @@ export default function EditorPage() {
           "@react-navigation/native": "^7.0.0",
           "@react-navigation/stack": "^7.0.0",
           "react-native-gesture-handler": "*",
-          "lucide-react-native": "*"
+          "lucide-react-native": "*",
+          "zod": "^3.22.0"
         }
       }, null, 2) 
     },
@@ -128,13 +135,15 @@ const styles = StyleSheet.create({
         setFiles(data.files);
         setProjectName(data.projectName);
         setTheme(data.theme);
+        if (data.dataSources) setDataSources(data.dataSources);
+        if (data.bindings) setBindings(data.bindings);
       } catch (e) {}
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('forge-project-v3', JSON.stringify({ files, projectName, theme }));
-  }, [files, projectName, theme]);
+    localStorage.setItem('forge-project-v3', JSON.stringify({ files, projectName, theme, dataSources, bindings }));
+  }, [files, projectName, theme, dataSources, bindings]);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
@@ -171,7 +180,6 @@ const styles = StyleSheet.create({
           content: f.content,
           type: f.path.includes('/screens/') ? 'screen' : f.path.endsWith('.json') ? 'json' : 'logic'
         }));
-        // Ensure App.tsx is the preview target after creation
         const root = nextFiles.find(f => f.path === 'App.tsx');
         if (root) setPreviewFileId(root.id);
       } else {
@@ -197,8 +205,6 @@ const styles = StyleSheet.create({
   };
 
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
-  
-  // Preview logic: Priority 1: previewFileId, Priority 2: App.tsx, Priority 3: first file
   const previewFile = useMemo(() => {
     return files.find(f => f.id === previewFileId) || 
            files.find(f => f.path === 'App.tsx' || f.name === 'App.tsx') || 
@@ -238,6 +244,7 @@ const styles = StyleSheet.create({
             chatHistory={chatHistory}
             githubUrl=""
             setGithubUrl={() => {}}
+            dataSources={dataSources}
           />
         )}
         {sidebarTab === 'files' && (
@@ -316,7 +323,7 @@ const styles = StyleSheet.create({
                   <SheetTitle>Inspector</SheetTitle>
                   <SheetDescription>Edit properties and styles for the selected component.</SheetDescription>
                 </SheetHeader>
-                <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
+                <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} dataSources={dataSources} />
               </SheetContent>
             </Sheet>
           </div>
@@ -348,7 +355,10 @@ const styles = StyleSheet.create({
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
                   if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
-                  if (source) handleGenerate(`Connect ${source} live data to this layout.`, false, 'refine');
+                  if (source) {
+                    const src = dataSources.find(s => s.id === source);
+                    handleGenerate(`Architect a full data binding for the ${src?.name} connector. Implement a Zod schema for its response, a custom hook for fetching data from ${src?.endpoint}, and map the results to a high-fidelity list component on this screen.`, false, 'refine');
+                  }
                 }} 
               />
             )}
@@ -370,7 +380,7 @@ const styles = StyleSheet.create({
         {/* Right Sidebar (Desktop only) */}
         {!isMobile && (
           <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
-            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
+            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} dataSources={dataSources} />
           </aside>
         )}
       </div>
