@@ -42,6 +42,7 @@ import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { EditorMockup } from '@/components/landing/editor-mockup';
 import { DualDeviceShowcase } from '@/components/landing/dual-device-showcase';
+import { PricingSection } from '@/components/landing/pricing-section';
 
 // Dynamically import Three.js scenes
 const Forge3DScene = dynamic(() => import('@/components/forge-3d-scene'), { 
@@ -174,7 +175,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1200vh]")}>
+    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1400vh]")}>
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.6)_100%)]" />
       
       {/* SEAMLESS NAVIGATION */}
@@ -188,10 +189,7 @@ export default function LandingPage() {
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
           <Link href="#workflow" className="hover:text-primary transition-colors">Workflow</Link>
           <Link href="#stack" className="hover:text-primary transition-colors">Native Stack</Link>
-          <div className="flex items-center gap-2 text-primary/80">
-            <Sparkles className="w-3 h-3" />
-            <span className="tracking-widest">Gemini 2.5 Flash</span>
-          </div>
+          <Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
         </div>
         <div className="flex items-center gap-4">
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 rounded-full shadow-2xl shadow-primary/20 h-11">
@@ -327,7 +325,7 @@ export default function LandingPage() {
       </section>
 
       {/* WORKFLOW STORY CHAPTER */}
-      <section id="workflow" ref={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
+      <section id="workflow" workflowRef={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(213,74,247,0.05),transparent_70%)] pointer-events-none" />
         
         <div className="max-w-7xl mx-auto">
@@ -557,7 +555,7 @@ export default function LandingPage() {
       </section>
 
       {/* NATIVE BRIDGE STORY CHAPTER (THE CONVERGENCE) */}
-      <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+      <section id="stack" stackRef={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#020202] to-transparent z-10" />
         <motion.div 
           style={{ opacity: bridgeFlowOpacity }}
@@ -662,7 +660,7 @@ export default function LandingPage() {
       </section>
 
       {/* CLOUD STORY CHAPTER */}
-      <section ref={cloudRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+      <section cloudRef={cloudRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <CloudNeuralScene scrollProgress={cloudSmooth} />
 
         <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10">
@@ -709,6 +707,9 @@ export default function LandingPage() {
            </div>
         </div>
       </section>
+
+      {/* PRICING STORY CHAPTER */}
+      <PricingSection />
 
       {/* FINAL STORY CHAPTER (THE CTA) */}
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
