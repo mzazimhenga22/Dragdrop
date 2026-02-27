@@ -101,7 +101,7 @@ function ForgeCore({ scrollProgress }: { scrollProgress: MotionValue<number> }) 
         </group>
       </Float>
 
-      {/* Orbital Rings - Unchanged as requested */}
+      {/* Orbital Rings */}
       <mesh ref={ring1Ref} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.5, 0.02, 16, 100]} />
         <meshStandardMaterial color="#D54AF7" emissive="#D54AF7" emissiveIntensity={2} transparent opacity={0.5} />
