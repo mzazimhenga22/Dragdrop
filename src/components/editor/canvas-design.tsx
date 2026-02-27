@@ -1,7 +1,7 @@
 
 "use client";
 
-import { VFile, DevicePreset } from '@/app/editor/types';
+import { VFile, DevicePreset, ProjectTheme } from '@/app/editor/types';
 import { cn } from '@/lib/utils';
 import { Cpu, Sparkles, Smartphone, Activity, Signal, Wifi, Battery, Plus, Monitor, Layers, Ruler, Box, ArrowLeft, Search as SearchIcon, Bell } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
@@ -16,9 +16,10 @@ interface CanvasDesignProps {
   onDrop: (e: React.DragEvent, spatialHint?: string) => void;
   onSelectComponent?: (name: string) => void;
   onError?: (error: string) => void;
+  theme: ProjectTheme;
 }
 
-export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevice, zoom, onDrop, onSelectComponent, onError }: CanvasDesignProps) {
+export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevice, zoom, onDrop, onSelectComponent, onError, theme }: CanvasDesignProps) {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [previewMode, setPreviewMode] = useState<'design' | 'web' | 'android'>('web');
 
@@ -47,7 +48,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
     e.preventDefault();
     setIsDraggingOver(false);
     
-    // Calculate spatial hint
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
@@ -69,24 +69,9 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
       onDragLeave={() => setIsDraggingOver(false)}
       onDrop={handleDrop}
     >
-      <div className="absolute top-8 left-8 flex flex-col gap-2 z-[150]">
-        <button 
-          onClick={() => setPreviewMode(prev => prev === 'android' ? 'web' : 'android')}
-          className={cn("p-2.5 rounded-xl border transition-all shadow-xl group relative", previewMode === 'android' ? "bg-green-500 text-white border-green-500" : "bg-black/60 text-muted-foreground border-white/10 backdrop-blur-md")}
-        >
-          <Smartphone className={cn("w-4 h-4", previewMode === 'android' && "animate-pulse")} />
-        </button>
-        <button 
-          onClick={() => setPreviewMode(prev => prev === 'web' ? 'design' : 'web')}
-          className={cn("p-2.5 rounded-xl border transition-all shadow-xl group relative", previewMode === 'web' ? "bg-primary text-white border-primary" : "bg-black/60 text-muted-foreground border-white/10 backdrop-blur-md")}
-        >
-          <Activity className="w-4 h-4" />
-        </button>
-      </div>
-
       <div 
         className={cn(
-          "bg-white shadow-[0_0_100px_rgba(0,0,0,0.8)] transition-all duration-500 border-[14px] border-[#1a1a1a] relative overflow-hidden flex flex-col group will-change-transform transform-gpu",
+          "transition-all duration-500 border-[14px] border-[#1a1a1a] relative overflow-hidden flex flex-col group will-change-transform transform-gpu shadow-[0_0_100px_rgba(0,0,0,0.8)]",
           isGenerating && "opacity-50 grayscale scale-[0.98]",
           isDraggingOver && "border-primary/50"
         )}
@@ -95,15 +80,17 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
           minHeight: currentDevice.height,
           borderRadius: currentDevice.cornerRadius,
           transform: `scale(${zoom})`,
-          transformOrigin: 'top center'
+          transformOrigin: 'top center',
+          backgroundColor: theme.background
         }}
       >
+        {/* Status Bar Overlays */}
         <div className="absolute top-0 left-0 right-0 h-10 z-[120] flex items-center justify-between px-8 pointer-events-none opacity-60">
-           <span className="text-[10px] font-bold text-black">9:41</span>
+           <span className={cn("text-[10px] font-bold", theme.background === '#ffffff' ? 'text-black' : 'text-white')}>9:41</span>
            <div className="flex items-center gap-1.5">
-              <Signal className="w-3 h-3 text-black" />
-              <Wifi className="w-3 h-3 text-black" />
-              <Battery className="w-3 h-3 text-black rotate-90" />
+              <Signal className={cn("w-3 h-3", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
+              <Wifi className={cn("w-3 h-3", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
+              <Battery className={cn("w-3 h-3 rotate-90", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
            </div>
         </div>
 
@@ -118,7 +105,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
           </div>
         )}
         
-        <div className="relative w-full h-full flex flex-col bg-white overflow-hidden transform-gpu pointer-events-auto">
+        <div className="relative w-full h-full flex flex-col overflow-hidden transform-gpu pointer-events-auto" style={{ backgroundColor: theme.background }}>
           {isGenerating ? (
             <div className="flex-1 flex flex-col items-center justify-center space-y-8 p-12 text-center bg-black">
               <Cpu className="w-24 h-24 text-primary animate-spin relative z-10" />
@@ -132,10 +119,8 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
               {renderableFile ? (
                 previewMode === 'web' ? (
                   <LiveRenderer code={renderableFile.content} files={files} onError={onError} />
-                ) : previewMode === 'android' ? (
-                  <iframe src={snackUrl!} className="w-full h-full border-0" />
                 ) : (
-                  <div className="p-8"><p className="text-black">Design Mode</p></div>
+                  <iframe src={snackUrl!} className="w-full h-full border-0" />
                 )
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-12 gap-4 bg-black">

@@ -22,9 +22,6 @@ import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Settings2, FolderOpen, Sparkles, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 const ATOM_SNIPPETS: Record<string, string> = {
   'Header': `<View style={{ height: 80, width: '100%', backgroundColor: '#000', borderBottomWidth: 1, borderBottomColor: '#333', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
@@ -46,10 +43,9 @@ export default function EditorPage() {
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
   const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "READY: Metro Bundler listening on port 8081", "SYNC: Project scaffold initialized."]);
   const [showTerminal, setShowTerminal] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   
   const [dataSources, setDataSources] = useState<DataSource[]>([
-    { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
+    { id: 'api-1', name: 'Netflix Catalog', type: 'api', endpoint: 'https://api.example.com/movies', schema: { title: 'string', rating: 'number', image: 'string' } },
   ]);
 
   const BLANK_EXPO_FILES: VFile[] = [
@@ -82,13 +78,15 @@ export default function EditorPage() {
       path: 'App.tsx', 
       type: 'screen', 
       content: `import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <SafeAreaView style={styles.content}>
+        <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
+      </SafeAreaView>
+      <StatusBar style="light" />
     </View>
   );
 }
@@ -96,13 +94,16 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#000000',
+  },
+  content: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 16,
-    color: '#fff',
+    color: '#ffffff',
     textAlign: 'center',
     paddingHorizontal: 20,
   }
@@ -156,12 +157,16 @@ const styles = StyleSheet.create({
     toast({ title: "Redo", description: "Restored future state." });
   }, [redoStack, files, toast]);
 
-  // Keyboard Shortcuts for Undo/Redo
+  // Keyboard Shortcuts for Undo/Redo & Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
         if (e.shiftKey) handleRedo();
         else handleUndo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -272,70 +277,6 @@ const styles = StyleSheet.create({
     }
   };
 
-  const handleLoadTemplate = async (templateId: string) => {
-    saveToHistory();
-    setIsGenerating(true);
-    addLog(`FORGE: Architecting ${templateId} template...`);
-    
-    let templatePrompt = "";
-    if (templateId === 'auth') {
-      templatePrompt = "Create a high-fidelity Auth Flow template with a Login screen, a Signup screen (Google/FB/Github options), and a modern Home dashboard navigation. Use Expo SDK 55 standards.";
-    } else if (templateId === 'social') {
-      templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
-    } else if (templateId === 'hr') {
-      templatePrompt = `Create a high-fidelity Internal Employee Portal (HR) with EXACTLY the following visual architecture:
-1. Hero Section: Uses a professional desk/office background image (https://picsum.photos/seed/hr/800/600). Overlaid is a white card with a cloud-plus icon, company name "Company Name" in bold blue, and subtitle "Internal Employee Portal".
-2. Content: A section titled "HR & Recruitment" in bold dark blue.
-3. Action Cards: Two large, high-fidelity white cards with shadows. One for 'Employee Referral' with a user-plus icon, and one for 'Leave Request' with a plane/travel icon. 
-4. Navigation: A professional bottom tab bar with "HR & Recruitment" and "Employee Rotation" icons.
-5. Header: A clean top bar with a menu icon on the left and a "Login" action on the right. 
-Use a clean, professional aesthetic with deep blue accents and plenty of whitespace. Ensure App.tsx handles the navigation shell.`;
-    } else if (templateId === 'store') {
-      templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
-    } else if (templateId === 'admin') {
-      templatePrompt = "Create a professional Admin Dashboard with sales analytics charts, order tables, and user management screens.";
-    } else if (templateId === 'onboarding') {
-      templatePrompt = "Create a cinematic Onboarding experience with step-by-step walkthrough screens and high-fidelity mock data.";
-    } else {
-      setFiles(BLANK_EXPO_FILES);
-      setProjectName("New Mobile Project");
-      setActiveFileId('app-tsx');
-      setPreviewFileId('app-tsx');
-      setOpenEditors(['app-tsx']);
-      setIsGenerating(false);
-      return;
-    }
-
-    try {
-      const result = await projectArchitect({ 
-        prompt: templatePrompt,
-        currentFiles: [], 
-        intent: 'create'
-      });
-      
-      const formattedFiles = await Promise.all(result.files.map(async f => ({
-        id: Math.random().toString(36).substr(2, 9),
-        name: f.path.split('/').pop() || f.path,
-        path: f.path,
-        content: (f.path.endsWith('.json') || f.path.endsWith('.js')) ? f.content : await formatCode(f.content),
-        type: f.path.includes('/screens/') ? 'screen' : (f.path.endsWith('.json') ? 'json' : (f.path.endsWith('.js') ? 'config' : 'logic'))
-      } as VFile)));
-
-      setFiles(formattedFiles);
-      setProjectName(result.projectName);
-      const rootId = formattedFiles.find(f => f.path === 'App.tsx')?.id || formattedFiles[0].id;
-      setPreviewFileId(rootId);
-      setActiveFileId(rootId);
-      setOpenEditors([rootId]);
-      addLog("FORGE: Template Synthesized.");
-    } catch (err: any) {
-      addLog(`ERROR: ${err.message}`);
-      toast({ variant: 'destructive', title: "Template Error", description: err.message });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
   const activeFile = useMemo(() => files.find(f => f.id === activeFileId), [files, activeFileId]);
   const previewFile = useMemo(() => {
     return files.find(f => f.id === previewFileId) || 
@@ -347,84 +288,6 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
     const d = DEVICE_PRESETS.find(d => d.id === selectedDeviceId) || DEVICE_PRESETS[0];
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
-
-  const renderSidebarContent = () => {
-    switch (activeActivity) {
-      case 'explorer':
-        return (
-          <SidebarFiles 
-            files={files} 
-            activeFileId={activeFileId} 
-            setActiveFileId={handleFileSelect} 
-            previewFileId={previewFileId}
-            setPreviewFileId={setPreviewFileId}
-            openEditors={openEditors}
-            setOpenEditors={setOpenEditors}
-            onDeleteFile={(id) => {
-              saveToHistory();
-              setFiles(prev => prev.filter(f => f.id !== id));
-            }}
-          />
-        );
-      case 'search':
-        return (
-          <div className="p-4 space-y-4">
-            <h3 className="text-[10px] font-black uppercase tracking-widest opacity-40 px-2">Global Search</h3>
-            <div className="relative px-2">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-              <input 
-                placeholder="Search across project..."
-                className="w-full bg-white/5 border border-white/5 rounded-md h-8 pl-8 pr-2 text-[11px] outline-none focus:border-primary/50"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
-        );
-      case 'forge':
-      case 'chat':
-        return (
-          <SidebarAI 
-            activeTab={activeActivity === 'forge' ? 'forge' : 'chat'}
-            prompt={prompt} setPrompt={setPrompt}
-            isGenerating={isGenerating} 
-            onGenerate={handleGenerate}
-            logs={forgeLogs}
-            chatHistory={chatHistory}
-            dataSources={dataSources}
-            onAddDataSource={(ds) => {
-              saveToHistory();
-              setDataSources(prev => [...prev, ds]);
-            }}
-          />
-        );
-      case 'theme':
-        return (
-          <SidebarTheme 
-            theme={theme} 
-            setTheme={setTheme} 
-            onApply={() => handleGenerate(`Apply updated theme styles across all components. Specifically ensure the global background color is synced to ${theme.background} in the main container styles.`, false, 'refine')}
-            onQuickForge={(instruction) => handleGenerate(instruction, false, 'refine')}
-          />
-        );
-      case 'templates':
-        return (
-          <SidebarTemplates 
-            onSelectTemplate={handleLoadTemplate}
-            isGenerating={isGenerating}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
-  const handleEmulatorError = useCallback((err: string) => {
-    setTerminalLogs(prev => {
-      if (prev[prev.length - 1] === `METRO ERROR: ${err}`) return prev;
-      return [...prev, `METRO ERROR: ${err}`];
-    });
-  }, []);
 
   return (
     <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body selection:bg-primary/30">
@@ -445,17 +308,6 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
           setShowTerminal(true);
           setTerminalLogs(prev => [...prev, "Checking Expo SDK 55 dependencies...", "Bundling Metro Javascript...", "READY: Build complete."]);
         }}
-        onNewProject={() => {
-          if (confirm("Reset current project? This will wipe your virtual file system.")) {
-            saveToHistory();
-            setFiles(BLANK_EXPO_FILES);
-            setProjectName("New Mobile Project");
-            setActiveFileId('app-tsx');
-            setPreviewFileId('app-tsx');
-            setOpenEditors(['app-tsx']);
-          }
-        }}
-        onSelectTemplate={() => setActiveActivity('templates')}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
@@ -463,7 +315,10 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
           <div className="flex border-r shrink-0">
             <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
             <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
-              {renderSidebarContent()}
+              {activeActivity === 'explorer' && <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={handleFileSelect} previewFileId={previewFileId} setPreviewFileId={setPreviewFileId} openEditors={openEditors} setOpenEditors={setOpenEditors} />}
+              {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
+              {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} />}
+              {activeActivity === 'templates' && <SidebarTemplates onSelectTemplate={(id) => handleGenerate(`Synthesize ${id} template logic.`, false, 'create')} isGenerating={isGenerating} />}
             </aside>
           </div>
         )}
@@ -484,7 +339,7 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
                 currentDevice={currentDevice} 
                 zoom={zoom} 
                 onDrop={handleDrop}
-                onError={handleEmulatorError}
+                theme={theme}
               />
             )}
             {viewTab === 'code' && (
