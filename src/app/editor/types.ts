@@ -10,7 +10,7 @@ export interface VFile {
 export interface DataSource {
   id: string;
   name: string;
-  type: 'tmdb' | 'mock' | 'api';
+  type: 'tmdb' | 'mock' | 'api' | 'firebase';
   endpoint: string;
 }
 
