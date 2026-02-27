@@ -18,6 +18,7 @@ interface LiveRendererProps {
   code: string;
   files?: VFile[];
   onError?: (error: string) => void;
+  onElementClick?: (name: string, rect: DOMRect) => void;
 }
 
 const createResilientModule = (name: string): any => {
@@ -130,7 +131,7 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        const activeScreen: any = childrenArray.find((child: any) => child?.props?.name === currentRoute) || childrenArray[0];
+        const activeScreen: any = childrenArray.find((child: any) => (child as any)?.props?.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
@@ -148,12 +149,12 @@ const STUBS: Record<string, any> = {
   })
 };
 
-export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
+export function LiveRenderer({ code, files = [], onError, onElementClick }: LiveRendererProps) {
   const [RenderedComponent, setRenderedComponent] = useState<React.ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [externalModules, setExternalModules] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const renderContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!code) return;
@@ -201,8 +202,26 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
     }
   };
 
+  const handleGlobalClick = (e: React.MouseEvent) => {
+    if (!onElementClick) return;
+    
+    // Find the target element and its nearest "significant" RNW container
+    let target = e.target as HTMLElement;
+    let name = "Element";
+
+    if (target.innerText) {
+      name = "Text";
+    } else if (target.tagName === 'IMG') {
+      name = "Image";
+    } else {
+      name = "View";
+    }
+
+    onElementClick(name, target.getBoundingClientRect());
+  };
+
   if (error) return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full" style={{ backgroundColor: 'transparent' }}>
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full" style={{ backgroundColor: '#fff' }}>
       <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
       <h3 className="text-xs font-black uppercase text-red-500 tracking-widest">Runtime Error</h3>
       <pre className="mt-6 p-4 bg-black/60 rounded-xl text-[10px] font-mono text-red-400 text-left overflow-auto max-w-full border border-red-500/20 shadow-2xl">{error}</pre>
@@ -212,10 +231,15 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   if (isLoading) return null;
 
   return (
-    <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative" style={{ backgroundColor: 'transparent' }}>
+    <div 
+      ref={renderContainerRef}
+      className="flex-1 w-full h-full overflow-hidden flex flex-col relative" 
+      style={{ backgroundColor: 'transparent' }}
+      onClick={handleGlobalClick}
+    >
       <NavigationProvider>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', width: '100%' }}>
-          <RenderedComponent />
+          {RenderedComponent && <RenderedComponent />}
         </div>
       </NavigationProvider>
     </div>

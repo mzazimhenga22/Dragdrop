@@ -31,7 +31,7 @@ const ATOM_SNIPPETS: Record<string, string> = {
   'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
   'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
   'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
-  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</olumn>`,
+  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
 };
 
 export default function EditorPage() {
@@ -87,7 +87,7 @@ export default function App() {
       <SafeAreaView style={styles.content}>
         <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
       </SafeAreaView>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
     </View>
   );
 }
@@ -95,7 +95,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#ffffff',
   },
   content: {
     flex: 1,
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 16,
-    color: '#ffffff',
+    color: '#000000',
     textAlign: 'center',
     paddingHorizontal: 20,
   }
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
             <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
             <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
               {activeActivity === 'explorer' && <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={handleFileSelect} previewFileId={previewFileId} setPreviewFileId={setPreviewFileId} openEditors={openEditors} setOpenEditors={setOpenEditors} />}
-              {activeActivity === 'schematic' && <SidebarSchematic activeFile={activeFile} onSelectComponent={(name) => handleGenerate(`Select and focus the ${name} component in the active screen for property editing.`, false, 'refine')} />}
+              {activeActivity === 'schematic' && <SidebarSchematic activeFile={activeFile} onSelectComponent={(name) => setActiveActivity('explorer')} />}
               {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
               {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} />}
               {activeActivity === 'templates' && <SidebarTemplates onSelectTemplate={(id) => handleGenerate(`Synthesize ${id} template logic.`, false, 'create')} isGenerating={isGenerating} />}
@@ -341,6 +341,11 @@ const styles = StyleSheet.create({
                 currentDevice={currentDevice} 
                 zoom={zoom} 
                 onDrop={handleDrop}
+                onSelectComponent={(name) => {
+                  // Element selected, we could trigger UI refinement here
+                }}
+                onRefine={(instruction) => handleGenerate(instruction, false, 'refine')}
+                onDelete={() => handleGenerate("Remove the selected component and its associated styles from the active screen. Ensure the layout remains valid.", false, 'refine')}
                 theme={theme}
               />
             )}

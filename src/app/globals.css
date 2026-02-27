@@ -64,11 +64,13 @@
     linear-gradient(to bottom, hsl(var(--border) / 0.1) 1px, transparent 1px);
 }
 
-.selected-element {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: -2px;
+.selected-element-outline {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid hsl(var(--primary));
   box-shadow: 0 0 0 4px hsl(var(--primary) / 0.1);
-  z-index: 10;
+  z-index: 1000;
+  transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .hover-element:hover {
