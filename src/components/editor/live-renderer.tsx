@@ -52,36 +52,55 @@ interface LiveRendererProps {
   onError?: (error: string) => void;
 }
 
+/**
+ * Creates a React 19 compatible resilient stub for missing modules.
+ * Explicitly blocks legacy context properties to avoid React 19 warnings.
+ */
 const createResilientModule = (name: string): any => {
-  const StubComponent = (props: any) => {
+  const Component = (props: any) => {
     return React.createElement('div', {
       style: {
-        padding: '8px',
+        padding: '4px 8px',
         border: '1px dashed rgba(255,255,255,0.1)',
-        fontSize: '8px',
-        color: 'rgba(255,255,255,0.3)',
+        fontSize: '9px',
+        color: 'rgba(255,255,255,0.4)',
         textTransform: 'uppercase',
-        borderRadius: '4px',
-        margin: '2px'
+        borderRadius: '6px',
+        margin: '2px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255,255,255,0.02)',
+        fontFamily: 'monospace'
       }
-    }, `${name} (Stub)`);
+    }, name.split('.').pop() || name);
   };
 
-  Object.assign(StubComponent, {
-    displayName: `Resilient(${name})`,
-    __esModule: true,
-    default: StubComponent
-  });
+  Component.displayName = `Resilient(${name})`;
 
-  const proxy: any = new Proxy(StubComponent, {
-    get: (t: any, p) => {
-      if (p in t) return t[p];
-      if (typeof p === 'symbol') return undefined;
-      if (['$$typeof', 'prototype', 'displayName', 'defaultProps', '__esModule'].includes(p)) return t[p];
-      if (p === 'then') return undefined;
-      return createResilientModule(`${name}.${p}`);
+  // Proxy to handle nested property access (e.g. Ionicons.name)
+  // and handle React's internal component type checks
+  const proxy: any = new Proxy(Component, {
+    get: (target: any, prop: string | symbol) => {
+      // Standard React/JS properties
+      if (prop === '$$typeof') return target[prop];
+      if (prop === 'prototype') return target[prop];
+      if (prop === 'displayName') return target[prop];
+      if (prop === '__esModule') return true;
+      if (prop === 'default') return target;
+      
+      // Explicitly block legacy React property lookups that trigger warnings/errors
+      if (prop === 'contextTypes' || prop === 'childContextTypes' || prop === 'getDerivedStateFromProps' || prop === 'contextType') {
+        return undefined;
+      }
+
+      if (typeof prop === 'symbol') return undefined;
+      if (prop === 'then') return undefined; // Avoid promise-like behavior
+
+      // For any other access, return a nested resilient module
+      return createResilientModule(`${name}.${String(prop)}`);
     },
-    apply: () => StubComponent
+    // If called as a function, return the component
+    apply: () => Component
   });
 
   return proxy;
@@ -151,7 +170,7 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        const activeScreen: any = childrenArray.find((child: any) => child.props.name === currentRoute) || childrenArray[0];
+        const activeScreen: any = childrenArray.find((child: any) => (child as any).props.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
@@ -178,7 +197,7 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        const activeScreen: any = childrenArray.find((child: any) => child.props.name === currentRoute) || childrenArray[0];
+        const activeScreen: any = childrenArray.find((child: any) => (child as any).props.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
@@ -199,7 +218,10 @@ const STUBS: Record<string, any> = {
         return children || null;
       },
     }),
-  }
+  },
+  '@expo/vector-icons': new Proxy({}, {
+    get: (t, p) => createResilientModule(`@expo/vector-icons.${String(p)}`)
+  })
 };
 
 export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
@@ -237,7 +259,13 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
       const newModules: Record<string, any> = { ...externalModules };
       
       await Promise.all(deps.map(async (dep) => {
-        if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', '@react-navigation/bottom-tabs', 'lucide-react-native'].includes(dep)) return;
+        const BUILT_INS = [
+          'react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 
+          'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 
+          '@react-navigation/bottom-tabs', 'lucide-react-native', '@expo/vector-icons'
+        ];
+        if (BUILT_INS.includes(dep)) return;
+        
         if (!newModules[dep]) {
           try {
             const mod = await import(`https://esm.sh/${dep}?external=react,react-native-web`);
@@ -254,7 +282,7 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
         if (moduleName === 'react-native-safe-area-context') return {
           SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
-          SafeAreaView: RNW.View,
+          SafeAreaView: ({ children, style }: any) => <div style={{ flex: 1, ...style }}>{children}</div>,
           useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
         };
         if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
@@ -293,7 +321,9 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
              ClipboardList, TrendingUp, BarChart4, MessageCircle, UserPlus, 
              MessageSquare, Share2, MoreHorizontal
            };
-           return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
+           return new Proxy(baseIcons, { 
+             get: (t, p) => (p in t ? t[p as string] : Circle) 
+           });
         }
 
         if (newModules[moduleName]) return newModules[moduleName];
