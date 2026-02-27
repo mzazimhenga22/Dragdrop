@@ -108,7 +108,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+      <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
       <StatusBar style="auto" />
     </View>
   );
@@ -121,6 +121,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  text: {
+    fontSize: 16,
+    color: '#000',
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  }
 });` 
     }
   ];
@@ -235,7 +241,13 @@ const styles = StyleSheet.create({
     } else if (templateId === 'social') {
       templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
     } else if (templateId === 'hr') {
-      templatePrompt = "Create a high-fidelity Internal Employee Portal (HR) with a Hero section showing company name, action cards for 'Employee Referral' and 'Leave Request', and a bottom tab bar for 'HR & Recruitment' and 'Employee Rotation'. Use a clean, professional aesthetic.";
+      templatePrompt = `Create a high-fidelity Internal Employee Portal (HR) with EXACTLY the following visual architecture:
+1. Hero Section: Uses a professional desk/office background image (https://picsum.photos/seed/hr/800/600). Overlaid is a white card with a cloud-plus icon, company name "Company Name" in bold blue, and subtitle "Internal Employee Portal".
+2. Content: A section titled "HR & Recruitment" in bold dark blue.
+3. Action Cards: Two large, high-fidelity white cards with shadows. One for 'Employee Referral' with a user-plus icon, and one for 'Leave Request' with a plane/travel icon. 
+4. Navigation: A professional bottom tab bar with "HR & Recruitment" and "Employee Rotation" icons.
+5. Header: A clean top bar with a menu icon on the left and a "Login" action on the right. 
+Use a clean, professional aesthetic with deep blue accents and plenty of whitespace. Ensure App.tsx handles the navigation shell.`;
     } else if (templateId === 'store') {
       templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
     } else if (templateId === 'admin') {
@@ -269,7 +281,10 @@ const styles = StyleSheet.create({
 
       setFiles(formattedFiles);
       setProjectName(result.projectName);
-      setPreviewFileId(formattedFiles.find(f => f.path === 'App.tsx')?.id || formattedFiles[0].id);
+      const rootId = formattedFiles.find(f => f.path === 'App.tsx')?.id || formattedFiles[0].id;
+      setPreviewFileId(rootId);
+      setActiveFileId(rootId);
+      setOpenEditors([rootId]);
       addLog("FORGE: Template Synthesized.");
     } catch (err: any) {
       addLog(`ERROR: ${err.message}`);

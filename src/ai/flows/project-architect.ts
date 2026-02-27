@@ -51,6 +51,7 @@ STRICT CODE STANDARDS (CRITICAL):
 3. **StyleSheet.create**: Always use 'const styles = StyleSheet.create({ ... });' at the VERY BOTTOM of the file.
 4. **CONSTANTS**: If you use 'Colors' or 'Layout', you MUST ensure 'src/constants/Colors.ts' exists or define them inline.
 5. **Formatting**: Use 2-space indentation and vertical spacing between components.
+6. **ENTRY POINT**: Ensure 'App.tsx' is generated as the root entry point that renders the main navigation or dashboard.
 
 USER PROMPT: {{{prompt}}}
 INTENT: {{{intent}}}
@@ -66,7 +67,7 @@ CURRENT PROJECT STATE:
 ERROR RESOLUTION:
 If the user is fixing a "Metro Error" or "Unexpected token", scan the code for hallucinated tags like <styleSheet.create> and REMOVE THEM. Replace them with standard 'const styles = StyleSheet.create({...})' calls.
 
-Return a 100% complete JSON object.`,
+Return a 100% complete JSON object with all necessary files to make the app work.`
 });
 
 export async function projectArchitect(input: z.infer<typeof ProjectArchitectInputSchema>) {
