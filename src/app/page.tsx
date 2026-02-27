@@ -66,11 +66,17 @@ export default function LandingPage() {
   const promptRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const cloudRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
+  });
+
+  const { scrollYProgress: marqueeProgress } = useScroll({
+    target: marqueeRef,
+    offset: ["start end", "end start"]
   });
 
   const { scrollYProgress: workflowProgress } = useScroll({
@@ -113,6 +119,7 @@ export default function LandingPage() {
   const backgroundGlow = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, hsla(var(--primary) / 0.15), transparent 80%)`;
 
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+  const marqueeSmooth = useSpring(marqueeProgress, { stiffness: 100, damping: 30 });
   const workflowSmooth = useSpring(workflowProgress, { stiffness: 100, damping: 30 });
   const editorSmooth = useSpring(editorProgress, { stiffness: 100, damping: 30 });
   const stackSmooth = useSpring(stackProgress, { stiffness: 100, damping: 30 });
@@ -125,6 +132,10 @@ export default function LandingPage() {
   
   const deviceShowcaseOpacity = useTransform(smoothProgress, [0.15, 0.3, 0.5, 0.6], [0, 1, 1, 0]);
   const deviceShowcaseScale = useTransform(smoothProgress, [0.15, 0.3], [0.8, 1]);
+
+  const marqueeScale = useTransform(marqueeSmooth, [0, 0.3], [0.8, 1]);
+  const marqueeRotateX = useTransform(marqueeSmooth, [0, 0.3], [15, 0]);
+  const marqueeOpacity = useTransform(marqueeSmooth, [0, 0.2], [0, 1]);
 
   const codeScale = useTransform(workflowSmooth, [0.1, 0.4], [0.8, 1]);
   const codeOpacity = useTransform(workflowSmooth, [0.1, 0.2], [0, 1]);
@@ -145,6 +156,17 @@ export default function LandingPage() {
   const bridgeFlowOpacity = useTransform(stackSmooth, [0.4, 0.6], [0, 1]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
+
+  const stackItems = [
+    { name: 'Expo', icon: <Smartphone /> },
+    { name: 'Firebase', icon: <Database /> },
+    { name: 'React Native', icon: <Code2 /> },
+    { name: 'Kotlin', icon: <Terminal /> },
+    { name: 'Swift', icon: <Zap /> },
+    { name: 'Gemini', icon: <Sparkles /> },
+    { name: 'Github', icon: <Github /> },
+    { name: 'Cloud', icon: <Cloud /> },
+  ];
 
   return (
     <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1200vh]")}>
@@ -265,44 +287,34 @@ export default function LandingPage() {
         </motion.div>
       </div>
 
-      {/* MARQUEE SECTION */}
-      <section className="relative z-[60] py-20 bg-black overflow-hidden border-y border-white/5">
-        <div className="flex whitespace-nowrap animate-marquee gap-20 items-center">
-          {[
-            { name: 'Expo', icon: <Smartphone /> },
-            { name: 'Firebase', icon: <Database /> },
-            { name: 'React Native', icon: <Code2 /> },
-            { name: 'Kotlin', icon: <Terminal /> },
-            { name: 'Swift', icon: <Zap /> },
-            { name: 'Gemini', icon: <Sparkles /> },
-            { name: 'Github', icon: <Github /> },
-            { name: 'Cloud', icon: <Cloud /> },
-          ].map((item, i) => (
-            <div key={i} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
-              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors text-white">
-                {item.icon}
-              </div>
-              <span className="text-2xl font-black tracking-tighter uppercase text-white">{item.name}</span>
-            </div>
-          ))}
-          {[
-            { name: 'Expo', icon: <Smartphone /> },
-            { name: 'Firebase', icon: <Database /> },
-            { name: 'React Native', icon: <Code2 /> },
-            { name: 'Kotlin', icon: <Terminal /> },
-            { name: 'Swift', icon: <Zap /> },
-            { name: 'Gemini', icon: <Sparkles /> },
-            { name: 'Github', icon: <Github /> },
-            { name: 'Cloud', icon: <Cloud /> },
-          ].map((item, i) => (
-            <div key={`dup-${i}`} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
-              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors text-white">
-                {item.icon}
-              </div>
-              <span className="text-2xl font-black tracking-tighter uppercase text-white">{item.name}</span>
-            </div>
-          ))}
-        </div>
+      {/* MARQUEE SECTION (NATIVE STACK RIBBON) */}
+      <section ref={marqueeRef} className="relative z-[60] py-24 bg-black overflow-hidden border-y border-white/5 perspective-1000">
+        <motion.div 
+          style={{ scale: marqueeScale, rotateX: marqueeRotateX, opacity: marqueeOpacity }}
+          className="relative flex flex-col gap-12"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5 pointer-events-none" />
+          <div className="flex whitespace-nowrap animate-marquee gap-20 items-center py-4">
+            {[...stackItems, ...stackItems].map((item, i) => (
+              <motion.div 
+                key={i} 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: (i % stackItems.length) * 0.05 }}
+                viewport={{ once: true }}
+                className="flex items-center gap-5 opacity-40 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center group-hover:text-primary group-hover:border-primary/40 group-hover:bg-primary/5 transition-all shadow-xl">
+                  <div className="w-6 h-6">{item.icon}</div>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-3xl font-black tracking-tighter uppercase text-white group-hover:text-primary transition-colors">{item.name}</span>
+                  <span className="text-[8px] font-bold text-muted-foreground/40 uppercase tracking-[0.2em]">Ready for synthesis</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </section>
 
       {/* WORKFLOW SECTION */}
@@ -736,7 +748,7 @@ export default function LandingPage() {
           100% { transform: translateX(-50%); }
         }
         .animate-marquee {
-          animation: marquee 30s linear infinite;
+          animation: marquee 40s linear infinite;
         }
       `}</style>
     </div>
