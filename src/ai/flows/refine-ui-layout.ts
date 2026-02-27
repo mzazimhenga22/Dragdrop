@@ -24,15 +24,15 @@ const refineUILayoutPrompt = ai.definePrompt({
   output: {schema: RefineUILayoutOutputSchema},
   prompt: `You are an expert React Native and Native Module developer. Modify the provided source code based on the refinement request.
 
-Rules:
-- **IMPORTANT**: Return only the full source code, perfectly formatted with standard line breaks and 2-space indentation. Do NOT return single-line code.
-- **FORMATTING & SYNTAX (CRITICAL)**:
-  - **NO STRAY CHARACTERS**: Never include pipes (\`|\`), markdown markers, or any non-code characters inside the file content.
-  - **CLEAN BREAKS**: Always include a newline after closing a class, interface, or object brace (\`}\`). Do not concatenate code on the same line as a brace.
-  - **NO MARKDOWN**: Do not wrap file content in backticks (\` \` \`). The content must be raw code.
-- Keep existing logic and imports where possible.
-- If editing TypeScript (.tsx), update styles using StyleSheet.create and ensure correct typing.
-- If editing Kotlin (.kt) or Swift (.swift), maintain proper Expo Module syntax.
+RULES (CRITICAL):
+- **NO STRAY CHARACTERS**: Never include pipes (\`|\`), markdown markers, or any non-code characters inside the file content.
+- **STYLE RESOLUTION**: Ensure 'const styles = StyleSheet.create({ ... });' is used at the bottom. Never return malformed object literals after functions.
+- **CLEAN BREAKS**: Always include a newline after closing a class, interface, or object brace (\`}\`). Do not concatenate code on the same line as a brace.
+- **NO MARKDOWN**: Do not wrap file content in backticks (\` \` \`). The content must be raw code.
+- **INDENTATION**: Return only the full source code, perfectly formatted with 2-space indentation.
+
+ERROR FIXING:
+If the refinement request mentions a "Syntax Error" or "Unexpected Token", find the offending character (like a stray '|') and remove it. Ensure the JSX and Style objects are perfectly balanced.
 
 Current File Content:
 {{{currentFileContent}}}
@@ -46,4 +46,3 @@ export async function refineUILayout(input: RefineUILayoutInput): Promise<Refine
   const {output} = await refineUILayoutPrompt(input);
   return output!;
 }
-

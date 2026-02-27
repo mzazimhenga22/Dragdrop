@@ -58,29 +58,28 @@ CONVERSATION CONTEXT:
 CURRENT PROJECT STATE:
 {{#each currentFiles}}
 - FILE: {{path}}
-\`\`\`
+```
 {{{content}}}
-\`\`\`
+```
 {{/each}}
 
-STRICT STANDARDS:
-1. **Full Scaffold**: If intent is 'create', you MUST generate a full Expo SDK 55 structure:
-   - 'App.tsx' (Main entry)
-   - 'package.json' (Dependencies)
-   - 'app.json' (Expo config)
-   - 'babel.config.js'
-   - 'metro.config.js'
-   - '.gitignore'
-   - Multi-screen structure in 'src/screens/'
+STRICT STANDARDS (CRITICAL):
+1. **Full Scaffold**: If intent is 'create', you MUST generate a full Expo SDK 55 structure (App.tsx, package.json, app.json, babel.config.js, metro.config.js).
 2. **Vertical Arrangement**: Code MUST be vertically arranged with 2-space indentation. NEVER generate single-line exports or concatenated JSX.
-3. **Syntax Safety (CRITICAL)**: 
-   - ALWAYS use template literals (backticks \`) for multi-line strings or mock text to avoid "Unterminated string constant" errors.
-   - Ensure all quotes are balanced.
-   - Use standard TypeScript syntax.
-4. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list with unread badges, a "Chat" screen with distinct message bubbles, and a "Profile" screen with status indicators.
-5. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define clear routes in 'src/navigation/AppNavigator.tsx'.
-6. **Mock Data**: Populate arrays with realistic content (e.g., actual chat messages, timestamps, and professional user names).
-7. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
+3. **Syntax Safety**: 
+   - NEVER include stray pipes (\`|\`), markdown markers, or backticks inside the file content.
+   - ALWAYS use template literals (\`) for multi-line strings.
+   - Ensure all braces and quotes are balanced.
+4. **StyleSheet usage**: Always use 'const styles = StyleSheet.create({ ... });' at the bottom of the file. NEVER append an object literal directly to a component function.
+5. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list, "Chat" bubbles, and "Profile" indicators.
+6. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define routes in 'src/navigation/AppNavigator.tsx'.
+7. **Mock Data**: Use realistic content (actual messages, professional names).
+
+ERROR RESOLUTION:
+If the USER PROMPT includes an "Unexpected token", "Metro Error", or "Runtime Exception", your ABSOLUTE PRIORITY is to LOCATE and FIX that error in the 'CURRENT PROJECT STATE'. 
+- Look for stray characters like '|'.
+- Look for missing semicolons or braces.
+- Ensure 'StyleSheet.create' is correctly structured.
 
 {{#if imageBase64}}
 IMAGE ANALYSIS:
