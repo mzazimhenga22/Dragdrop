@@ -30,7 +30,9 @@ import {
   Workflow,
   ChevronRight,
   Layout,
-  Braces
+  Braces,
+  Binary,
+  Cpu as CpuNode
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
@@ -54,6 +56,7 @@ export default function LandingPage() {
   const workflowRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   
   const { scrollYProgress } = useScroll({
@@ -68,6 +71,11 @@ export default function LandingPage() {
 
   const { scrollYProgress: editorProgress } = useScroll({
     target: editorRef,
+    offset: ["start end", "end start"]
+  });
+
+  const { scrollYProgress: stackProgress } = useScroll({
+    target: stackRef,
     offset: ["start end", "end start"]
   });
 
@@ -95,6 +103,7 @@ export default function LandingPage() {
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
   const workflowSmooth = useSpring(workflowProgress, { stiffness: 100, damping: 30 });
   const editorSmooth = useSpring(editorProgress, { stiffness: 100, damping: 30 });
+  const stackSmooth = useSpring(stackProgress, { stiffness: 100, damping: 30 });
   
   // Hero Section Transforms
   const heroScale = useTransform(smoothProgress, [0, 0.2], [1, 0.8]);
@@ -113,7 +122,11 @@ export default function LandingPage() {
 
   // Editor Showcase Transforms
   const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
-  const editorBeamY = useTransform(editorSmooth, [0, 0.5], [-200, 200]);
+
+  // Stack/Native Bridge Transforms
+  const bridgeProgress = useTransform(stackSmooth, [0.2, 0.6], [0, 1]);
+  const bridgeOpacity = useTransform(stackSmooth, [0.1, 0.3], [0, 1]);
+  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.9, 1]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -581,53 +594,177 @@ export default function LandingPage() {
       </section>
 
       {/* TECHNICAL STACK / NATIVE BRIDGING */}
-      <section id="stack" className="relative z-[60] bg-black py-40 px-8 border-b border-white/5">
-        <div className="max-w-7xl mx-auto space-y-32">
-          <div className="text-center space-y-6">
-            <div className="inline-flex items-center gap-2 text-secondary font-black uppercase tracking-[0.4em] text-[10px]">
+      <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 border-b border-white/5 overflow-hidden">
+        {/* Cinematic Neural Background */}
+        <div className="absolute inset-0 pointer-events-none opacity-40">
+           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-full bg-[radial-gradient(ellipse_at_center,rgba(85,56,224,0.1),transparent_70%)]" />
+           <motion.div 
+             animate={{ rotate: 360 }}
+             transition={{ duration: 100, repeat: Infinity, ease: 'linear' }}
+             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] border border-secondary/5 rounded-full"
+           />
+        </div>
+
+        <div className="max-w-7xl mx-auto space-y-40 relative z-10">
+          <div className="text-center space-y-8">
+            <motion.div 
+              style={{ opacity: bridgeOpacity, scale: bridgeScale }}
+              className="inline-flex items-center gap-3 text-secondary font-black uppercase tracking-[0.5em] text-[11px] bg-secondary/5 px-6 py-2 rounded-full border border-secondary/20 backdrop-blur-md"
+            >
               <Network className="w-4 h-4" /> Native Module Intelligence
-            </div>
-            <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-none">Bridge the <br /><span className="text-secondary">Native Gap.</span></h2>
+            </motion.div>
+            <motion.h2 
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              className="text-6xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.8]"
+            >
+              Bridge the <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Native Gap.</span>
+            </motion.h2>
+            <p className="text-muted-foreground text-sm md:text-lg uppercase tracking-[0.4em] font-medium max-w-2xl mx-auto">
+              Automated JSI Bridging for performance-critical logic.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-12 space-y-8 group hover:border-orange-500/30 transition-all overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Terminal className="w-40 h-40 text-orange-500" />
-              </div>
-              <div className="w-16 h-16 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Terminal className="w-8 h-8 text-orange-500" />
-              </div>
-              <div className="space-y-4 relative z-10">
-                <h3 className="text-4xl font-black uppercase tracking-tight text-white">Kotlin Logic</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  Generate pure Kotlin code for performance-critical Android modules. Forge AI understands the Expo Module API and creates the necessary bridges automatically.
-                </p>
-                <div className="pt-4 flex gap-4">
-                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[10px] font-black uppercase tracking-widest border border-orange-500/20">Android Native</div>
-                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[10px] font-black uppercase tracking-widest border border-orange-500/20">Hermes JSI</div>
-                </div>
-              </div>
-            </div>
+          {/* CINEMATIC NATIVE BRIDGE VISUAL */}
+          <div className="relative h-[600px] w-full flex items-center justify-center">
+            
+            {/* Energy Flow Lines */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40">
+               <motion.path 
+                 d="M 25% 50% Q 50% 50% 50% 50%" 
+                 stroke="url(#flowGradient)" 
+                 strokeWidth="2" 
+                 fill="none" 
+                 initial={{ pathLength: 0 }}
+                 whileInView={{ pathLength: 1 }}
+                 transition={{ duration: 1.5 }}
+               />
+               <motion.path 
+                 d="M 75% 50% Q 50% 50% 50% 50%" 
+                 stroke="url(#flowGradient)" 
+                 strokeWidth="2" 
+                 fill="none" 
+                 initial={{ pathLength: 0 }}
+                 whileInView={{ pathLength: 1 }}
+                 transition={{ duration: 1.5 }}
+               />
+               <defs>
+                 <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                   <stop offset="0%" stopColor="hsl(var(--secondary))" />
+                   <stop offset="100%" stopColor="hsl(var(--primary))" />
+                 </linearGradient>
+               </defs>
+            </svg>
 
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-12 space-y-8 group hover:border-blue-500/30 transition-all overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Zap className="w-40 h-40 text-blue-500" />
-              </div>
-              <div className="w-16 h-16 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Zap className="w-8 h-8 text-blue-500" />
-              </div>
-              <div className="space-y-4 relative z-10">
-                <h3 className="text-4xl font-black uppercase tracking-tight text-white">Swift Runtime</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  Design iOS-exclusive features with Swift. Seamlessly integrate Apple-native frameworks like HealthKit, HomeKit, and CoreML through our automated bridging engine.
+            {/* Central TypeScript Core */}
+            <motion.div 
+              style={{ scale: bridgeScale }}
+              className="z-30 w-48 h-48 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group"
+            >
+               <div className="absolute inset-0 bg-secondary/20 rounded-full blur-2xl animate-pulse" />
+               <div className="relative flex flex-col items-center">
+                  <Braces className="w-12 h-12 text-secondary mb-2" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white">TS Bridge</span>
+               </div>
+               
+               {/* Orbital Code Nodes */}
+               {[...Array(4)].map((_, i) => (
+                 <motion.div 
+                    key={i}
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 10 + i * 2, repeat: Infinity, ease: 'linear' }}
+                    className="absolute inset-[-40px] pointer-events-none"
+                 >
+                    <div className="w-1.5 h-1.5 rounded-full bg-secondary/60 shadow-[0_0_10px_rgba(85,56,224,1)]" style={{ transform: `rotate(${i * 90}deg)` }} />
+                 </motion.div>
+               ))}
+            </motion.div>
+
+            {/* Android / Kotlin Node */}
+            <motion.div 
+              initial={{ x: -200, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+              className="absolute left-[10%] z-20 w-80 p-8 rounded-[3rem] bg-white/[0.02] border border-white/5 backdrop-blur-xl group hover:border-orange-500/40 transition-all hover:bg-orange-500/[0.03]"
+            >
+               <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:scale-110 transition-transform">
+                     <Terminal className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black uppercase text-white tracking-tight">Kotlin Core</h3>
+                    <div className="flex items-center gap-1.5">
+                       <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                       <span className="text-[9px] font-black uppercase tracking-widest text-white/40">Android Native JSI</span>
+                    </div>
+                  </div>
+               </div>
+               <p className="text-xs text-muted-foreground leading-relaxed mb-6">
+                 Synthesize high-performance Android modules. Forge bridges TypeScript calls directly to Kotlin via the high-speed JSI layer.
+               </p>
+               <div className="flex gap-2">
+                  <div className="px-2.5 py-1 rounded-md bg-white/5 text-[8px] font-black text-white/40 uppercase tracking-widest border border-white/5">Android Native</div>
+                  <div className="px-2.5 py-1 rounded-md bg-white/5 text-[8px] font-black text-white/40 uppercase tracking-widest border border-white/5">Hermes Engine</div>
+               </div>
+               
+               {/* Hover Preview Code */}
+               <div className="mt-6 p-4 rounded-xl bg-black/40 border border-white/5 font-mono text-[9px] text-orange-400/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                  @ExpoMethod<br />
+                  fun syncData(id: String) {'{'}<br />
+                  &nbsp;&nbsp;NativeBridge.exec(id)<br />
+                  {'}'}
+               </div>
+            </motion.div>
+
+            {/* iOS / Swift Node */}
+            <motion.div 
+              initial={{ x: 200, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+              className="absolute right-[10%] z-20 w-80 p-8 rounded-[3rem] bg-white/[0.02] border border-white/5 backdrop-blur-xl group hover:border-blue-500/40 transition-all hover:bg-blue-500/[0.03]"
+            >
+               <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
+                     <Zap className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black uppercase text-white tracking-tight">Swift Runtime</h3>
+                    <div className="flex items-center gap-1.5">
+                       <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                       <span className="text-[9px] font-black uppercase tracking-widest text-white/40">iOS Native JSI</span>
+                    </div>
+                  </div>
+               </div>
+               <p className="text-xs text-muted-foreground leading-relaxed mb-6">
+                 Harness Apple-native frameworks like CoreML and HealthKit. Swift modules are automatically bridged into the Expo runtime.
+               </p>
+               <div className="flex gap-2">
+                  <div className="px-2.5 py-1 rounded-md bg-white/5 text-[8px] font-black text-white/40 uppercase tracking-widest border border-white/5">iOS Native</div>
+                  <div className="px-2.5 py-1 rounded-md bg-white/5 text-[8px] font-black text-white/40 uppercase tracking-widest border border-white/5">Core Vision</div>
+               </div>
+
+               {/* Hover Preview Code */}
+               <div className="mt-6 p-4 rounded-xl bg-black/40 border border-white/5 font-mono text-[9px] text-blue-400/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                  @objc(syncData:)<br />
+                  func syncData(_ id: String) {'{'}<br />
+                  &nbsp;&nbsp;NativeBridge.dispatch(id)<br />
+                  {'}'}
+               </div>
+            </motion.div>
+          </div>
+
+          {/* FINAL CTA BOX IN STACK SECTION */}
+          <div className="max-w-4xl mx-auto p-12 rounded-[4rem] bg-gradient-to-br from-white/[0.03] to-transparent border border-white/10 text-center space-y-8 relative overflow-hidden group">
+             <div className="absolute inset-0 bg-mesh opacity-5 group-hover:opacity-10 transition-opacity" />
+             <div className="space-y-4 relative z-10">
+                <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white">Full Native Control. <br /><span className="text-secondary">Zero Friction.</span></h3>
+                <p className="text-muted-foreground text-sm uppercase tracking-[0.4em] font-medium max-w-lg mx-auto leading-loose">
+                  Forge AI handles the complex bridging code, leaving you with pure native performance.
                 </p>
-                <div className="pt-4 flex gap-4">
-                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-black uppercase tracking-widest border border-blue-500/20">iOS Native</div>
-                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-black uppercase tracking-widest border border-blue-500/20">Core Animation</div>
-                </div>
-              </div>
-            </div>
+             </div>
+             <Button asChild variant="outline" className="h-14 px-12 rounded-2xl border-white/10 text-white font-black uppercase tracking-widest hover:bg-white/5 relative z-10">
+                <Link href="/editor">Launch Bridge Architect <ArrowRight className="ml-3 w-5 h-5" /></Link>
+             </Button>
           </div>
         </div>
       </section>
