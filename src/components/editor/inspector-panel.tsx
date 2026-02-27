@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { Smartphone, Type, Palette, Layout, MousePointer2, Settings2, Box, Sparkles, Activity, Cpu, Zap, ShieldCheck, Code, Layers, Database, Link, ArrowRight } from 'lucide-react';
+import { Smartphone, Type, Palette, Layout, MousePointer2, Settings2, Box, Sparkles, Activity, Cpu, Zap, ShieldCheck, Code, Layers, Database, Link, ArrowRight, AlignLeft, AlignCenter, AlignRight, MoveHorizontal, MoveVertical } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -94,19 +94,29 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
 
             <div className="space-y-5 pt-8 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
-                <Layout className="w-3.5 h-3.5" /> Layout Tokens
+                <Layout className="w-3.5 h-3.5" /> Alignment & Layout
               </label>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center group">
-                  <span className="text-[10px] text-white/60 uppercase font-bold tracking-tight">Safe Area</span>
-                  <div className="px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20 text-[8px] font-black text-green-500">ENABLED</div>
-                </div>
+              <div className="space-y-6">
                 <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-[10px] text-white/60 uppercase font-bold tracking-tight">Padding</span>
-                    <span className="text-[10px] font-mono opacity-40">24dp</span>
+                  <span className="text-[8px] font-black text-muted-foreground/40 uppercase tracking-widest">Horizontal Positioning</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Button variant="outline" size="sm" className="h-8 p-0 border-white/5 hover:border-primary/40" onClick={() => onRefine("Send the selected component to the LEFT side of its parent container using flex alignment.")}>
+                      <AlignLeft className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button variant="outline" size="sm" className="h-8 p-0 border-white/5 hover:border-primary/40" onClick={() => onRefine("CENTER the selected component horizontally within its parent container.")}>
+                      <AlignCenter className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button variant="outline" size="sm" className="h-8 p-0 border-white/5 hover:border-primary/40" onClick={() => onRefine("Send the selected component to the RIGHT side of its parent container using flex alignment.")}>
+                      <AlignRight className="w-3.5 h-3.5" />
+                    </Button>
                   </div>
-                  <Slider defaultValue={[24]} max={64} step={4} />
+                </div>
+
+                <div className="space-y-3">
+                  <span className="text-[8px] font-black text-muted-foreground/40 uppercase tracking-widest">Distribution (Space Between)</span>
+                  <Button variant="outline" size="sm" className="w-full h-9 border-white/5 hover:border-primary/40 text-[9px] font-black uppercase" onClick={() => onRefine("Update the parent container of the selected component to use justifyContent: 'space-between' to distribute its children horizontally.")}>
+                    <MoveHorizontal className="w-3.5 h-3.5 mr-2" /> Distribute Icons
+                  </Button>
                 </div>
               </div>
             </div>

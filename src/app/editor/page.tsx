@@ -208,7 +208,10 @@ const styles = StyleSheet.create({
           type: f.path.includes('/screens/') ? 'screen' : (f.path.endsWith('.json') ? 'json' : (f.path.endsWith('.js') ? 'config' : 'logic'))
         }));
         const root = nextFiles.find(f => f.path === 'App.tsx');
-        if (root) setPreviewFileId(root.id);
+        if (root) {
+          setPreviewFileId(root.id);
+          setActiveFileId(root.id);
+        }
       } else {
         const merged = [...files];
         formattedIncoming.forEach(f => {
@@ -434,10 +437,13 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
                 isGenerating={isGenerating} 
                 currentDevice={currentDevice} 
                 zoom={zoom} 
-                onDrop={(e) => {
+                onDrop={(e, spatialHint) => {
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
-                  if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
+                  if (atom) {
+                    const spatialMsg = spatialHint ? ` and place it ${spatialHint}` : "";
+                    handleGenerate(`Add a high-fidelity ${atom} component to the current screen${spatialMsg}. Intelligently integrate it into the existing layout hierarchy (e.g., inside a Header or Row if appropriate).`, false, 'refine');
+                  }
                   if (source) handleGenerate(`Architect a full data binding for the selected source: ${source}.`, false, 'refine');
                 }}
                 onError={handleEmulatorError}

@@ -13,7 +13,7 @@ interface CanvasDesignProps {
   isGenerating: boolean;
   currentDevice: DevicePreset;
   zoom: number;
-  onDrop: (e: React.DragEvent) => void;
+  onDrop: (e: React.DragEvent, spatialHint?: string) => void;
   onSelectComponent?: (name: string) => void;
   onError?: (error: string) => void;
 }
@@ -53,6 +53,22 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
     return files.find(f => f.name === 'App.tsx');
   }, [activeFile, files]);
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingOver(false);
+    
+    // Calculate spatial hint
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    
+    let verticalHint = y < 0.25 ? "at the top" : y > 0.75 ? "at the bottom" : "in the center";
+    let horizontalHint = x < 0.33 ? "on the left" : x > 0.66 ? "on the right" : "centered horizontally";
+    
+    const spatialHint = `${verticalHint} ${horizontalHint}`;
+    onDrop(e, spatialHint);
+  };
+
   return (
     <div 
       className="flex-1 relative overflow-auto p-12 flex justify-center items-start bg-[#020202] canvas-grid transition-all scrollbar-hide will-change-scroll"
@@ -61,10 +77,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
         setIsDraggingOver(true);
       }}
       onDragLeave={() => setIsDraggingOver(false)}
-      onDrop={(e) => {
-        setIsDraggingOver(false);
-        onDrop(e);
-      }}
+      onDrop={handleDrop}
     >
       <div className="absolute top-8 left-8 flex flex-col gap-2 z-[150]">
         <button 
