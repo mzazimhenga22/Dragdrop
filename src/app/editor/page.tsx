@@ -8,6 +8,7 @@ import { EditorHeader } from '@/components/editor/header';
 import { SidebarAI } from '@/components/editor/sidebar-ai';
 import { SidebarFiles } from '@/components/editor/sidebar-files';
 import { SidebarTheme } from '@/components/editor/sidebar-theme';
+import { SidebarTemplates } from '@/components/editor/sidebar-templates';
 import { DeviceControls } from '@/components/editor/device-controls';
 import { CanvasDesign } from '@/components/editor/canvas-design';
 import { CanvasCode } from '@/components/editor/canvas-code';
@@ -64,6 +65,8 @@ export default function EditorPage() {
           "react-native-safe-area-context": "4.12.0",
           "expo-status-bar": "~2.0.0",
           "lucide-react-native": "*",
+          "@react-navigation/native": "*",
+          "@react-navigation/stack": "*",
           "zod": "^3.22.0"
         }
       }, null, 2) 
@@ -119,13 +122,14 @@ export default function EditorPage() {
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
-      content: `import { StatusBar } from 'expo-status-bar';
+      content: `import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+      <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
       <StatusBar style="auto" />
     </View>
   );
@@ -137,6 +141,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 20,
+  },
+  text: {
+    fontSize: 16,
+    color: '#000',
+    textAlign: 'center',
   },
 });` 
     }
@@ -155,7 +165,7 @@ const styles = StyleSheet.create({
   });
 
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview' | 'split'>('design');
-  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme'>('explorer');
+  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates'>('explorer');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
@@ -253,6 +263,10 @@ const styles = StyleSheet.create({
       templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
     } else if (templateId === 'store') {
       templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
+    } else if (templateId === 'admin') {
+      templatePrompt = "Create a professional Admin Dashboard with sales analytics charts, order tables, and user management screens.";
+    } else if (templateId === 'onboarding') {
+      templatePrompt = "Create a cinematic Onboarding experience with step-by-step walkthrough screens and high-fidelity mock data.";
     } else {
       // Default to blank
       setFiles(BLANK_EXPO_FILES);
@@ -356,6 +370,13 @@ const styles = StyleSheet.create({
             onQuickForge={(instruction) => handleGenerate(instruction, false, 'refine')}
           />
         );
+      case 'templates':
+        return (
+          <SidebarTemplates 
+            onSelectTemplate={handleLoadTemplate}
+            isGenerating={isGenerating}
+          />
+        );
       default:
         return null;
     }
@@ -385,7 +406,7 @@ const styles = StyleSheet.create({
             setOpenEditors(['app-tsx']);
           }
         }}
-        onSelectTemplate={handleLoadTemplate}
+        onSelectTemplate={() => setActiveActivity('templates')}
       />
 
       <div className="flex flex-1 overflow-hidden relative">

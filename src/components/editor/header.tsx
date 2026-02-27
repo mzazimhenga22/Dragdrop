@@ -48,7 +48,7 @@ interface HeaderProps {
   onBuild: () => void;
   onSave?: () => void;
   onNewProject?: () => void;
-  onSelectTemplate?: (id: string) => void;
+  onSelectTemplate?: () => void;
 }
 
 export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBuild, onSave, onNewProject, onSelectTemplate }: HeaderProps) {
@@ -138,28 +138,14 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
 
       {/* Right: Actions, Collab & Profile */}
       <div className="flex items-center justify-end gap-3 flex-1">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-primary hover:bg-primary/10">
-              <LayoutTemplate className="w-3.5 h-3.5 mr-2" /> Templates
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 bg-black border-white/10 backdrop-blur-3xl p-2">
-            <DropdownMenuLabel className="text-[9px] uppercase tracking-widest text-muted-foreground/60">Startup Scaffolds</DropdownMenuLabel>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('blank')}>
-              <Grid className="w-3.5 h-3.5 mr-2 text-white/40" /> Blank Expo
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('auth')}>
-              <ShieldCheck className="w-3.5 h-3.5 mr-2 text-primary" /> Auth Flow
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('social')}>
-              <Users2 className="w-3.5 h-3.5 mr-2 text-sky-400" /> Social Feed
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] uppercase font-bold tracking-widest cursor-pointer py-2" onClick={() => onSelectTemplate?.('store')}>
-              <ShoppingBag className="w-3.5 h-3.5 mr-2 text-orange-400" /> Storefront
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-primary hover:bg-primary/10"
+          onClick={onSelectTemplate}
+        >
+          <LayoutTemplate className="w-3.5 h-3.5 mr-2" /> Templates
+        </Button>
 
         <div className="h-8 w-px bg-white/10 mx-1 hidden sm:block" />
 

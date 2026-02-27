@@ -1,13 +1,13 @@
 
 "use client";
 
-import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Blocks, Github } from 'lucide-react';
+import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Blocks, LayoutTemplate } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ActivityBarProps {
-  active: 'explorer' | 'search' | 'forge' | 'chat' | 'theme';
-  onSelect: (a: 'explorer' | 'search' | 'forge' | 'chat' | 'theme') => void;
+  active: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates';
+  onSelect: (a: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates') => void;
 }
 
 export function ActivityBar({ active, onSelect }: ActivityBarProps) {
@@ -15,6 +15,7 @@ export function ActivityBar({ active, onSelect }: ActivityBarProps) {
     { id: 'explorer', icon: Files, label: 'Explorer' },
     { id: 'search', icon: Search, label: 'Global Search' },
     { id: 'forge', icon: Sparkles, label: 'AI Architect' },
+    { id: 'templates', icon: LayoutTemplate, label: 'Templates' },
     { id: 'chat', icon: MessageSquare, label: 'Chat' },
     { id: 'theme', icon: Palette, label: 'Appearance' },
   ];
