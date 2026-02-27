@@ -32,7 +32,10 @@ import {
   Layout,
   Braces,
   Binary,
-  Cpu as CpuNode
+  Cpu as CpuNode,
+  Code,
+  FileCode,
+  CheckCircle2
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
@@ -129,15 +132,17 @@ export default function LandingPage() {
 
   const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
 
+  // STACK (NATIVE BRIDGE) ANIMATIONS
   const bridgeProgress = useTransform(stackSmooth, [0.1, 0.5], [0, 1]);
   const bridgeOpacity = useTransform(stackSmooth, [0.1, 0.3], [0, 1]);
-  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.8, 1]);
+  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.8, 1.2]);
   
   const bridgeTitleLeftX = useTransform(stackSmooth, [0.05, 0.3], [-1500, 0]);
   const bridgeTitleRightX = useTransform(stackSmooth, [0.05, 0.3], [1500, 0]);
-  const bridgeSubtitleY = useTransform(stackSmooth, [0.2, 0.4], [300, 0]);
-  const bridgeSubtitleOpacity = useTransform(stackSmooth, [0.2, 0.4], [0, 1]);
-  const bridgeSubtitleScale = useTransform(stackSmooth, [0.2, 0.4], [0.5, 1]);
+  const bridgeSubtitleY = useTransform(stackSmooth, [0.3, 0.5], [100, 0]);
+  const bridgeSubtitleOpacity = useTransform(stackSmooth, [0.3, 0.45], [0, 1]);
+
+  const bridgeFlowOpacity = useTransform(stackSmooth, [0.4, 0.6], [0, 1]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -150,7 +155,7 @@ export default function LandingPage() {
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
             <Zap className="text-white w-6 h-6 fill-white" />
           </div>
-          <span className="text-xl font-black tracking-tighter uppercase">Forge AI</span>
+          <span className="text-xl font-black tracking-tighter uppercase text-white">Forge AI</span>
         </div>
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
           <Link href="#workflow" className="hover:text-primary transition-colors">Workflow</Link>
@@ -167,6 +172,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
+      {/* HERO SECTION */}
       <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden bg-black">
         <Forge3DScene scrollProgress={smoothProgress} />
 
@@ -183,7 +189,7 @@ export default function LandingPage() {
               <Sparkles className="w-4 h-4" />
               The World's First AI Native Expo IDE
             </motion.div>
-            <h1 className="text-7xl md:text-[10rem] font-black tracking-tighter leading-[0.8] uppercase">
+            <h1 className="text-7xl md:text-[10rem] font-black tracking-tighter leading-[0.8] uppercase text-white">
               DRAG. DROP. <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">CODE AI.</span>
             </h1>
@@ -217,7 +223,7 @@ export default function LandingPage() {
                 onChange={(e) => setPromptValue(e.target.value)}
               />
               <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
-                <Link href="/editor"><Send className="w-4 h-4" /></Link>
+                <Link href="/editor"><Send className="w-4 h-4 text-white" /></Link>
               </Button>
             </div>
           </motion.div>
@@ -259,6 +265,7 @@ export default function LandingPage() {
         </motion.div>
       </div>
 
+      {/* MARQUEE SECTION */}
       <section className="relative z-[60] py-20 bg-black overflow-hidden border-y border-white/5">
         <div className="flex whitespace-nowrap animate-marquee gap-20 items-center">
           {[
@@ -298,6 +305,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* WORKFLOW SECTION */}
       <section id="workflow" ref={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(213,74,247,0.05),transparent_70%)] pointer-events-none" />
         
@@ -422,14 +430,14 @@ export default function LandingPage() {
                             transition={{ duration: 8, repeat: Infinity, delay: 1 }}
                             className="w-20 h-20 rounded-2xl bg-secondary/10 border border-secondary/30 flex items-center justify-center text-secondary backdrop-blur-md shadow-2xl"
                          >
-                            <Code2 className="w-10 h-10" />
+                            <Code2 className="w-10 h-10 text-white" />
                          </motion.div>
                          <motion.div 
                             animate={{ y: [0, -20, 0], x: [0, 20, 0] }}
                             transition={{ duration: 7, repeat: Infinity, delay: 2 }}
                             className="w-20 h-20 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 backdrop-blur-md shadow-2xl"
                          >
-                            <Smartphone className="w-10 h-10" />
+                            <Smartphone className="w-10 h-10 text-white" />
                          </motion.div>
                       </div>
                     </div>
@@ -441,6 +449,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* EDITOR SHOWCASE SECTION */}
       <section ref={editorRef} className="relative z-[60] bg-[#020202] py-40 px-8 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
           <svg className="w-full h-full opacity-20">
@@ -506,6 +515,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ATOMS SHOWCASE SECTION */}
       <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto space-y-24">
           <div className="flex flex-col md:flex-row justify-between items-end gap-12">
@@ -523,7 +533,42 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* NATIVE BRIDGE SECTION (THE CONVERGENCE) */}
       <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 border-b border-white/5 overflow-hidden">
+        {/* BRIDGE ENERGY FLOWS */}
+        <motion.div 
+          style={{ opacity: bridgeFlowOpacity }}
+          className="absolute inset-0 pointer-events-none"
+        >
+          <svg className="w-full h-full">
+            <motion.path 
+              d="M 20% 50% Q 50% 10% 80% 50%" 
+              stroke="url(#bridgeGradient)" 
+              strokeWidth="2" 
+              fill="transparent"
+              strokeDasharray="20 40"
+              animate={{ strokeDashoffset: [0, -200] }}
+              transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+            />
+            <motion.path 
+              d="M 20% 50% Q 50% 90% 80% 50%" 
+              stroke="url(#bridgeGradient)" 
+              strokeWidth="2" 
+              fill="transparent"
+              strokeDasharray="20 40"
+              animate={{ strokeDashoffset: [0, 200] }}
+              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+            />
+            <defs>
+              <linearGradient id="bridgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#5538E0" />
+                <stop offset="50%" stopColor="#D54AF7" />
+                <stop offset="100%" stopColor="#5538E0" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </motion.div>
+
         <div className="max-w-7xl mx-auto space-y-40 relative z-10">
           <div className="text-center space-y-8 flex flex-col items-center">
             <motion.div 
@@ -537,18 +582,60 @@ export default function LandingPage() {
               <motion.span style={{ x: bridgeTitleLeftX, display: 'inline-block' }}>Bridge the</motion.span> <br />
               <motion.span style={{ x: bridgeTitleRightX, display: 'inline-block' }} className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Native Gap.</motion.span>
             </motion.h2>
+
+            <motion.p 
+              style={{ y: bridgeSubtitleY, opacity: bridgeSubtitleOpacity }}
+              className="text-muted-foreground uppercase tracking-[0.5em] text-xs font-black max-w-xl mx-auto leading-relaxed"
+            >
+              Automated JSI Bridging for performance-critical logic.
+            </motion.p>
           </div>
 
           <div className="relative h-[600px] w-full flex items-center justify-center">
+             {/* Left Platform: Kotlin */}
+             <motion.div 
+               style={{ x: bridgeTitleLeftX, opacity: bridgeOpacity }}
+               className="absolute left-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
+             >
+                <div className="flex items-center justify-between">
+                   <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500"><Terminal className="w-5 h-5" /></div>
+                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[8px] font-black uppercase tracking-widest border border-orange-500/20">Android JSI</div>
+                </div>
+                <div className="space-y-2">
+                   <h3 className="text-xl font-black uppercase text-white">Kotlin Bridge</h3>
+                   <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2, repeat: Infinity }} className="h-full bg-orange-500" />
+                   </div>
+                </div>
+             </motion.div>
+
              {/* Central TypeScript Core */}
              <motion.div 
               style={{ scale: bridgeScale }}
-              className="z-30 w-48 h-48 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group"
+              className="z-30 w-56 h-56 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group"
             >
                <div className="absolute inset-0 bg-secondary/20 rounded-full blur-2xl animate-pulse" />
-               <Braces className="w-12 h-12 text-secondary mb-2" />
-               <span className="text-[10px] font-black uppercase tracking-widest text-white">TS Bridge</span>
+               <Braces className="w-14 h-14 text-secondary mb-2" />
+               <span className="text-[10px] font-black uppercase tracking-widest text-white">TS Bridge Core</span>
+               <div className="absolute -bottom-8 whitespace-nowrap text-[9px] font-bold text-secondary tracking-[0.3em] uppercase opacity-40">Synthesizing Module...</div>
             </motion.div>
+
+            {/* Right Platform: Swift */}
+             <motion.div 
+               style={{ x: bridgeTitleRightX, opacity: bridgeOpacity }}
+               className="absolute right-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
+             >
+                <div className="flex items-center justify-between">
+                   <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500"><Zap className="w-5 h-5" /></div>
+                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[8px] font-black uppercase tracking-widest border border-blue-500/20">iOS JSI</div>
+                </div>
+                <div className="space-y-2">
+                   <h3 className="text-xl font-black uppercase text-white">Swift Bridge</h3>
+                   <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.5, repeat: Infinity }} className="h-full bg-blue-500" />
+                   </div>
+                </div>
+             </motion.div>
           </div>
         </div>
       </section>
@@ -603,6 +690,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* FINAL CTA SECTION */}
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
         <div className="relative z-10 space-y-16">
            <div className="space-y-4">
@@ -611,7 +699,7 @@ export default function LandingPage() {
              </h2>
              <p className="text-muted-foreground uppercase tracking-[0.5em] text-sm">Join the next generation of mobile architects.</p>
            </div>
-           <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group">
+           <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group text-white">
              <Link href="/editor">
                Launch Forge IDE
                <ArrowRight className="ml-4 w-8 h-8 group-hover:translate-x-3 transition-transform" />
@@ -637,7 +725,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">© 2024 Forge AI Studio. All rights reserved.</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 text-white">© 2024 Forge AI Studio. All rights reserved.</p>
           </div>
         </div>
       </footer>
