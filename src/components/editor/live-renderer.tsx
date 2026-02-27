@@ -61,15 +61,15 @@ const createResilientModule = (name: string): any => {
     return React.createElement('div', {
       style: {
         padding: '4px 8px',
-        border: '1px dashed rgba(255,255,255,0.1)',
+        border: '1px dashed rgba(0,0,0,0.1)',
         fontSize: '9px',
-        color: 'rgba(255,255,255,0.4)',
+        color: 'rgba(0,0,0,0.4)',
         textTransform: 'uppercase',
         borderRadius: '6px',
         margin: '2px',
         display: 'inline-flex',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.02)',
+        backgroundColor: 'rgba(0,0,0,0.02)',
         fontFamily: 'monospace'
       }
     }, name.split('.').pop() || name);
@@ -149,8 +149,8 @@ const DEFAULT_THEME = {
 
 const STUBS: Record<string, any> = {
   '@react-navigation/native': {
-    NavigationContainer: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
-    ThemeProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
+    NavigationContainer: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
+    ThemeProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
     useTheme: () => DEFAULT_THEME,
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
@@ -173,7 +173,6 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        // Safely access props.name with optional chaining to prevent "Cannot read properties of undefined (reading 'name')"
         const activeScreen: any = childrenArray.find((child: any) => child?.props?.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
@@ -201,7 +200,6 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        // Safely access props.name with optional chaining to prevent "Cannot read properties of undefined (reading 'name')"
         const activeScreen: any = childrenArray.find((child: any) => child?.props?.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
@@ -289,8 +287,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         if (moduleName === 'react') return React;
         if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
         if (moduleName === 'react-native-safe-area-context') return {
-          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
-          SafeAreaView: ({ children, style }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', ...style }}>{children}</div>,
+          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
+          SafeAreaView: ({ children, style }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%', ...style }}>{children}</div>,
           useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
         };
         if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
@@ -380,11 +378,11 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   );
 
   if (isLoading) return (
-    <div className="flex-1 bg-black flex flex-col items-center justify-center gap-4">
+    <div className="flex-1 bg-white flex flex-col items-center justify-center gap-4 h-full">
        <div className="w-12 h-12 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
        <div className="flex flex-col items-center gap-1">
           <p className="text-[10px] font-black uppercase text-primary tracking-widest">Resolving Cloud Modules</p>
-          <p className="text-[8px] font-mono text-muted-foreground/40">Fetching from esm.sh...</p>
+          <p className="text-[8px] font-mono text-muted-foreground/40 italic">Syncing dependencies...</p>
        </div>
     </div>
   );
@@ -392,9 +390,11 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
   if (!RenderedComponent) return null;
 
   return (
-    <div className="flex-1 w-full h-full overflow-hidden bg-black flex flex-col relative">
+    <div className="flex-1 w-full h-full overflow-hidden bg-white flex flex-col relative">
       <NavigationProvider>
-        <RenderedComponent />
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', width: '100%' }}>
+          <RenderedComponent />
+        </div>
       </NavigationProvider>
     </div>
   );

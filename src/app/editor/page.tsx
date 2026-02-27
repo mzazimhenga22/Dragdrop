@@ -67,6 +67,7 @@ export default function EditorPage() {
           "lucide-react-native": "*",
           "@react-navigation/native": "*",
           "@react-navigation/stack": "*",
+          "@react-navigation/bottom-tabs": "*",
           "zod": "^3.22.0"
         }
       }, null, 2) 
