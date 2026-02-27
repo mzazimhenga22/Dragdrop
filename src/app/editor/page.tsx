@@ -26,8 +26,8 @@ import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ATOM_SNIPPETS: Record<string, string> = {
-  'Header': `<View style={{ height: 80, width: '100%', backgroundColor: '#000', borderBottomWidth: 1, borderBottomColor: '#333', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
-  'Card': `<View style={{ padding: 20, backgroundColor: '#1a1a1a', borderRadius: 16, margin: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#aaa', fontSize: 14, marginTop: 8 }}>Generic card description content goes here...</Text>\n</View>`,
+  'Header': `<View style={{ height: 80, width: '100%', backgroundColor: 'rgba(0,0,0,0.8)', borderBottomWidth: 1, borderBottomColor: '#333', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
+  'Card': `<View style={{ padding: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#aaa', fontSize: 14, marginTop: 8 }}>Generic card description content goes here...</Text>\n</View>`,
   'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 14, paddingHorizontal: 28, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>\n  <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Action Button</Text>\n</TouchableOpacity>`,
   'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
   'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
@@ -97,7 +97,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: 'transparent', // Let the canvas background show through
   },
   content: {
     flex: 1,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 16,
-    color: '#000000',
+    color: '#ffffff',
     textAlign: 'center',
     paddingHorizontal: 20,
   }
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   const [theme, setTheme] = useState<ProjectTheme>({
     primary: '#D54AF7',
     secondary: '#5538E0',
-    background: '#000000',
+    background: '#000000', // Start with black
     radius: 12
   });
 
@@ -219,11 +219,6 @@ const styles = StyleSheet.create({
       content = `${before}\n      ${snippet}\n    ${after}`;
     } else {
       content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
-    }
-
-    // Ensure Icon import if needed
-    if (atom === 'Icon' && !content.includes('import { Icon }')) {
-       // Note: In our simulator Icon is a global or provided by stub, but for real code we'd need lucide
     }
 
     const formatted = await formatCode(content);
@@ -357,7 +352,7 @@ const styles = StyleSheet.create({
                 zoom={zoom} 
                 onDrop={handleDrop}
                 onSelectComponent={(name) => {
-                  // Element selected, we could trigger UI refinement here
+                  // Element selected
                 }}
                 onRefine={(instruction) => handleGenerate(instruction, false, 'refine')}
                 onDelete={() => handleGenerate("Remove the selected component and its associated styles from the active screen. Ensure the layout remains valid.", false, 'refine')}

@@ -15,7 +15,7 @@ interface CanvasDesignProps {
   currentDevice: DevicePreset;
   zoom: number;
   onDrop: (e: React.DragEvent, spatialHint?: string) => void;
-  onSelectComponent?: (name: string) => void;
+  onSelectComponent?: (name: string, rect: DOMRect) => void;
   onRefine?: (instruction: string) => void;
   onDelete?: () => void;
   onError?: (error: string) => void;
@@ -56,7 +56,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
     } as DOMRect;
 
     setSelectedElement({ name, rect: normalizedRect });
-    if (onSelectComponent) onSelectComponent(name);
+    if (onSelectComponent) onSelectComponent(name, rect);
   };
 
   const clearSelection = () => setSelectedElement(null);
@@ -88,7 +88,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
         )}
         style={{ 
           width: currentDevice.width, 
-          minHeight: currentDevice.height,
+          height: currentDevice.height,
           borderRadius: currentDevice.cornerRadius,
           transform: `scale(${zoom})`,
           transformOrigin: 'top center',
@@ -97,11 +97,11 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
       >
         {/* Status Bar Overlays */}
         <div className="absolute top-0 left-0 right-0 h-10 z-[120] flex items-center justify-between px-8 pointer-events-none opacity-60">
-           <span className={cn("text-[10px] font-bold", theme.background === '#ffffff' ? 'text-black' : 'text-white')}>9:41</span>
+           <span className={cn("text-[10px] font-bold text-white")}>9:41</span>
            <div className="flex items-center gap-1.5">
-              <Signal className={cn("w-3 h-3", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
-              <Wifi className={cn("w-3 h-3", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
-              <Battery className={cn("w-3 h-3 rotate-90", theme.background === '#ffffff' ? 'text-black' : 'text-white')} />
+              <Signal className={cn("w-3 h-3 text-white")} />
+              <Wifi className={cn("w-3 h-3 text-white")} />
+              <Battery className={cn("w-3 h-3 rotate-90 text-white")} />
            </div>
         </div>
 
@@ -116,7 +116,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
           </div>
         )}
         
-        <div className="relative w-full h-full flex flex-col overflow-hidden transform-gpu pointer-events-auto" style={{ backgroundColor: theme.background }}>
+        <div className="relative w-full h-full flex flex-col overflow-hidden transform-gpu pointer-events-auto" style={{ backgroundColor: 'transparent' }}>
           {isGenerating ? (
             <div className="flex-1 flex flex-col items-center justify-center space-y-8 p-12 text-center bg-black">
               <Cpu className="w-24 h-24 text-primary animate-spin relative z-10" />
@@ -135,7 +135,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
                   onElementClick={handleElementSelect}
                 />
               ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-center p-12 gap-4 bg-black">
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-12 gap-4 bg-transparent">
                   <Monitor className="w-12 h-12 text-white/10" />
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/40">Select a screen to preview</p>
                 </div>
@@ -152,7 +152,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
                     height: selectedElement.rect.height,
                   }}
                 >
-                  {/* Selection Toolbar */}
                   <div className="absolute -top-10 left-0 right-0 flex items-center justify-between pointer-events-auto">
                     <div className="flex items-center gap-1 bg-primary px-3 py-1.5 rounded-lg shadow-xl ring-1 ring-white/20">
                       <span className="text-[9px] font-black uppercase text-white tracking-widest mr-2">{selectedElement.name}</span>

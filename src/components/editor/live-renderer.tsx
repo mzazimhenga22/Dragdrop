@@ -54,14 +54,9 @@ const createResilientModule = (name: string): any => {
       if (prop === 'displayName') return target[prop];
       if (prop === '__esModule') return true;
       if (prop === 'default') return target;
-      
-      if (prop === 'contextTypes' || prop === 'childContextTypes' || prop === 'getDerivedStateFromProps' || prop === 'contextType') {
-        return undefined;
-      }
-
+      if (prop === 'contextTypes' || prop === 'childContextTypes' || prop === 'getDerivedStateFromProps' || prop === 'contextType') return undefined;
       if (typeof prop === 'symbol') return undefined;
       if (prop === 'then') return undefined; 
-
       return createResilientModule(`${name}.${String(prop)}`);
     },
     apply: (target, thisArg, argumentsList) => {
@@ -98,23 +93,11 @@ const NavigationProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-const DEFAULT_THEME = {
-  dark: true,
-  colors: {
-    primary: '#D54AF7',
-    background: '#000000',
-    card: '#121212',
-    text: '#ffffff',
-    border: '#333333',
-    notification: '#ff3b30',
-  },
-};
-
 const STUBS: Record<string, any> = {
   '@react-navigation/native': {
     NavigationContainer: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
     ThemeProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{children}</div>,
-    useTheme: () => DEFAULT_THEME,
+    useTheme: () => ({ colors: { primary: '#D54AF7', background: 'transparent', card: '#121212', text: '#ffffff', border: '#333333', notification: '#ff3b30' } }),
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
       return { 
@@ -126,10 +109,7 @@ const STUBS: Record<string, any> = {
         addListener: () => () => {},
       };
     },
-    useRoute: () => {
-      const { currentRoute } = useContext(NavigationContext);
-      return { name: currentRoute, params: {} };
-    },
+    useRoute: () => ({ name: useContext(NavigationContext).currentRoute, params: {} }),
   },
   '@react-navigation/stack': {
     createStackNavigator: () => ({
@@ -137,7 +117,7 @@ const STUBS: Record<string, any> = {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
         const activeScreen: any = childrenArray.find((child: any) => (child as any)?.props?.name === currentRoute) || childrenArray[0];
-        return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
+        return <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
         const { push, pop, setRoute } = useContext(NavigationContext);
@@ -221,24 +201,13 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
 
   const handleGlobalClick = (e: React.MouseEvent) => {
     if (!onElementClick) return;
-    
-    // Find the target element and its nearest "significant" RNW container
     let target = e.target as HTMLElement;
-    let name = "Element";
-
-    if (target.innerText) {
-      name = "Text";
-    } else if (target.tagName === 'IMG') {
-      name = "Image";
-    } else {
-      name = "View";
-    }
-
+    let name = target.innerText ? "Text" : (target.tagName === 'IMG' ? "Image" : "View");
     onElementClick(name, target.getBoundingClientRect());
   };
 
   if (error) return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full" style={{ backgroundColor: '#fff' }}>
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full bg-white">
       <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
       <h3 className="text-xs font-black uppercase text-red-500 tracking-widest">Runtime Error</h3>
       <pre className="mt-6 p-4 bg-black/60 rounded-xl text-[10px] font-mono text-red-400 text-left overflow-auto max-w-full border border-red-500/20 shadow-2xl">{error}</pre>
@@ -247,7 +216,6 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
 
   if (isLoading) return null;
 
-  // Provide a global Icon component stub for local-first injection
   const Icon = ({ name, size = 24, color = "#000" }: { name: string, size?: number, color?: string }) => {
     const LucideIcon = BASE_ICONS[name] || Circle;
     return <LucideIcon size={size} color={color} />;
@@ -261,7 +229,7 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
       onClick={handleGlobalClick}
     >
       <NavigationProvider>
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', width: '100%', backgroundColor: 'transparent' }}>
           {RenderedComponent && <RenderedComponent Icon={Icon} />}
         </div>
       </NavigationProvider>
