@@ -19,18 +19,8 @@ interface CanvasDesignProps {
 }
 
 export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevice, zoom, onDrop, onSelectComponent, onError }: CanvasDesignProps) {
-  const [showRulers, setShowRulers] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [previewMode, setPreviewMode] = useState<'design' | 'web' | 'android'>('web');
-  const [isAndroidLoading, setIsAndroidLoading] = useState(false);
-
-  useEffect(() => {
-    if (previewMode === 'android') {
-      setIsAndroidLoading(true);
-      const timer = setTimeout(() => setIsAndroidLoading(false), 2500);
-      return () => clearTimeout(timer);
-    }
-  }, [activeFile?.id, previewMode]);
 
   const snackUrl = useMemo(() => {
     if (!activeFile) return null;

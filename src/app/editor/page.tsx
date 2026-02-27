@@ -26,6 +26,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import { Menu, Settings2, FolderOpen, Sparkles, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+const ATOM_SNIPPETS: Record<string, string> = {
+  'Header': `<View style={{ height: 64, width: '100%', backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#E50914', fontSize: 24, fontWeight: 'bold' }}>NETFLIX</Text>\n  <View style={{ flexDirection: 'row', gap: 20 }}>\n    {/* Add Icons Here */}\n  </View>\n</View>`,
+  'Card': `<View style={{ padding: 16, backgroundColor: '#1a1a1a', borderRadius: 12, margin: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 }}>\n  <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#aaa', fontSize: 14, marginTop: 4 }}>Detailed description goes here...</Text>\n</View>`,
+  'Button': `<TouchableOpacity style={{ backgroundColor: '#E50914', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>\n  <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>WATCH NOW</Text>\n</TouchableOpacity>`,
+  'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text content...</Text>`,
+  'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
+  'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
+  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
+};
+
 export default function EditorPage() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -52,12 +62,6 @@ export default function EditorPage() {
         name: "my-new-app",
         version: "1.0.0",
         main: "node_modules/expo/AppEntry.js",
-        scripts: {
-          "start": "expo start",
-          "android": "expo start --android",
-          "ios": "expo start --ios",
-          "web": "expo start --web"
-        },
         dependencies: {
           "expo": "~55.0.0",
           "react": "19.0.0",
@@ -71,31 +75,6 @@ export default function EditorPage() {
           "zod": "^3.22.0"
         }
       }, null, 2) 
-    },
-    {
-      id: 'app-json',
-      name: 'app.json',
-      path: 'app.json',
-      type: 'json',
-      content: JSON.stringify({
-        expo: {
-          name: "My New App",
-          slug: "my-new-app",
-          version: "1.0.0",
-          orientation: "portrait",
-          icon: "./assets/icon.png",
-          userInterfaceStyle: "light",
-          splash: {
-            image: "./assets/splash.png",
-            resizeMode: "contain",
-            backgroundColor: "#ffffff"
-          },
-          assetBundlePatterns: ["**/*"],
-          ios: { supportsTablet: true },
-          android: { adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#ffffff" } },
-          web: { favicon: "./assets/favicon.png" }
-        }
-      }, null, 2)
     },
     { 
       id: 'app-tsx', 
@@ -150,21 +129,6 @@ const styles = StyleSheet.create({
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === '`') {
-        e.preventDefault();
-        setShowTerminal(prev => !prev);
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsCommandOpen(true);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
   const handleFileSelect = (id: string) => {
@@ -172,6 +136,47 @@ const styles = StyleSheet.create({
     if (!openEditors.includes(id)) {
       setOpenEditors(prev => [...prev, id]);
     }
+  };
+
+  const handleDrop = async (e: React.DragEvent, spatialHint?: string) => {
+    const atom = e.dataTransfer.getData('atom');
+    if (!atom || !ATOM_SNIPPETS[atom]) return;
+
+    const currentFile = files.find(f => f.id === activeFileId);
+    if (!currentFile || currentFile.type !== 'screen') {
+      toast({ variant: 'destructive', title: "Target Error", description: "Select a screen file to drop components." });
+      return;
+    }
+
+    addLog(`FORGE: Injecting ${atom} locally...`);
+    const snippet = ATOM_SNIPPETS[atom];
+    
+    // Naive JSX injection: Look for the last closing container tag
+    let content = currentFile.content;
+    const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
+    let lastIndex = -1;
+    let foundTag = '';
+
+    for (const tag of containers) {
+      const idx = content.lastIndexOf(tag);
+      if (idx > lastIndex) {
+        lastIndex = idx;
+        foundTag = tag;
+      }
+    }
+
+    if (lastIndex !== -1) {
+      const before = content.substring(0, lastIndex);
+      const after = content.substring(lastIndex);
+      content = `${before}\n      ${snippet}\n    ${after}`;
+    } else {
+      // Fallback: Append before the last semicolon or brace
+      content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+    }
+
+    const formatted = await formatCode(content);
+    setFiles(prev => prev.map(f => f.id === currentFile.id ? { ...f, content: formatted } : f));
+    toast({ title: "Component Added", description: `Injected high-fidelity ${atom} into current screen.` });
   };
 
   const handleGenerate = async (customPrompt?: string, isClone = false, intent: 'create' | 'refine' = 'create', imageBase64?: string, imagesBase64?: string[]) => {
@@ -309,10 +314,6 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
 
-  const problemsCount = useMemo(() => {
-    return terminalLogs.filter(log => log.includes('METRO ERROR')).length;
-  }, [terminalLogs]);
-
   const renderSidebarContent = () => {
     switch (activeActivity) {
       case 'explorer':
@@ -437,15 +438,7 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
                 isGenerating={isGenerating} 
                 currentDevice={currentDevice} 
                 zoom={zoom} 
-                onDrop={(e, spatialHint) => {
-                  const atom = e.dataTransfer.getData('atom');
-                  const source = e.dataTransfer.getData('dataSource');
-                  if (atom) {
-                    const spatialMsg = spatialHint ? ` and place it ${spatialHint}` : "";
-                    handleGenerate(`Add a high-fidelity ${atom} component to the current screen${spatialMsg}. Intelligently integrate it into the existing layout hierarchy (e.g., inside a Header or Row if appropriate).`, false, 'refine');
-                  }
-                  if (source) handleGenerate(`Architect a full data binding for the selected source: ${source}.`, false, 'refine');
-                }}
+                onDrop={handleDrop}
                 onError={handleEmulatorError}
               />
             )}
@@ -481,7 +474,7 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
         projectName={projectName} 
         lineCount={activeFile?.content.split('\n').length || 0}
         activeFile={activeFile}
-        problemsCount={problemsCount}
+        problemsCount={terminalLogs.filter(log => log.includes('METRO ERROR')).length}
         onToggleTerminal={() => setShowTerminal(prev => !prev)}
       />
       
