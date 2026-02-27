@@ -33,7 +33,8 @@ import {
   Workflow,
   FastForward,
   CheckCircle2,
-  ChevronRight
+  ChevronRight,
+  Layout
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
