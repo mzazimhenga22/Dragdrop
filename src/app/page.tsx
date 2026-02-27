@@ -25,7 +25,15 @@ import {
   Terminal,
   Activity,
   Github,
-  Cloud
+  Cloud,
+  CpuIcon,
+  HardDrive,
+  Network,
+  Lock,
+  Workflow,
+  FastForward,
+  CheckCircle2,
+  ChevronRight
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
@@ -187,7 +195,7 @@ export default function LandingPage() {
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
   return (
-    <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[800vh] selection:bg-primary/30">
+    <div ref={containerRef} className="relative bg-[#020202] text-foreground h-[1200vh] selection:bg-primary/30 overflow-x-hidden">
       {/* Background Vignette */}
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
       
@@ -200,11 +208,11 @@ export default function LandingPage() {
           <span className="text-xl font-black tracking-tighter uppercase">Forge AI</span>
         </div>
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-          <Link href="#" className="hover:text-primary transition-colors">Showcase</Link>
-          <Link href="#" className="hover:text-primary transition-colors">Native Bridging</Link>
+          <Link href="#workflow" className="hover:text-primary transition-colors">Workflow</Link>
+          <Link href="#stack" className="hover:text-primary transition-colors">Native Stack</Link>
           <div className="flex items-center gap-2 text-primary/80">
             <Sparkles className="w-3 h-3" />
-            <span className="tracking-widest">Powered by Gemini 2.5 Flash</span>
+            <span className="tracking-widest">Gemini 2.5 Flash</span>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -303,10 +311,10 @@ export default function LandingPage() {
             { name: 'Cloud', icon: <Cloud /> },
           ].map((item, i) => (
             <div key={i} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
-              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors text-white">
                 {item.icon}
               </div>
-              <span className="text-2xl font-black tracking-tighter uppercase">{item.name}</span>
+              <span className="text-2xl font-black tracking-tighter uppercase text-white">{item.name}</span>
             </div>
           ))}
           {/* Duplicate for infinite effect */}
@@ -321,12 +329,87 @@ export default function LandingPage() {
             { name: 'Cloud', icon: <Cloud /> },
           ].map((item, i) => (
             <div key={`dup-${i}`} className="flex items-center gap-4 opacity-30 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default group">
-              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center group-hover:text-primary transition-colors text-white">
                 {item.icon}
               </div>
-              <span className="text-2xl font-black tracking-tighter uppercase">{item.name}</span>
+              <span className="text-2xl font-black tracking-tighter uppercase text-white">{item.name}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* HOW IT WORKS SECTION */}
+      <section id="workflow" className="relative z-[60] py-40 bg-black px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+            <div className="space-y-12">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+                  <Workflow className="w-4 h-4" /> The Forge Workflow
+                </div>
+                <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-[0.9]">From Prompt to <br /><span className="text-primary">Production.</span></h2>
+              </div>
+              
+              <div className="space-y-8">
+                {[
+                  { step: '01', title: 'Define Architecture', desc: 'Describe your vision. Gemini architects a full SDK 55 file structure, including navigation, screens, and types.', icon: <Layout className="text-blue-400" /> },
+                  { step: '02', title: 'Forge Visually', desc: 'Drag native components onto the device canvas. Forge Studio intelligently bridges the TypeScript logic.', icon: <MousePointer2 className="text-purple-400" /> },
+                  { step: '03', title: 'Native Bridging', desc: 'Add Kotlin or Swift modules for complex device-level logic. Our IDE understands native Expo modules.', icon: <CpuIcon className="text-orange-400" /> },
+                  { step: '04', title: 'Cloud Sync', desc: 'Connect Firebase or Google Cloud services with one click. Dependencies and configs are handled automatically.', icon: <Cloud className="text-emerald-400" /> },
+                ].map((item, i) => (
+                  <motion.div 
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    key={i} 
+                    className="flex gap-6 group"
+                  >
+                    <div className="text-4xl font-black opacity-10 group-hover:opacity-100 group-hover:text-primary transition-all duration-500">{item.step}</div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-white/5">{item.icon}</div>
+                        <h3 className="text-xl font-black uppercase tracking-tighter text-white">{item.title}</h3>
+                      </div>
+                      <p className="text-muted-foreground text-sm leading-relaxed max-w-md">{item.desc}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute inset-0 bg-primary/20 blur-[120px] rounded-full animate-pulse" />
+              <div className="relative aspect-square rounded-[3rem] border border-white/10 bg-white/5 overflow-hidden p-8 flex flex-col items-center justify-center gap-8">
+                <div className="w-full aspect-video bg-black/60 rounded-2xl border border-white/10 p-4 flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-red-500" />
+                    <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                  </div>
+                  <div className="font-mono text-[10px] text-primary/60">
+                    <span className="text-purple-400">export default function</span> <span className="text-blue-400">HomeScreen</span>() {'{'} <br />
+                    &nbsp;&nbsp;<span className="text-purple-400">return</span> (<br />
+                    &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span className="text-emerald-400">View</span> style={'{'}styles.container{'}'}&gt;<br />
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span className="text-emerald-400">Hero</span> /&gt;<br />
+                    &nbsp;&nbsp;&nbsp;&nbsp;&lt;/<span className="text-emerald-400">View</span>&gt;<br />
+                    &nbsp;&nbsp;);<br />
+                    {'}'}
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                   <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center text-primary border border-primary/20 animate-float">
+                      <Zap className="w-8 h-8 fill-primary" />
+                   </div>
+                   <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center text-secondary border border-secondary/20 animate-float [animation-delay:1s]">
+                      <Code2 className="w-8 h-8" />
+                   </div>
+                   <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 border border-emerald-500/20 animate-float [animation-delay:2s]">
+                      <Smartphone className="w-8 h-8" />
+                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -335,7 +418,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="flex flex-col md:flex-row justify-between items-end gap-8">
             <div className="space-y-4">
-              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter">Forge Atoms</h2>
+              <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter text-white">Forge Atoms</h2>
               <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Drag high-fidelity native components into your project</p>
             </div>
             <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto">
@@ -346,54 +429,98 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CAPABILITIES GRID */}
-      <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
+      {/* TECHNICAL STACK / NATIVE BRIDGING */}
+      <section id="stack" className="relative z-[60] bg-black py-40 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto space-y-32">
-          <div className="text-center space-y-4">
-             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter">Native Intelligence</h2>
-             <p className="text-muted-foreground text-sm uppercase tracking-[0.4em]">Optimized for the modern mobile stack</p>
+          <div className="text-center space-y-6">
+            <div className="inline-flex items-center gap-2 text-secondary font-black uppercase tracking-[0.4em] text-[10px]">
+              <Network className="w-4 h-4" /> Native Module Intelligence
+            </div>
+            <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-none">Bridge the <br /><span className="text-secondary">Native Gap.</span></h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-primary/30 transition-all">
-              <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Box className="w-8 h-8 text-primary" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-12 space-y-8 group hover:border-orange-500/30 transition-all overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Terminal className="w-40 h-40 text-orange-500" />
               </div>
-              <h3 className="text-3xl font-black uppercase tracking-tight">Drag & Drop Engine</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Build visually. Drop native atoms like Video, Blur, and Maps directly onto your device preview. AI handles the TypeScript implementation.
-              </p>
+              <div className="w-16 h-16 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Terminal className="w-8 h-8 text-orange-500" />
+              </div>
+              <div className="space-y-4 relative z-10">
+                <h3 className="text-4xl font-black uppercase tracking-tight text-white">Kotlin Logic</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Generate pure Kotlin code for performance-critical Android modules. Forge AI understands the Expo Module API and creates the necessary bridges automatically.
+                </p>
+                <div className="pt-4 flex gap-4">
+                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[10px] font-black uppercase tracking-widest border border-orange-500/20">Android Native</div>
+                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[10px] font-black uppercase tracking-widest border border-orange-500/20">Hermes JSI</div>
+                </div>
+              </div>
             </div>
 
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-secondary/30 transition-all">
-              <div className="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Terminal className="w-8 h-8 text-secondary" />
+            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-12 space-y-8 group hover:border-blue-500/30 transition-all overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Zap className="w-40 h-40 text-blue-500" />
               </div>
-              <h3 className="text-3xl font-black uppercase tracking-tight">Kotlin Bridging</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Add native module logic with `.kt` and `.swift` support. Forge Studio understands Expo Modules and generates the necessary bridge code.
-              </p>
-            </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 space-y-6 group hover:border-green-500/30 transition-all">
-              <div className="w-16 h-16 rounded-2xl bg-green-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Database className="w-8 h-8 text-green-500" />
+              <div className="w-16 h-16 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Zap className="w-8 h-8 text-blue-500" />
               </div>
-              <h3 className="text-3xl font-black uppercase tracking-tight">Firebase Connect</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Instantly link Google Cloud services. One-click integration for Firestore, Auth, and Storage with automatic dependency management.
-              </p>
+              <div className="space-y-4 relative z-10">
+                <h3 className="text-4xl font-black uppercase tracking-tight text-white">Swift Runtime</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Design iOS-exclusive features with Swift. Seamlessly integrate Apple-native frameworks like HealthKit, HomeKit, and CoreML through our automated bridging engine.
+                </p>
+                <div className="pt-4 flex gap-4">
+                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-black uppercase tracking-widest border border-blue-500/20">iOS Native</div>
+                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-black uppercase tracking-widest border border-blue-500/20">Core Animation</div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* CLOUD CONNECTIVITY SECTION */}
+      <section className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+        <div className="max-w-7xl mx-auto flex flex-col items-center">
+           <div className="text-center space-y-6 mb-24">
+             <div className="inline-flex items-center gap-2 text-emerald-400 font-black uppercase tracking-[0.4em] text-[10px]">
+               <Database className="w-4 h-4" /> Real-time Cloud Integration
+             </div>
+             <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-none">Live Data <br /><span className="text-emerald-400">Auto-Link.</span></h2>
+           </div>
+
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 w-full">
+              {[
+                { title: 'Firestore Sync', desc: 'Real-time document streaming. Forge automatically generates Zod schemas for your Firestore collections.', icon: <Database className="text-orange-500" /> },
+                { title: 'Auth Pro', icon: <Lock className="text-blue-500" />, desc: 'Standardized authentication flows. Login, Signup, and Social hooks ready for deployment.' },
+                { title: 'Cloud Storage', icon: <HardDrive className="text-emerald-500" />, desc: 'High-performance media hosting. Auto-detect image and video uploads to Google Cloud buckets.' },
+              ].map((item, i) => (
+                <div key={i} className="space-y-6 p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:bg-white/[0.04] transition-all">
+                  <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center">
+                    {item.icon}
+                  </div>
+                  <h3 className="text-2xl font-black uppercase tracking-tight text-white">{item.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
+                  <Button variant="link" className="text-primary font-black uppercase tracking-widest p-0 h-auto text-[10px] group">
+                    Learn More <ChevronRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </div>
+              ))}
+           </div>
         </div>
       </section>
 
       {/* FINAL CTA */}
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
         <div className="relative z-10 space-y-16">
-           <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8]">
-             BUILD <br /> <span className="text-primary">FASTER.</span>
-           </h2>
+           <div className="space-y-4">
+             <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8] text-white">
+               BUILD <br /> <span className="text-primary">FASTER.</span>
+             </h2>
+             <p className="text-muted-foreground uppercase tracking-[0.5em] text-sm">Join the next generation of mobile architects.</p>
+           </div>
            <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group">
              <Link href="/editor">
                Launch Forge IDE
@@ -404,20 +531,74 @@ export default function LandingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl aspect-square bg-primary/20 blur-[200px] pointer-events-none rounded-full" />
       </section>
 
-      <footer className="py-24 border-t border-white/5 bg-black px-12 text-center relative z-[70]">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-16">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center">
-              <Zap className="text-primary w-5 h-5 fill-primary" />
+      {/* FOOTER */}
+      <footer className="py-24 border-t border-white/5 bg-[#050505] px-12 relative z-[70]">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-24">
+            <div className="col-span-1 md:col-span-1 space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                  <Zap className="text-white w-5 h-5 fill-white" />
+                </div>
+                <span className="font-black text-lg uppercase tracking-widest text-white">Forge AI</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+                The world's most advanced AI-native workspace for professional React Native and Expo development. Bridging the gap between vision and production.
+              </p>
+              <div className="flex gap-4">
+                 {[Github, Globe, Network].map((Icon, i) => (
+                   <div key={i} className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-white hover:bg-white/10 cursor-pointer transition-all">
+                      <Icon className="w-4 h-4" />
+                   </div>
+                 ))}
+              </div>
             </div>
-            <span className="font-black text-sm uppercase tracking-widest">Forge AI Studio</span>
+
+            <div className="space-y-6">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Platform</h4>
+              <ul className="space-y-3 text-xs text-muted-foreground font-medium">
+                <li><Link href="#" className="hover:text-primary transition-colors">Visual Editor</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">AI Architect</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Native Bridging</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Cloud Sync</Link></li>
+              </ul>
+            </div>
+
+            <div className="space-y-6">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Resources</h4>
+              <ul className="space-y-3 text-xs text-muted-foreground font-medium">
+                <li><Link href="#" className="hover:text-primary transition-colors">SDK 55 Docs</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Component Library</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Expo Modules</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">API Reference</Link></li>
+              </ul>
+            </div>
+
+            <div className="space-y-6">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Company</h4>
+              <ul className="space-y-3 text-xs text-muted-foreground font-medium">
+                <li><Link href="#" className="hover:text-primary transition-colors">About Forge</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+                <li><Link href="#" className="hover:text-primary transition-colors">Contact Support</Link></li>
+              </ul>
+            </div>
           </div>
-          <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Link href="#" className="hover:text-primary">Powered by Gemini</Link>
-            <Link href="#" className="hover:text-primary">Terms of Service</Link>
-            <Link href="#" className="hover:text-primary">API Docs</Link>
+
+          <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">© 2024 Forge AI Studio. All rights reserved.</p>
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2">
+                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                 <span className="text-[10px] font-black uppercase tracking-widest text-green-500/60">Systems Operational</span>
+              </div>
+              <div className="h-4 w-px bg-white/10" />
+              <div className="flex items-center gap-2 text-primary/60">
+                <Sparkles className="w-3 h-3" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Powered by Gemini</span>
+              </div>
+            </div>
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-20">© 2024 Forge AI. SDK 55 Verified.</p>
         </div>
       </footer>
 
@@ -428,6 +609,13 @@ export default function LandingPage() {
         }
         .animate-marquee {
           animation: marquee 30s linear infinite;
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-20px); }
+        }
+        .animate-float {
+          animation: float 6s ease-in-out infinite;
         }
       `}</style>
     </div>
