@@ -61,13 +61,47 @@ export function SidebarTheme({ theme, setTheme, onApply, onQuickForge }: Sidebar
               className="w-12 h-12 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden group cursor-pointer" 
               style={{ backgroundColor: theme.primary }} 
             >
-               <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+               <input 
+                 type="color" 
+                 className="absolute inset-0 opacity-0 cursor-pointer"
+                 value={theme.primary}
+                 onChange={(e) => setTheme({ ...theme, primary: e.target.value })}
+               />
+               <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                   <Droplets className="w-4 h-4 text-white" />
                </div>
             </div>
             <Input 
               value={theme.primary} 
               onChange={(e) => setTheme({ ...theme, primary: e.target.value })} 
+              className="h-12 text-[11px] font-mono uppercase bg-white/[0.02] border-white/5 focus-visible:ring-primary/20 rounded-xl flex-1"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+             <Label className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground">Page Background</Label>
+             <span className="text-[9px] font-mono text-muted-foreground uppercase">{theme.background}</span>
+          </div>
+          <div className="flex gap-3">
+            <div 
+              className="w-12 h-12 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden group cursor-pointer" 
+              style={{ backgroundColor: theme.background }} 
+            >
+               <input 
+                 type="color" 
+                 className="absolute inset-0 opacity-0 cursor-pointer"
+                 value={theme.background}
+                 onChange={(e) => setTheme({ ...theme, background: e.target.value })}
+               />
+               <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <Droplets className="w-4 h-4 text-white" />
+               </div>
+            </div>
+            <Input 
+              value={theme.background} 
+              onChange={(e) => setTheme({ ...theme, background: e.target.value })} 
               className="h-12 text-[11px] font-mono uppercase bg-white/[0.02] border-white/5 focus-visible:ring-primary/20 rounded-xl flex-1"
             />
           </div>

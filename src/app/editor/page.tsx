@@ -27,10 +27,10 @@ import { Menu, Settings2, FolderOpen, Sparkles, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const ATOM_SNIPPETS: Record<string, string> = {
-  'Header': `<View style={{ height: 80, width: '100%', backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f0f0f0', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#000', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
-  'Card': `<View style={{ padding: 20, backgroundColor: '#fff', borderRadius: 16, margin: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 }}>\n  <Text style={{ color: '#000', fontSize: 18, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#666', fontSize: 14, marginTop: 8 }}>Generic card description content goes here...</Text>\n</View>`,
+  'Header': `<View style={{ height: 80, width: '100%', backgroundColor: '#000', borderBottomWidth: 1, borderBottomColor: '#333', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
+  'Card': `<View style={{ padding: 20, backgroundColor: '#1a1a1a', borderRadius: 16, margin: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#aaa', fontSize: 14, marginTop: 8 }}>Generic card description content goes here...</Text>\n</View>`,
   'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 14, paddingHorizontal: 28, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>\n  <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Action Button</Text>\n</TouchableOpacity>`,
-  'Text': `<Text style={{ color: '#000', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
+  'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
   'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
   'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
   'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
@@ -96,13 +96,13 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#000',
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 16,
-    color: '#000',
+    color: '#fff',
     textAlign: 'center',
     paddingHorizontal: 20,
   }
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   const [theme, setTheme] = useState<ProjectTheme>({
     primary: '#D54AF7',
     secondary: '#5538E0',
-    background: '#0a0a0a',
+    background: '#000000',
     radius: 12
   });
 
@@ -363,7 +363,7 @@ Use a clean, professional aesthetic with deep blue accents and plenty of whitesp
           <SidebarTheme 
             theme={theme} 
             setTheme={setTheme} 
-            onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')}
+            onApply={() => handleGenerate(`Apply updated theme styles across all components. Specifically ensure the global background color is synced to ${theme.background} in the main container styles.`, false, 'refine')}
             onQuickForge={(instruction) => handleGenerate(instruction, false, 'refine')}
           />
         );

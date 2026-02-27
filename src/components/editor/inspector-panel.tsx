@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { Smartphone, Type, Palette, Layout, MousePointer2, Settings2, Box, Sparkles, Activity, Cpu, Zap, ShieldCheck, Code, Layers, Database, Link, ArrowRight, AlignLeft, AlignCenter, AlignRight, MoveHorizontal, MoveVertical } from 'lucide-react';
+import { Smartphone, Type, Palette, Layout, MousePointer2, Settings2, Box, Sparkles, Activity, Cpu, Zap, ShieldCheck, Code, Layers, Database, Link, ArrowRight, AlignLeft, AlignCenter, AlignRight, MoveHorizontal, MoveVertical, Droplets } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -23,6 +23,7 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
   const [rawStyle, setRawStyle] = useState("");
   const [contentUpdate, setContentUpdate] = useState("");
   const [selectedSourceId, setSelectedSourceId] = useState("");
+  const [bgColor, setBgColor] = useState("#000000");
 
   if (!activeFile || (activeFile.type !== 'screen' && activeFile.type !== 'native')) {
     return (
@@ -124,6 +125,37 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
 
           <TabsContent value="styles" className="pt-6 space-y-8 animate-in fade-in slide-in-from-bottom-2">
             <div className="space-y-5">
+              <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
+                <Droplets className="w-3.5 h-3.5" /> Background Color
+              </label>
+              <div className="flex gap-3">
+                <div 
+                  className="w-10 h-10 rounded-xl border border-white/10 shadow-lg relative overflow-hidden group cursor-pointer shrink-0" 
+                  style={{ backgroundColor: bgColor }} 
+                >
+                   <input 
+                     type="color" 
+                     className="absolute inset-0 opacity-0 cursor-pointer"
+                     value={bgColor}
+                     onChange={(e) => setBgColor(e.target.value)}
+                   />
+                </div>
+                <Input 
+                  value={bgColor} 
+                  onChange={(e) => setBgColor(e.target.value)} 
+                  className="h-10 text-[11px] font-mono uppercase bg-black/40 border-white/5 rounded-xl flex-1"
+                />
+                <Button 
+                  size="sm"
+                  className="h-10 px-3 bg-primary/10 hover:bg-primary/20 text-primary border-none"
+                  onClick={() => onRefine(`Update the background color of the selected component to ${bgColor}. If this is the root container, ensure the entire screen background is updated.`)}
+                >
+                  Apply
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-5 pt-4 border-t border-white/5">
                <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <Label className="text-[10px] font-bold uppercase text-white/60 tracking-tight">Corner Radius</Label>
@@ -132,6 +164,7 @@ export function InspectorPanel({ activeFile, theme, onRefine, dataSources = [] }
                 <Slider value={[theme.radius]} max={40} step={2} />
               </div>
             </div>
+            
             <div className="space-y-4 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-widest flex items-center gap-2">
                 <Code className="w-3.5 h-3.5 text-primary" /> Raw StyleSheet
