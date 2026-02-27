@@ -2,7 +2,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Zap, Eye, Code2, Grid, Download, History, MonitorSmartphone, Share2, Play, LayoutPanelLeft, Save, Plus, Trash2 } from 'lucide-react';
+import { Zap, Eye, Code2, Grid, Download, History, Share2, Play, Save, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { 
   DropdownMenu, 
@@ -51,14 +51,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
           <Eye className="h-3.5 w-3.5 mr-2" /> Design
         </Button>
         <Button 
-          variant={viewTab === 'split' ? 'secondary' : 'ghost'} 
-          size="sm" 
-          onClick={() => setViewTab('split')} 
-          className={cn("h-8 rounded-lg text-[10px] font-black uppercase px-4", viewTab === 'split' && "bg-card shadow-sm text-primary")}
-        >
-          <LayoutPanelLeft className="h-3.5 w-3.5 mr-2" /> Split
-        </Button>
-        <Button 
           variant={viewTab === 'code' ? 'secondary' : 'ghost'} 
           size="sm" 
           onClick={() => setViewTab('code')} 
@@ -81,10 +73,6 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
           <Play className="w-3.5 h-3.5 mr-2" /> Run Build
         </Button>
 
-        <Button variant="ghost" size="sm" className="h-9 px-3 border border-white/5 rounded-lg text-[10px] font-black uppercase text-primary hover:bg-primary/10" onClick={onSave}>
-          <Save className="w-3.5 h-3.5 mr-2" /> Save Project
-        </Button>
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-9 w-9 border border-white/5">
@@ -95,9 +83,11 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
             <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest cursor-pointer" onClick={onNewProject}>
               <Plus className="w-3.5 h-3.5 mr-2" /> New Project
             </DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest cursor-pointer" onClick={onSave}>
+              <Save className="w-3.5 h-3.5 mr-2" /> Save Snapshot
+            </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/10" />
-            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-50">Snapshot: Initial Prompt</DropdownMenuItem>
-            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-50">Snapshot: Auth Integration</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs uppercase font-bold tracking-widest opacity-50">View History</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -112,3 +102,5 @@ export function EditorHeader({ projectName, viewTab, setViewTab, onBundle, onBui
     </header>
   );
 }
+
+    
