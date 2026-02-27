@@ -48,7 +48,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
     return `https://snack.expo.dev/embedded?code=${encodeURIComponent(activeFile.content)}&platform=android&preview=true&hideEditor=true&theme=dark&dependencies=${encodeURIComponent(depsStr)}`;
   }, [activeFile, files]);
 
-  // Determine if the current file is renderable or if we should fallback to App.tsx
   const renderableFile = useMemo(() => {
     if (activeFile?.name === 'App.tsx' || activeFile?.type === 'screen') return activeFile;
     return files.find(f => f.name === 'App.tsx');
@@ -67,7 +66,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
         onDrop(e);
       }}
     >
-      {/* Workspace Controls */}
       <div className="absolute top-8 left-8 flex flex-col gap-2 z-[150]">
         <button 
           onClick={() => setPreviewMode(prev => prev === 'android' ? 'web' : 'android')}
@@ -80,12 +78,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
           className={cn("p-2.5 rounded-xl border transition-all shadow-xl group relative", previewMode === 'web' ? "bg-primary text-white border-primary" : "bg-black/60 text-muted-foreground border-white/10 backdrop-blur-md")}
         >
           <Activity className="w-4 h-4" />
-        </button>
-        <button 
-          onClick={() => setShowRulers(!showRulers)}
-          className={cn("p-2.5 rounded-xl border transition-all shadow-xl", showRulers ? "bg-primary text-white border-primary" : "bg-black/60 text-muted-foreground border-white/10 backdrop-blur-md")}
-        >
-          <Ruler className="w-4 h-4" />
         </button>
       </div>
 
@@ -103,7 +95,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
           transformOrigin: 'top center'
         }}
       >
-        {/* Status Bar */}
         <div className="absolute top-0 left-0 right-0 h-10 z-[120] flex items-center justify-between px-8 pointer-events-none opacity-60">
            <span className="text-[10px] font-bold text-white">9:41</span>
            <div className="flex items-center gap-1.5">
@@ -113,7 +104,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
            </div>
         </div>
 
-        {/* Dynamic Notch */}
         {currentDevice.notchType !== 'none' && (
           <div className={cn(
             "absolute top-0 left-1/2 -translate-x-1/2 z-[150] flex items-center justify-center bg-[#1a1a1a] pointer-events-none",
@@ -152,7 +142,6 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
               )}
             </div>
           )}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-white/10 rounded-full z-[150] pointer-events-none" />
         </div>
       </div>
     </div>

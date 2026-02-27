@@ -41,7 +41,6 @@ export default function EditorPage() {
   const [dataSources, setDataSources] = useState<DataSource[]>([
     { id: 'api-1', name: 'Product Catalog', type: 'api', endpoint: 'https://api.example.com/products', schema: { name: 'string', price: 'number', image: 'string' } },
   ]);
-  const [bindings, setBindings] = useState<DataBinding[]>([]);
 
   const INITIAL_FILES: VFile[] = [
     { 
@@ -89,13 +88,6 @@ export default function EditorPage() {
             image: "./assets/splash.png",
             resizeMode: "contain",
             backgroundColor: "#050505"
-          },
-          ios: { supportsTablet: true },
-          android: {
-            adaptiveIcon: {
-              foregroundImage: "./assets/adaptive-icon.png",
-              backgroundColor: "#050505"
-            }
           }
         }
       }, null, 2)
@@ -112,14 +104,7 @@ export default function EditorPage() {
       name: 'metro.config.js',
       path: 'metro.config.js',
       type: 'config',
-      content: "const { getDefaultConfig } = require('expo/metro-config');\n\nconst config = getDefaultConfig(__dirname);\n\nmodule.exports = config;"
-    },
-    {
-      id: 'gitignore',
-      name: '.gitignore',
-      path: '.gitignore',
-      type: 'config',
-      content: "node_modules/\n.expo/\ndist/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n\n# macOS\n.DS_Store"
+      content: "const { getDefaultConfig } = require('expo/metro-config');\nconst config = getDefaultConfig(__dirname);\nmodule.exports = config;"
     },
     { 
       id: 'app-tsx', 
@@ -139,7 +124,7 @@ export default function App() {
         <View style={styles.content}>
           <View style={styles.iconContainer}>
             <Sparkles size={48} color="#D54AF7" />
-          </motion.div>
+          </View>
           <Text style={styles.text}>FORGE STUDIO</Text>
           <Text style={styles.subtext}>SDK 55 ARCHITECTURE LOADED</Text>
           
@@ -227,44 +212,20 @@ const styles = StyleSheet.create({
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
-  // Global Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Toggle Terminal: Ctrl + ` or Cmd + `
       if ((e.ctrlKey || e.metaKey) && e.key === '`') {
         e.preventDefault();
         setShowTerminal(prev => !prev);
       }
-      // Open Command Palette: Ctrl + K or Cmd + K
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
         setIsCommandOpen(true);
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  // Persistence
-  useEffect(() => {
-    const saved = localStorage.getItem('forge-project-v5');
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        if (data.files && data.files.length > 0) {
-          setFiles(data.files);
-          setProjectName(data.projectName);
-          setTheme(data.theme);
-          if (data.dataSources) setDataSources(data.dataSources);
-        }
-      } catch (e) {}
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('forge-project-v5', JSON.stringify({ files, projectName, theme, dataSources }));
-  }, [files, projectName, theme, dataSources]);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
@@ -372,7 +333,6 @@ const styles = StyleSheet.create({
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <div className="px-2 text-[10px] opacity-20 italic">Searching source and node_modules...</div>
           </div>
         );
       case 'forge':
@@ -387,8 +347,6 @@ const styles = StyleSheet.create({
             chatHistory={chatHistory}
             dataSources={dataSources}
             onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])}
-            githubUrl=""
-            setGithubUrl={() => {}}
           />
         );
       case 'theme':
@@ -417,36 +375,11 @@ const styles = StyleSheet.create({
           if (confirm("Reset current project? This will wipe your virtual file system.")) {
             setFiles(INITIAL_FILES);
             setProjectName("New Mobile Project");
-            localStorage.removeItem('forge-project-v5');
           }
         }}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
-        {/* Mobile Navigation */}
-        {isMobile && (
-          <div className="absolute top-4 left-4 z-[100] flex gap-2">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button size="icon" variant="secondary" className="rounded-full shadow-lg bg-black/60 backdrop-blur-md border border-white/10">
-                  <Menu className="w-4 h-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="p-0 w-[300px] bg-card">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigation</SheetTitle>
-                  <SheetDescription>Access project files and AI</SheetDescription>
-                </SheetHeader>
-                <div className="flex h-full">
-                  <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
-                  <div className="flex-1 overflow-hidden">{renderSidebarContent()}</div>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
-        )}
-
-        {/* Desktop Sidebar (Activity Bar + Sidebar Panel) */}
         {!isMobile && (
           <div className="flex border-r shrink-0">
             <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
@@ -475,8 +408,9 @@ const styles = StyleSheet.create({
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
                   if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
-                  if (source) handleGenerate(`Architect a full data binding for the selected source.`, false, 'refine');
-                }} 
+                  if (source) handleGenerate(`Architect a full data binding for the selected source: ${source}.`, false, 'refine');
+                }}
+                onError={(err) => setTerminalLogs(prev => [...prev, `METRO ERROR: ${err}`])}
               />
             )}
             {viewTab === 'code' && (
