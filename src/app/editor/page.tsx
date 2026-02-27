@@ -17,9 +17,14 @@ import { Terminal } from '@/components/editor/terminal';
 import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Menu, Settings2, FolderOpen, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function EditorPage() {
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [projectName, setProjectName] = useState('New Mobile Project');
   const [prompt, setPrompt] = useState('');
   const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([]);
@@ -110,7 +115,7 @@ const styles = StyleSheet.create({
   const [sidebarTab, setSidebarTab] = useState<'forge' | 'chat' | 'files' | 'theme'>('forge');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
-  const [zoom, setZoom] = useState(0.85);
+  const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
   // Persistence
@@ -197,6 +202,59 @@ const styles = StyleSheet.create({
     return isLandscape ? { ...d, width: d.height, height: d.width } : d;
   }, [selectedDeviceId, isLandscape]);
 
+  const renderSidebar = () => (
+    <div className="flex flex-col h-full bg-card overflow-hidden">
+      <div className="flex items-center justify-around border-b h-12 shrink-0 bg-card">
+        {['forge', 'chat', 'files', 'theme'].map(tab => (
+          <button 
+            key={tab}
+            onClick={() => setSidebarTab(tab as any)} 
+            className={cn(
+              "h-12 w-full flex flex-col items-center justify-center gap-1 transition-all", 
+              sidebarTab === tab ? "text-primary border-b-2 border-primary bg-primary/5" : "text-muted-foreground opacity-60 hover:opacity-100"
+            )}
+          >
+            <span className="text-[9px] font-black uppercase tracking-widest">{tab}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex-1 overflow-hidden">
+        {(sidebarTab === 'forge' || sidebarTab === 'chat') && (
+          <SidebarAI 
+            activeTab={sidebarTab as 'forge' | 'chat'}
+            prompt={prompt} setPrompt={setPrompt}
+            isGenerating={isGenerating} 
+            onGenerate={handleGenerate}
+            logs={forgeLogs}
+            chatHistory={chatHistory}
+            githubUrl=""
+            setGithubUrl={() => {}}
+          />
+        )}
+        {sidebarTab === 'files' && (
+          <SidebarFiles 
+            files={files} 
+            activeFileId={activeFileId} 
+            setActiveFileId={setActiveFileId} 
+            previewFileId={previewFileId}
+            setPreviewFileId={setPreviewFileId}
+            onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
+            onAddFile={() => {
+              const name = window.prompt("File name (e.g. Home.tsx):");
+              if (name) {
+                const id = Math.random().toString(36).substr(2, 9);
+                setFiles(prev => [...prev, { id, name, path: `src/${name}`, content: '// New File', type: 'logic' }]);
+                setActiveFileId(id);
+              }
+            }}
+          />
+        )}
+        {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />}
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-body">
       <EditorHeader 
@@ -220,55 +278,40 @@ const styles = StyleSheet.create({
         }}
       />
 
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
-          <div className="flex items-center justify-around border-b h-12 shrink-0 bg-card">
-            {['forge', 'chat', 'files', 'theme'].map(tab => (
-              <button 
-                key={tab}
-                onClick={() => setSidebarTab(tab as any)} 
-                className={cn(
-                  "h-12 w-full flex flex-col items-center justify-center gap-1 transition-all", 
-                  sidebarTab === tab ? "text-primary border-b-2 border-primary bg-primary/5" : "text-muted-foreground opacity-60 hover:opacity-100"
-                )}
-              >
-                <span className="text-[9px] font-black uppercase tracking-widest">{tab}</span>
-              </button>
-            ))}
+      <div className="flex flex-1 overflow-hidden relative">
+        {/* Mobile Navigation Overlays */}
+        {isMobile && (
+          <div className="absolute top-4 left-4 z-[100] flex gap-2">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button size="icon" variant="secondary" className="rounded-full shadow-lg bg-black/60 backdrop-blur-md border border-white/10">
+                  <Menu className="w-4 h-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 w-[300px] bg-card border-r-white/5">
+                {renderSidebar()}
+              </SheetContent>
+            </Sheet>
+            
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button size="icon" variant="secondary" className="rounded-full shadow-lg bg-black/60 backdrop-blur-md border border-white/10">
+                  <Settings2 className="w-4 h-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="p-0 w-[280px] bg-card border-l-white/5">
+                <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
+              </SheetContent>
+            </Sheet>
           </div>
+        )}
 
-          <div className="flex-1 overflow-hidden">
-            {(sidebarTab === 'forge' || sidebarTab === 'chat') && (
-              <SidebarAI 
-                activeTab={sidebarTab as 'forge' | 'chat'}
-                prompt={prompt} setPrompt={setPrompt}
-                isGenerating={isGenerating} 
-                onGenerate={handleGenerate}
-                logs={forgeLogs}
-                chatHistory={chatHistory}
-              />
-            )}
-            {sidebarTab === 'files' && (
-              <SidebarFiles 
-                files={files} 
-                activeFileId={activeFileId} 
-                setActiveFileId={setActiveFileId} 
-                previewFileId={previewFileId}
-                setPreviewFileId={setPreviewFileId}
-                onDeleteFile={(id) => setFiles(prev => prev.filter(f => f.id !== id))}
-                onAddFile={() => {
-                  const name = prompt("File name (e.g. Home.tsx):");
-                  if (name) {
-                    const id = Math.random().toString(36).substr(2, 9);
-                    setFiles(prev => [...prev, { id, name, path: `src/${name}`, content: '// New File', type: 'logic' }]);
-                    setActiveFileId(id);
-                  }
-                }}
-              />
-            )}
-            {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />}
-          </div>
-        </aside>
+        {/* Left Sidebar (Desktop only) */}
+        {!isMobile && (
+          <aside className="w-[300px] border-r bg-card flex flex-col shrink-0">
+            {renderSidebar()}
+          </aside>
+        )}
 
         <main className="flex-1 bg-[#050505] relative overflow-hidden flex flex-col">
           <DeviceControls 
@@ -308,9 +351,12 @@ const styles = StyleSheet.create({
           )}
         </main>
 
-        <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
-          <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
-        </aside>
+        {/* Right Sidebar (Desktop only) */}
+        {!isMobile && (
+          <aside className="w-[280px] border-l bg-card flex flex-col shrink-0">
+            <InspectorPanel activeFile={activeFile} theme={theme} onRefine={(instruction) => handleGenerate(instruction, false, 'refine')} />
+          </aside>
+        )}
       </div>
       
       <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} onAction={(action) => handleGenerate(action, false, 'refine')} />
