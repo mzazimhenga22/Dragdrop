@@ -18,7 +18,9 @@ import {
   Cpu,
   Smartphone,
   Layers,
-  Search
+  Search,
+  Zap,
+  MousePointerClick
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState, useMemo } from 'react';
@@ -31,7 +33,7 @@ interface SidebarSchematicProps {
 interface Node {
   id: string;
   name: string;
-  type: string;
+  type: 'container' | 'layout' | 'component' | 'atom' | 'other';
   children: Node[];
   depth: number;
 }
@@ -40,33 +42,56 @@ export function SidebarSchematic({ activeFile, onSelectComponent }: SidebarSchem
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(['root']));
   const [hiddenNodes, setHiddenNodes] = useState<Set<string>>(new Set());
 
-  // Simple parser to extract component hierarchy from JSX
+  // Dynamic parser to extract component hierarchy from JSX
   const hierarchy = useMemo(() => {
-    if (!activeFile || activeFile.type !== 'screen') return [];
+    if (!activeFile || (activeFile.type !== 'screen' && activeFile.name !== 'App.tsx')) return [];
     
-    const mockNodes: Node[] = [
-      { 
-        id: 'root', name: 'SafeAreaView', type: 'container', depth: 0,
-        children: [
-          { 
-            id: 'scroll', name: 'ScrollView', type: 'layout', depth: 1,
-            children: [
-              { id: 'h1', name: 'Header', type: 'component', depth: 2, children: [] },
-              { 
-                id: 'hero', name: 'HeroSection', type: 'layout', depth: 2,
-                children: [
-                  { id: 't1', name: 'Text (Title)', type: 'atom', depth: 3, children: [] },
-                  { id: 't2', name: 'Text (Subtitle)', type: 'atom', depth: 3, children: [] },
-                ]
-              },
-              { id: 'row1', name: 'TrendingRow', type: 'layout', depth: 2, children: [] },
-              { id: 'row2', name: 'MyListRow', type: 'layout', depth: 2, children: [] },
-            ]
-          }
-        ]
-      }
-    ];
-    return mockNodes;
+    const content = activeFile.content;
+    const lines = content.split('\n');
+    const nodes: Node[] = [];
+    const stack: Node[] = [];
+    
+    // Simple regex to find component tags
+    const tagRegex = /<([A-Z][a-zA-Z0-9.]*|View|Text|ScrollView|SafeAreaView|TouchableOpacity)/g;
+    
+    // For this prototype, we'll build a flat list or simple hierarchy based on common Expo components found in the code
+    let idCounter = 0;
+    
+    // We'll create a root node
+    const rootNode: Node = {
+      id: 'root',
+      name: 'App Root',
+      type: 'container',
+      depth: 0,
+      children: []
+    };
+    nodes.push(rootNode);
+
+    // Scan for high-level components to show in the tree
+    const foundComponents = content.match(tagRegex) || [];
+    const uniqueComponents = Array.from(new Set(foundComponents)).map(t => t.replace('<', ''));
+
+    // Improved heuristic: find unique instances of components to populate the tree
+    // Note: A true AST parser would be better, but regex serves the visual prototype well
+    uniqueComponents.forEach(comp => {
+      if (comp === 'App' || comp === 'root') return;
+      
+      let type: Node['type'] = 'other';
+      if (['View', 'SafeAreaView', 'SafeAreaProvider'].includes(comp)) type = 'container';
+      else if (['ScrollView', 'FlatList', 'SectionList'].includes(comp)) type = 'layout';
+      else if (['Text', 'Image'].includes(comp)) type = 'atom';
+      else if (['TouchableOpacity', 'Pressable', 'Button'].includes(comp)) type = 'component';
+
+      rootNode.children.push({
+        id: `node-${idCounter++}`,
+        name: comp,
+        type: type,
+        depth: 1,
+        children: []
+      });
+    });
+
+    return nodes;
   }, [activeFile]);
 
   const toggleExpand = (id: string) => {
@@ -83,13 +108,13 @@ export function SidebarSchematic({ activeFile, onSelectComponent }: SidebarSchem
     setHiddenNodes(next);
   };
 
-  const getIcon = (type: string) => {
+  const getIcon = (type: Node['type']) => {
     switch(type) {
       case 'container': return <Smartphone className="w-3 h-3" />;
       case 'layout': return <Layout className="w-3 h-3" />;
-      case 'component': return <Box className="w-3 h-3" />;
+      case 'component': return <MousePointerClick className="w-3 h-3" />;
       case 'atom': return <Type className="w-3 h-3" />;
-      default: return <Layers className="w-3 h-3" />;
+      default: return <Box className="w-3 h-3" />;
     }
   };
 
@@ -116,10 +141,16 @@ export function SidebarSchematic({ activeFile, onSelectComponent }: SidebarSchem
             >
               {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
             </button>
-            <div className={cn("w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors")}>
+            <div className={cn(
+              "w-6 h-6 rounded-md flex items-center justify-center transition-colors",
+              node.id === 'root' ? "bg-primary/20 text-primary" : "bg-white/5 text-muted-foreground group-hover:text-primary"
+            )}>
               {getIcon(node.type)}
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-tight text-white/80 group-hover:text-white truncate">
+            <span className={cn(
+              "text-[10px] font-bold uppercase tracking-tight truncate",
+              node.id === 'root' ? "text-primary" : "text-white/80 group-hover:text-white"
+            )}>
               {node.name}
             </span>
           </div>
@@ -151,7 +182,7 @@ export function SidebarSchematic({ activeFile, onSelectComponent }: SidebarSchem
             <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-white flex items-center gap-2">
               <Network className="w-4 h-4 text-primary" /> Blueprint
             </h3>
-            <p className="text-[8px] font-bold uppercase text-muted-foreground/40 tracking-widest">Active Schematic</p>
+            <p className="text-[8px] font-bold uppercase text-muted-foreground/40 tracking-widest">Live Schematic</p>
           </div>
           <button className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-muted-foreground transition-all">
             <Search className="w-3.5 h-3.5" />
@@ -161,12 +192,22 @@ export function SidebarSchematic({ activeFile, onSelectComponent }: SidebarSchem
 
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-1">
-          {hierarchy.length > 0 ? (
+          {hierarchy.length > 0 && hierarchy[0].children.length > 0 ? (
             hierarchy.map(renderNode)
+          ) : hierarchy.length > 0 ? (
+            <div className="space-y-4">
+              {renderNode(hierarchy[0])}
+              <div className="px-10 py-8 text-center border border-dashed border-white/5 rounded-2xl mx-2">
+                <Zap className="w-8 h-8 text-primary/20 mx-auto mb-3" />
+                <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/40 leading-relaxed">
+                  Drag atoms to populate<br/>your blueprint
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 opacity-20 gap-4">
               <Layers className="w-12 h-12" />
-              <p className="text-[9px] font-black uppercase tracking-widest">No Layers Found</p>
+              <p className="text-[9px] font-black uppercase tracking-widest">Scanning Code...</p>
             </div>
           )}
         </div>
