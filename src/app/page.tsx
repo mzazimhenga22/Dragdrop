@@ -118,6 +118,7 @@ export default function LandingPage() {
 
   const backgroundGlow = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, hsla(var(--primary) / 0.15), transparent 80%)`;
 
+  // Storytelling Springs
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
   const marqueeSmooth = useSpring(marqueeProgress, { stiffness: 100, damping: 30 });
   const workflowSmooth = useSpring(workflowProgress, { stiffness: 100, damping: 30 });
@@ -125,6 +126,7 @@ export default function LandingPage() {
   const stackSmooth = useSpring(stackProgress, { stiffness: 100, damping: 30 });
   const cloudSmooth = useSpring(cloudProgress, { stiffness: 100, damping: 30 });
   
+  // HERO CHOREOGRAPHY
   const heroScale = useTransform(smoothProgress, [0, 0.2], [1, 0.8]);
   const heroRotateX = useTransform(smoothProgress, [0, 0.2], [0, 20]);
   const heroOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
@@ -133,20 +135,23 @@ export default function LandingPage() {
   const deviceShowcaseOpacity = useTransform(smoothProgress, [0.15, 0.3, 0.5, 0.6], [0, 1, 1, 0]);
   const deviceShowcaseScale = useTransform(smoothProgress, [0.15, 0.3], [0.8, 1]);
 
+  // MARQUEE RIBBON CHOREOGRAPHY
   const marqueeScale = useTransform(marqueeSmooth, [0, 0.3], [0.8, 1]);
   const marqueeRotateX = useTransform(marqueeSmooth, [0, 0.3], [15, 0]);
   const marqueeOpacity = useTransform(marqueeSmooth, [0, 0.2], [0, 1]);
 
+  // WORKFLOW ASSEMBLY
   const codeScale = useTransform(workflowSmooth, [0.1, 0.4], [0.8, 1]);
   const codeOpacity = useTransform(workflowSmooth, [0.1, 0.2], [0, 1]);
   const codeRotate = useTransform(workflowSmooth, [0.1, 0.4], [5, 0]);
 
+  // EDITOR RISE
   const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
 
-  // STACK (NATIVE BRIDGE) ANIMATIONS
+  // STACK (NATIVE BRIDGE) CONVERGENCE
   const bridgeProgress = useTransform(stackSmooth, [0.1, 0.5], [0, 1]);
   const bridgeOpacity = useTransform(stackSmooth, [0.1, 0.3], [0, 1]);
-  const bridgeScale = useTransform(stackSmooth, [0.1, 0.4], [0.8, 1.2]);
+  const bridgeScale = useSpring(useTransform(stackSmooth, [0.3, 0.4, 0.5], [0.8, 1.2, 1]), { stiffness: 200, damping: 20 });
   
   const bridgeTitleLeftX = useTransform(stackSmooth, [0.05, 0.3], [-1500, 0]);
   const bridgeTitleRightX = useTransform(stackSmooth, [0.05, 0.3], [1500, 0]);
@@ -172,6 +177,7 @@ export default function LandingPage() {
     <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1200vh]")}>
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.6)_100%)]" />
       
+      {/* SEAMLESS NAVIGATION */}
       <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/5 backdrop-blur-3xl">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
@@ -194,7 +200,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* HERO SECTION */}
+      {/* HERO STORY CHAPTER */}
       <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden bg-black">
         <Forge3DScene scrollProgress={smoothProgress} />
 
@@ -273,6 +279,7 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
 
+        {/* DUAL DEVICE SHOWCASE LAYER */}
         <motion.div 
           style={{ opacity: deviceShowcaseOpacity, scale: deviceShowcaseScale }}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none"
@@ -287,7 +294,7 @@ export default function LandingPage() {
         </motion.div>
       </div>
 
-      {/* MARQUEE SECTION (NATIVE STACK RIBBON) */}
+      {/* MARQUEE RIBBON CHAPTER */}
       <section ref={marqueeRef} className="relative z-[60] py-24 bg-black overflow-hidden perspective-1000">
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent z-10" />
         <motion.div 
@@ -319,7 +326,7 @@ export default function LandingPage() {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
-      {/* WORKFLOW SECTION */}
+      {/* WORKFLOW STORY CHAPTER */}
       <section id="workflow" ref={workflowRef} className="relative z-[60] py-40 bg-black px-8 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(213,74,247,0.05),transparent_70%)] pointer-events-none" />
         
@@ -463,7 +470,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* EDITOR SHOWCASE SECTION */}
+      {/* EDITOR STORY CHAPTER (THE REVEAL) */}
       <section ref={editorRef} className="relative z-[60] bg-[#020202] py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
@@ -531,7 +538,7 @@ export default function LandingPage() {
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
-      {/* ATOMS SHOWCASE SECTION */}
+      {/* ATOMS STORY CHAPTER */}
       <section className="relative z-[60] bg-[#020202] py-40 px-8">
         <div className="max-w-7xl mx-auto space-y-24">
           <div className="flex flex-col md:flex-row justify-between items-end gap-12">
@@ -549,10 +556,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* NATIVE BRIDGE SECTION (THE CONVERGENCE) */}
+      {/* NATIVE BRIDGE STORY CHAPTER (THE CONVERGENCE) */}
       <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#020202] to-transparent z-10" />
-        {/* BRIDGE ENERGY FLOWS */}
         <motion.div 
           style={{ opacity: bridgeFlowOpacity }}
           className="absolute inset-0 pointer-events-none"
@@ -609,7 +615,6 @@ export default function LandingPage() {
           </div>
 
           <div className="relative h-[600px] w-full flex items-center justify-center">
-             {/* Left Platform: Kotlin */}
              <motion.div 
                style={{ x: bridgeTitleLeftX, opacity: bridgeOpacity }}
                className="absolute left-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
@@ -626,7 +631,6 @@ export default function LandingPage() {
                 </div>
              </motion.div>
 
-             {/* Central TypeScript Core */}
              <motion.div 
               style={{ scale: bridgeScale }}
               className="z-30 w-56 h-56 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group"
@@ -637,7 +641,6 @@ export default function LandingPage() {
                <div className="absolute -bottom-8 whitespace-nowrap text-[9px] font-bold text-secondary tracking-[0.3em] uppercase opacity-40">Synthesizing Module...</div>
             </motion.div>
 
-            {/* Right Platform: Swift */}
              <motion.div 
                style={{ x: bridgeTitleRightX, opacity: bridgeOpacity }}
                className="absolute right-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
@@ -658,9 +661,8 @@ export default function LandingPage() {
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
-      {/* CLOUD CONNECTIVITY SECTION */}
+      {/* CLOUD STORY CHAPTER */}
       <section ref={cloudRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
-        {/* CINEMATIC NEURAL BACKGROUND */}
         <CloudNeuralScene scrollProgress={cloudSmooth} />
 
         <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10">
@@ -708,7 +710,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FINAL CTA SECTION */}
+      {/* FINAL STORY CHAPTER (THE CTA) */}
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
         <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="relative z-10 space-y-16">
