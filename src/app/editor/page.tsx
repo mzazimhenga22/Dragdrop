@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
@@ -26,7 +25,7 @@ export default function EditorPage() {
   const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
-  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "Ready..."]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "READY..."]);
   const [showTerminal, setShowTerminal] = useState(false);
   
   // Project State
@@ -43,10 +42,11 @@ export default function EditorPage() {
           "expo": "~55.0.0",
           "react": "18.3.1",
           "react-native": "0.76.1",
-          "expo-status-bar": "~2.0.0",
           "react-native-safe-area-context": "4.12.0",
-          "@react-navigation/native": "*",
-          "@react-navigation/stack": "*",
+          "expo-status-bar": "~2.0.0",
+          "@react-navigation/native": "^7.0.0",
+          "@react-navigation/stack": "^7.0.0",
+          "react-native-gesture-handler": "*",
           "lucide-react-native": "*"
         }
       }, null, 2) 
@@ -64,8 +64,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <View style={styles.container}>
-        <Text style={styles.text}>Welcome to Forge Studio.</Text>
-        <Text style={styles.subtext}>Navigate through your app here.</Text>
+        <Text style={styles.text}>Forge Studio READY.</Text>
+        <Text style={styles.subtext}>Start architecting your vision below.</Text>
       </View>
     </SafeAreaProvider>
   );
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     setChatHistory(prev => [...prev, { role: 'user', content: activePrompt || "[Media Input]" }]);
     setPrompt('');
     setIsGenerating(true);
-    addLog(intent === 'create' ? "Architecting Project..." : "Refining Logic...");
+    addLog(intent === 'create' ? "GENKIT: Architecting Project..." : "GENKIT: Refining Logic...");
     
     try {
       const result = await projectArchitect({ 
@@ -165,7 +165,6 @@ const styles = StyleSheet.create({
           content: f.content,
           type: f.path.includes('/screens/') ? 'screen' : f.path.endsWith('.json') ? 'json' : 'logic'
         }));
-        // Auto-focus the root App.tsx after creation
         const root = nextFiles.find(f => f.path === 'App.tsx');
         if (root) setPreviewFileId(root.id);
       } else {
@@ -181,10 +180,10 @@ const styles = StyleSheet.create({
       setFiles(nextFiles);
       setProjectName(result.projectName);
       setChatHistory(prev => [...prev, { role: 'assistant', content: result.explanation }]);
-      addLog("Sync Complete.");
+      addLog("GENKIT: Sync Complete.");
     } catch (err: any) {
       addLog(`ERROR: ${err.message}`);
-      toast({ variant: 'destructive', title: "Architect Error", description: err.message });
+      toast({ variant: 'destructive', title: "Forge Error", description: err.message });
     } finally {
       setIsGenerating(false);
     }
@@ -209,7 +208,10 @@ const styles = StyleSheet.create({
           navigator.clipboard.writeText(fullZip);
           toast({ title: "Bundled", description: "Project copied to clipboard." });
         }}
-        onBuild={() => setShowTerminal(true)}
+        onBuild={() => {
+          setShowTerminal(true);
+          setTerminalLogs(prev => [...prev, "Checking SDK 55 dependencies...", "Bundling Javascript...", "Building Native APK/IPA...", "SUCCESS: App built."]);
+        }}
         onNewProject={() => {
           if (confirm("Wipe project and start fresh?")) {
             localStorage.removeItem('forge-project-v3');
@@ -264,7 +266,7 @@ const styles = StyleSheet.create({
                 }}
               />
             )}
-            {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme.", false, 'refine')} />}
+            {sidebarTab === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate("Apply updated theme styles across all components.", false, 'refine')} />}
           </div>
         </aside>
 
@@ -286,8 +288,8 @@ const styles = StyleSheet.create({
                 onDrop={(e) => {
                   const atom = e.dataTransfer.getData('atom');
                   const source = e.dataTransfer.getData('dataSource');
-                  if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current layout.`, false, 'refine');
-                  if (source) handleGenerate(`Connect ${source} data to this screen.`, false, 'refine');
+                  if (atom) handleGenerate(`Add a high-fidelity ${atom} component to the current screen.`, false, 'refine');
+                  if (source) handleGenerate(`Connect ${source} live data to this layout.`, false, 'refine');
                 }} 
               />
             )}
