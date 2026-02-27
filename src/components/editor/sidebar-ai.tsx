@@ -139,6 +139,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </p>
             </div>
 
+            {/* Google Cloud & Firebase */}
             <div className="space-y-3">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
                 <Cloud className="w-3 h-3 text-orange-500" /> Google Cloud & Firebase
@@ -156,7 +157,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
                     <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-orange-500 transition-colors">
                       {service.icon}
                     </div>
-                    <div className="flex-1 min-0">
+                    <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold text-white/90 truncate">{service.name}</p>
                       <p className="text-[8px] text-muted-foreground truncate">{service.desc}</p>
                     </div>
@@ -166,6 +167,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
+            {/* Data Connectors */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
                 <Database className="w-3 h-3 text-green-500" /> Data Connectors
@@ -183,7 +185,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
                     <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-green-500 transition-colors">
                       {source.icon}
                     </div>
-                    <div className="flex-1 min-0">
+                    <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold text-white/90 truncate">{source.name}</p>
                       <p className="text-[8px] text-muted-foreground truncate">{source.desc}</p>
                     </div>
@@ -193,59 +195,64 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
+            {/* Charts & Visualization */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Layout className="w-3 h-3 text-blue-500" /> Advanced Layouts
+                <BarChart3 className="w-3 h-3 text-yellow-500" /> Analytics & Charts
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {ADVANCED_LAYOUTS.map(layout => (
+              <div className="grid grid-cols-1 gap-2">
+                {CHART_ATOMS.map(chart => (
                   <div 
-                    key={layout.name}
+                    key={chart.name}
                     draggable={true}
                     onDragStart={(e) => {
-                      e.dataTransfer.setData('atom', layout.name);
+                      e.dataTransfer.setData('atom', chart.name);
                     }}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-blue-500/[0.08] hover:border-blue-500/20 cursor-grab transition-all group"
+                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-yellow-500/[0.08] hover:border-yellow-500/20 cursor-grab transition-all group"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-blue-500 transition-colors">
-                      {layout.icon}
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-yellow-500 transition-colors">
+                      {chart.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold text-white/90 truncate">{layout.name}</p>
+                      <p className="text-[10px] font-bold text-white/90 truncate">{chart.name}</p>
+                      <p className="text-[8px] text-muted-foreground truncate">{chart.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
+            {/* Social & Community */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Shield className="w-3 h-3 text-emerald-400" /> Native APIs
+                <Users className="w-3 h-3 text-pink-400" /> Social & Profiles
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {NATIVE_API_ATOMS.map(api => (
+              <div className="grid grid-cols-1 gap-2">
+                {SOCIAL_ATOMS.map(social => (
                   <div 
-                    key={api.name}
+                    key={social.name}
                     draggable={true}
                     onDragStart={(e) => {
-                      e.dataTransfer.setData('logicAction', api.name);
+                      e.dataTransfer.setData('atom', social.name);
                     }}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-emerald-400/[0.08] hover:border-emerald-400/20 cursor-grab transition-all group"
+                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-pink-400/[0.08] hover:border-pink-400/20 cursor-grab transition-all group"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-emerald-400 transition-colors">
-                      {api.icon}
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-pink-400 transition-colors">
+                      {social.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold text-white/90 truncate">{api.name}</p>
+                      <p className="text-[10px] font-bold text-white/90 truncate">{social.name}</p>
+                      <p className="text-[8px] text-muted-foreground truncate">{social.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
+            {/* Native Components */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Cpu className="w-3 h-3 text-orange-400" /> Expo Power
+                <Cpu className="w-3 h-3 text-orange-400" /> Expo Power Atoms
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {EXPO_POWER_ATOMS.map(item => (
@@ -266,9 +273,10 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
+            {/* General Atoms */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Plus className="w-3 h-3 text-primary" /> General Atoms
+                <Plus className="w-3 h-3 text-primary" /> General UI Atoms
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {PROJECT_ATOMS.map(item => (
@@ -291,9 +299,39 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Quick Build Actions */}
             <div className="space-y-3">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Github className="w-3 h-3" /> External Source
+                <Zap className="w-3 h-3 text-primary" /> Quick Forge Actions
+              </label>
+              <div className="grid grid-cols-1 gap-2">
+                {[
+                  { id: 'auth', label: 'Forge Auth Stack', icon: <Lock className="w-4 h-4" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery using Expo SDK 55.' },
+                  { id: 'home', label: 'Forge Cinematic Home', icon: <Layout className="w-4 h-4" />, prompt: 'Generate a high-fidelity home screen with a large cinematic hero banner, horizontal scrolling movie/content rows, and a transparent blurred header.' },
+                  { id: 'profile', label: 'Forge Profile Suite', icon: <UserIcon className="w-4 h-4" />, prompt: 'Generate a comprehensive user profile screen with statistics, a settings list, and a high-resolution avatar display.' },
+                  { id: 'search', label: 'Forge Search Interface', icon: <Search className="w-4 h-4" />, prompt: 'Generate a functional search screen with high-fidelity input, suggested tags, and a results grid.' }
+                ].map(action => (
+                  <button 
+                    key={action.id}
+                    onClick={() => onGenerate(action.prompt)}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-primary/10 hover:border-primary/30 transition-all text-left group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                      {action.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-bold text-white/90 truncate">{action.label}</p>
+                    </div>
+                    <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-primary/40" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* GitHub Clone */}
+            <div className="space-y-3 pt-4 border-t border-white/5">
+              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                <Github className="w-3 h-3" /> External Repository Sync
               </label>
               <div className="flex gap-2">
                 <Input 
@@ -308,15 +346,15 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
             
-            <div className="space-y-4 pt-4">
+            <div className="space-y-4 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <MessageSquare className="w-3 h-3 text-primary" /> Architect Chat
+                <MessageSquare className="w-3 h-3 text-primary" /> Architect Conversation
               </label>
               <div className="space-y-5">
                 {chatHistory.length === 0 && (
                   <div className="text-center py-8 opacity-20">
                     <Bot className="w-8 h-8 mx-auto mb-2" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest">Waiting for commands</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest">Architect Idle</p>
                   </div>
                 )}
                 {chatHistory.map((msg, idx) => (
@@ -358,7 +396,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
 
         <div className="pt-10 border-t border-white/5">
           <div className="bg-[#020202] rounded-2xl p-4 font-mono text-[9px] text-primary/60 min-h-[140px] max-h-[140px] overflow-auto space-y-2 scrollbar-hide border border-white/5 shadow-inner ring-1 ring-white/5">
-            {logs.length === 0 && <div className="opacity-30 italic text-muted-foreground">Waiting for forge instructions...</div>}
+            {logs.length === 0 && <div className="opacity-30 italic text-muted-foreground">Forge logs ready...</div>}
             {logs.map((log, i) => (
               <div key={i} className="flex gap-2">
                 <span className="opacity-20 shrink-0 select-none w-4">{i+1}</span>
@@ -367,7 +405,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
             ))}
             {isGenerating && <div className="animate-pulse text-primary flex items-center gap-2">
               <div className="w-1 h-1 rounded-full bg-primary animate-ping" />
-              _ SYSTEM_BUSY: Synthesizing React components...
+              _ SYSTEM_BUSY: Optimizing SDK 55 AST...
             </div>}
           </div>
         </div>
@@ -386,7 +424,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
         <div className="relative group">
           <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-purple-500/20 rounded-2xl blur opacity-0 group-focus-within:opacity-100 transition duration-500" />
           <Textarea 
-            placeholder={activeTab === 'forge' ? "Search atoms or describe UI..." : "Ask the architect about your project..."}
+            placeholder={activeTab === 'forge' ? "Search atoms or describe UI..." : "Message the mobile architect..."}
             className="relative min-h-[60px] max-h-[120px] text-[11px] bg-[#0a0a0a] border-white/10 focus-visible:ring-primary/20 rounded-2xl p-4 pr-14 leading-relaxed scrollbar-hide resize-none font-medium transition-all focus:border-primary/30 shadow-2xl" 
             value={prompt} 
             onChange={(e) => setPrompt(e.target.value)} 

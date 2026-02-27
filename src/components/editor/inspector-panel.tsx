@@ -154,6 +154,7 @@ export function InspectorPanel({ activeFile, theme, onRefine }: InspectorPanelPr
               </div>
             </div>
 
+            {/* AI Style Presets */}
             <div className="space-y-4 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-widest flex items-center gap-2">
                 <Palette className="w-3.5 h-3.5 text-cyan-400" /> AI Style Presets
@@ -180,6 +181,7 @@ export function InspectorPanel({ activeFile, theme, onRefine }: InspectorPanelPr
               </div>
             </div>
 
+            {/* Custom StyleSheet Injection */}
             <div className="space-y-4 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-widest flex items-center gap-2">
                 <Code className="w-3.5 h-3.5 text-primary" /> Raw StyleSheet

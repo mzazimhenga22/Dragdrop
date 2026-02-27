@@ -237,7 +237,7 @@ export function CanvasDesign({ files = [], activeFile, isGenerating, currentDevi
            </div>
         </div>
 
-        {/* Dynamic Notch Mockup - Elevated to z-150 to stay on top of EVERYTHING */}
+        {/* Dynamic Notch Mockup */}
         {currentDevice.notchType !== 'none' && (
           <div className={cn(
             "absolute top-0 left-1/2 -translate-x-1/2 z-[150] flex items-center justify-center bg-[#1a1a1a] pointer-events-none",
