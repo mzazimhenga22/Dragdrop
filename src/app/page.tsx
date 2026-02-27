@@ -34,7 +34,10 @@ import {
   FastForward,
   CheckCircle2,
   ChevronRight,
-  Layout
+  Layout,
+  Monitor,
+  Tablet,
+  Check
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
@@ -85,69 +88,101 @@ function MockEditorPreview() {
               ))}
             </div>
           </div>
-          <div className="space-y-2 pt-4 border-t border-white/5">
-            <div className="h-2 w-16 bg-white/10 rounded-full" />
-            <div className="h-24 w-full bg-primary/5 rounded-xl border border-primary/10 animate-pulse" />
-          </div>
         </div>
 
         {/* Fake Canvas */}
         <div className="flex-1 relative flex flex-col items-center justify-center p-8 overflow-hidden">
           <div className="absolute inset-0 canvas-grid opacity-20" />
-          
-          {/* Animated Component Injection Visualization */}
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            transition={{ duration: 1, repeat: Infinity, repeatType: 'reverse' }}
-            className="relative z-10 w-48 h-96 rounded-[2.5rem] border-[8px] border-[#1a1a1a] bg-black shadow-2xl overflow-hidden flex flex-col"
-          >
-            <div className="h-8 w-full bg-white/[0.02] flex items-center justify-between px-4 pt-4">
-              <div className="h-1.5 w-8 bg-white/10 rounded-full" />
-              <div className="h-1.5 w-4 bg-white/10 rounded-full" />
+          <div className="relative z-10 w-32 h-64 rounded-[2rem] border-[4px] border-[#1a1a1a] bg-black shadow-2xl overflow-hidden flex flex-col">
+            <div className="h-4 w-full bg-white/[0.02] flex items-center justify-center pt-2">
+              <div className="h-1 w-6 bg-white/10 rounded-full" />
             </div>
-            <div className="flex-1 p-4 space-y-4">
-              <div className="h-32 w-full bg-primary/10 rounded-2xl border border-primary/20 flex items-center justify-center">
-                <Sparkles className="w-8 h-8 text-primary animate-pulse" />
+            <div className="flex-1 p-3 space-y-3">
+              <div className="h-20 w-full bg-primary/10 rounded-xl border border-primary/20 flex items-center justify-center">
+                <Sparkles className="w-6 h-6 text-primary animate-pulse" />
               </div>
-              <div className="space-y-2">
-                <div className="h-2 w-full bg-white/10 rounded-full" />
-                <div className="h-2 w-2/3 bg-white/10 rounded-full" />
+              <div className="space-y-1">
+                <div className="h-1.5 w-full bg-white/10 rounded-full" />
+                <div className="h-1.5 w-2/3 bg-white/10 rounded-full" />
               </div>
-              <div className="h-10 w-full bg-secondary/20 rounded-xl border border-secondary/20" />
             </div>
-          </motion.div>
-
-          {/* Floating Atoms */}
-          <motion.div 
-            animate={{ 
-              y: [0, -20, 0],
-              x: [0, 10, 0]
-            }}
-            transition={{ duration: 4, repeat: Infinity }}
-            className="absolute top-20 left-20 p-3 bg-black/60 backdrop-blur-md rounded-2xl border border-white/10 shadow-xl flex items-center gap-3"
-          >
-            <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-              <Database className="w-4 h-4" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-widest">Firebase Data</span>
-          </motion.div>
-
-          <motion.div 
-            animate={{ 
-              y: [0, 20, 0],
-              x: [0, -10, 0]
-            }}
-            transition={{ duration: 5, repeat: Infinity }}
-            className="absolute bottom-20 right-20 p-3 bg-black/60 backdrop-blur-md rounded-2xl border border-white/10 shadow-xl flex items-center gap-3"
-          >
-            <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400">
-              <Code2 className="w-4 h-4" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-widest">Kotlin Native</span>
-          </motion.div>
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function DualDeviceShowcase({ progress }: { progress: any }) {
+  const iphoneX = useTransform(progress, [0.15, 0.35], [-400, 0]);
+  const androidX = useTransform(progress, [0.15, 0.35], [400, 0]);
+  const iphoneOpacity = useTransform(progress, [0.15, 0.25], [0, 1]);
+  const androidOpacity = useTransform(progress, [0.15, 0.25], [0, 1]);
+  const iphoneRotate = useTransform(progress, [0.15, 0.4], [-15, 0]);
+  const androidRotate = useTransform(progress, [0.15, 0.4], [15, 0]);
+
+  return (
+    <div className="relative flex items-center justify-center gap-12 w-full max-w-6xl h-full">
+      {/* iPhone Mock */}
+      <motion.div 
+        style={{ x: iphoneX, opacity: iphoneOpacity, rotateY: iphoneRotate }}
+        className="relative z-20 w-[300px] h-[600px] rounded-[3.5rem] border-[12px] border-[#1a1a1a] bg-black shadow-[0_50px_100px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col group"
+      >
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-8 bg-[#1a1a1a] rounded-b-3xl z-50 flex items-center justify-center gap-1">
+          <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+          <div className="w-8 h-1 bg-white/10 rounded-full" />
+        </div>
+        <div className="flex-1 bg-gradient-to-b from-primary/20 to-black p-8 flex flex-col">
+          <div className="mt-12 space-y-6">
+            <h4 className="text-4xl font-black uppercase text-white tracking-tighter">iOS <br /><span className="text-primary">Native</span></h4>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest leading-relaxed">Swift UI Core <br /> 60FPS Animations</p>
+            <div className="space-y-4">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-12 w-full bg-white/5 rounded-2xl border border-white/10 flex items-center px-4 gap-3">
+                   <div className="w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center text-primary"><Check className="w-3 h-3" /></div>
+                   <div className="h-2 w-24 bg-white/10 rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-white/20 rounded-full" />
+      </motion.div>
+
+      {/* Android Mock */}
+      <motion.div 
+        style={{ x: androidX, opacity: androidOpacity, rotateY: androidRotate }}
+        className="relative z-10 w-[300px] h-[600px] rounded-[1.5rem] border-[12px] border-[#121212] bg-[#050505] shadow-[0_50px_100px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col"
+      >
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#121212] rounded-full z-50" />
+        <div className="flex-1 bg-gradient-to-b from-secondary/20 to-black p-8 flex flex-col">
+           <div className="mt-12 space-y-6">
+            <h4 className="text-4xl font-black uppercase text-white tracking-tighter">Android <br /><span className="text-secondary">Forge</span></h4>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest leading-relaxed">Kotlin Engine <br /> Material 3 Ready</p>
+            <div className="grid grid-cols-2 gap-3 pt-4">
+               {[1, 2, 3, 4].map(i => (
+                 <div key={i} className="aspect-square bg-white/5 rounded-2xl border border-white/10 flex items-center justify-center">
+                    <Box className="w-6 h-6 text-secondary/40" />
+                 </div>
+               ))}
+            </div>
+          </div>
+        </div>
+        <div className="flex justify-around items-center h-16 border-t border-white/5 bg-black/40">
+           <div className="w-2 h-2 rounded-full bg-white/10" />
+           <div className="w-4 h-4 rounded-md border-2 border-white/10" />
+           <div className="w-2 h-4 rounded-sm border-2 border-white/10" />
+        </div>
+      </motion.div>
+
+      {/* Connection Lines Visual */}
+      <motion.div 
+        style={{ opacity: useTransform(progress, [0.3, 0.4], [0, 0.4]) }}
+        className="absolute inset-0 pointer-events-none z-0"
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-px h-[600px] bg-gradient-to-b from-transparent via-secondary to-transparent" />
+      </motion.div>
     </div>
   );
 }
@@ -189,9 +224,9 @@ export default function LandingPage() {
   const heroOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
   const heroY = useTransform(smoothProgress, [0, 0.2], [0, -50]);
   
-  // Chapter 2 Visual Transforms
-  const chapter2Opacity = useTransform(smoothProgress, [0.15, 0.3, 0.6, 0.8], [0, 1, 1, 0]);
-  const chapter2Scale = useTransform(smoothProgress, [0.15, 0.4], [0.8, 1]);
+  // Device Showcase Transforms
+  const deviceShowcaseOpacity = useTransform(smoothProgress, [0.15, 0.3, 0.5, 0.6], [0, 1, 1, 0]);
+  const deviceShowcaseScale = useTransform(smoothProgress, [0.15, 0.3], [0.8, 1]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -306,17 +341,17 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
 
-        {/* CHAPTER 2: ENGINE REVEAL OVERLAY */}
+        {/* CHAPTER 2: DUAL DEVICE SHOWCASE OVERLAY */}
         <motion.div 
-          style={{ opacity: chapter2Opacity, scale: chapter2Scale }}
+          style={{ opacity: deviceShowcaseOpacity, scale: deviceShowcaseScale }}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center"
         >
-          <div className="w-full max-w-6xl px-8">
+          <div className="w-full h-full flex flex-col items-center justify-center px-8">
             <div className="text-center space-y-4 mb-20">
-               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Live Visual Architecture</h2>
-               <p className="text-muted-foreground uppercase tracking-[0.5em] text-xs">Real-time SDK 55 Synchronization</p>
+               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">One Prompt. <br /><span className="text-primary">Two Worlds.</span></h2>
+               <p className="text-muted-foreground uppercase tracking-[0.5em] text-[10px] font-black">Synthesize Cross-Platform Native Excellence</p>
             </div>
-            <MockEditorPreview />
+            <DualDeviceShowcase progress={smoothProgress} />
           </div>
         </motion.div>
       </div>
