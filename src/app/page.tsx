@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState, useEffect } from 'react';
@@ -109,6 +110,10 @@ export default function LandingPage() {
   const codeScale = useTransform(workflowSmooth, [0.1, 0.4], [0.8, 1]);
   const codeOpacity = useTransform(workflowSmooth, [0.1, 0.2], [0, 1]);
   const codeRotate = useTransform(workflowSmooth, [0.1, 0.4], [5, 0]);
+
+  // Editor Showcase Transforms
+  const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
+  const editorBeamY = useTransform(editorSmooth, [0, 0.5], [-200, 200]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -431,35 +436,124 @@ export default function LandingPage() {
 
       {/* EDITOR UI SHOWCASE SECTION */}
       <section ref={editorRef} className="relative z-[60] bg-[#020202] py-40 px-8 overflow-hidden">
-        <div className="max-w-7xl mx-auto space-y-20 flex flex-col items-center">
-          <div className="text-center space-y-4 max-w-3xl">
+        {/* Cinematic Data Synthesis Bridge Visuals */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+          {/* Energy Beams Flowing Down */}
+          <svg className="w-full h-full opacity-20">
+            <defs>
+              <linearGradient id="beamGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+                <stop offset="50%" stopColor="hsl(var(--primary))" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="1" />
+              </linearGradient>
+            </defs>
+            <motion.path 
+              d="M 50% 0 L 50% 1000" 
+              stroke="url(#beamGradient)" 
+              strokeWidth="2" 
+              strokeDasharray="10 20" 
+              animate={{ strokeDashoffset: [0, -100] }} 
+              transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
+            />
+            <motion.path 
+              d="M 30% 0 Q 40% 500 50% 1000" 
+              stroke="url(#beamGradient)" 
+              strokeWidth="1" 
+              strokeDasharray="5 15" 
+              animate={{ strokeDashoffset: [0, -150] }} 
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              className="hidden lg:block"
+            />
+            <motion.path 
+              d="M 70% 0 Q 60% 500 50% 1000" 
+              stroke="url(#beamGradient)" 
+              strokeWidth="1" 
+              strokeDasharray="5 15" 
+              animate={{ strokeDashoffset: [0, -120] }} 
+              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+              className="hidden lg:block"
+            />
+          </svg>
+          
+          {/* Pulse Rings */}
+          <motion.div 
+            style={{ opacity: editorGlowOpacity }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 blur-[120px] animate-pulse"
+          />
+        </div>
+
+        <div className="max-w-7xl mx-auto space-y-24 flex flex-col items-center relative z-10">
+          <div className="text-center space-y-6 max-w-3xl relative">
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.4em] text-[10px] mb-4"
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-3 text-primary font-black uppercase tracking-[0.5em] text-[11px] mb-4 bg-primary/5 px-6 py-2 rounded-full border border-primary/20 backdrop-blur-md"
             >
               <Braces className="w-4 h-4" /> The Forge Interface
             </motion.div>
-            <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-[0.9]">
-              The Most Powerful <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Visual IDE.</span>
+            
+            <h2 className="text-6xl md:text-9xl font-black uppercase tracking-tighter text-white leading-[0.8] drop-shadow-2xl">
+              The Most Powerful <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-pulse">Visual IDE.</span>
             </h2>
-            <p className="text-muted-foreground text-sm uppercase tracking-[0.3em] font-medium">Design visually, architect logically, build natively.</p>
+            
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="flex items-center justify-center gap-4 flex-wrap"
+            >
+              {['Design visually', 'architect logically', 'build natively'].map((text, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <div className="w-1 h-1 rounded-full bg-primary/40" />
+                  <span className="text-muted-foreground text-sm uppercase tracking-[0.3em] font-black">{text}</span>
+                  {i < 2 && <div className="w-8 h-px bg-white/5 mx-2" />}
+                </div>
+              ))}
+            </motion.div>
           </div>
 
           {/* AMAZING EDITOR UI ANIMATION */}
-          <EditorMockup progress={editorSmooth} />
+          <div className="relative group w-full">
+            <div className="absolute -inset-10 bg-primary/10 blur-[150px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+            <EditorMockup progress={editorSmooth} />
+            
+            {/* Visual Synthesis Beams Flowing into IDE */}
+            <div className="absolute top-0 left-0 right-0 h-40 overflow-hidden pointer-events-none opacity-40">
+               {[...Array(5)].map((_, i) => (
+                 <motion.div 
+                    key={i}
+                    initial={{ y: -100, opacity: 0 }}
+                    animate={{ y: 400, opacity: [0, 1, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, delay: i * 0.7, ease: "linear" }}
+                    className="absolute w-px h-20 bg-gradient-to-b from-transparent via-primary to-transparent"
+                    style={{ left: `${20 + i * 15}%` }}
+                 />
+               ))}
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 w-full max-w-5xl">
             {[
-              { label: 'Activity Bar', desc: 'Rapid navigation' },
-              { label: 'Visual Canvas', desc: 'Drag & Drop UI' },
-              { label: 'AI Architect', desc: 'Contextual code generation' },
-              { label: 'Data Binding', desc: 'Live API linking' },
+              { label: 'Activity Bar', desc: 'Rapid navigation', icon: <Activity className="w-5 h-5 text-primary" /> },
+              { label: 'Visual Canvas', desc: 'Drag & Drop UI', icon: <MousePointer2 className="w-5 h-5 text-secondary" /> },
+              { label: 'AI Architect', desc: 'Contextual code generation', icon: <Sparkles className="w-5 h-5 text-primary" /> },
+              { label: 'Data Binding', icon: <Database className="w-5 h-5 text-secondary" />, desc: 'Live API linking' },
             ].map((feature, i) => (
-              <div key={i} className="text-center space-y-2">
-                 <div className="text-xl font-black text-white">{feature.label}</div>
-                 <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40">{feature.desc}</div>
-              </div>
+              <motion.div 
+                key={i} 
+                whileHover={{ y: -5 }}
+                className="text-center space-y-4 p-6 rounded-[2rem] bg-white/[0.02] border border-white/5 hover:border-primary/20 transition-all hover:bg-white/[0.04]"
+              >
+                 <div className="w-12 h-12 rounded-2xl bg-black/40 border border-white/5 mx-auto flex items-center justify-center">
+                    {feature.icon}
+                 </div>
+                 <div className="space-y-1">
+                    <div className="text-lg font-black text-white uppercase tracking-tighter">{feature.label}</div>
+                    <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40">{feature.desc}</div>
+                 </div>
+              </motion.div>
             ))}
           </div>
         </div>
