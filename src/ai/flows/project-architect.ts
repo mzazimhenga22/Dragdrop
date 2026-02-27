@@ -45,23 +45,15 @@ const architectPrompt = ai.definePrompt({
 MISSION:
 Transform the user's vision into a PRODUCTION-READY high-fidelity Expo project.
 
-INTENT: {{{intent}}}
+STRICT CODE STANDARDS (CRITICAL):
+1. **NO CUSTOM TAGS**: NEVER generate tags like <styleSheet.create>, <root>, or markdown markers (|) inside file content.
+2. **VALID TYPESCRIPT**: All files MUST be valid .tsx or .ts. 
+3. **StyleSheet.create**: Always use 'const styles = StyleSheet.create({ ... });' at the VERY BOTTOM of the file.
+4. **CONSTANTS**: If you use 'Colors' or 'Layout', you MUST ensure 'src/constants/Colors.ts' exists or define them inline.
+5. **Formatting**: Use 2-space indentation and vertical spacing between components.
+
 USER PROMPT: {{{prompt}}}
-
-STRICT CODE STANDARDS (NON-NEGOTIABLE):
-1. **NO CUSTOM TAGS**: NEVER include tags like <styleSheet.create>, <root>, or any non-standard XML/Markdown markers inside the code.
-2. **NO STRAY CHARACTERS**: Never include pipes (|) or markdown backticks inside the 'content' field.
-3. **CONSTANTS FIRST**: If you use 'Colors' or 'Layout' in your styles, you MUST generate 'src/constants/Colors.ts' and 'src/constants/Layout.ts'. 
-4. **StyleSheet.create**: Always use 'const styles = StyleSheet.create({ ... });' at the BOTTOM of the file.
-5. **Vertical Indentation**: All code MUST be well-formatted with 2-space indentation and proper vertical spacing.
-6. **Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define routes in 'src/navigation/AppNavigator.tsx'.
-
-{{#if history}}
-CONVERSATION CONTEXT:
-{{#each history}}
-- {{this}}
-{{/each}}
-{{/if}}
+INTENT: {{{intent}}}
 
 {{#if currentFiles}}
 CURRENT PROJECT STATE:
@@ -72,10 +64,7 @@ CURRENT PROJECT STATE:
 {{/if}}
 
 ERROR RESOLUTION:
-If the user mentions "Unexpected token" or "Cannot read properties of undefined", your ABSOLUTE PRIORITY is to:
-- Identify and remove hallucinated tags like <styleSheet.create>.
-- Ensure all used constants (e.g. Colors.primary) are properly defined and imported.
-- Fix malformed StyleSheet objects.
+If the user is fixing a "Metro Error" or "Unexpected token", scan the code for hallucinated tags like <styleSheet.create> and REMOVE THEM. Replace them with standard 'const styles = StyleSheet.create({...})' calls.
 
 Return a 100% complete JSON object.`,
 });

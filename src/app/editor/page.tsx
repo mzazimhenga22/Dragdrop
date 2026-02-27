@@ -96,27 +96,6 @@ export default function EditorPage() {
         }
       }, null, 2)
     },
-    {
-      id: 'babel-config',
-      name: 'babel.config.js',
-      path: 'babel.config.js',
-      type: 'config',
-      content: "module.exports = function(api) {\n  api.cache(true);\n  return {\n    presets: ['babel-preset-expo'],\n  };\n};"
-    },
-    {
-      id: 'metro-config',
-      name: 'metro.config.js',
-      path: 'metro.config.js',
-      type: 'config',
-      content: "const { getDefaultConfig } = require('expo/metro-config');\nconst config = getDefaultConfig(__dirname);\nmodule.exports = config;"
-    },
-    {
-      id: 'gitignore',
-      name: '.gitignore',
-      path: '.gitignore',
-      type: 'config',
-      content: "node_modules/\n.expo/\ndist/\nnpm-debug.*\nyarn-debug.*\nyarn-error.*\n"
-    },
     { 
       id: 'app-tsx', 
       name: 'App.tsx', 
@@ -255,7 +234,7 @@ const styles = StyleSheet.create({
     } else if (templateId === 'social') {
       templatePrompt = "Create a modern Social Feed template with an Activity feed, rich Post cards, a Profile screen, and bottom tab navigation.";
     } else if (templateId === 'hr') {
-      templatePrompt = "Create a high-fidelity Internal Employee Portal (HR) with a Hero section showing company name, action cards for 'Employee Referral' and 'Leave Request', and a bottom tab bar for 'HR & Recruitment' and 'Employee Rotation'. Use a clean, professional aesthetic as seen in modern internal portals.";
+      templatePrompt = "Create a high-fidelity Internal Employee Portal (HR) with a Hero section showing company name, action cards for 'Employee Referral' and 'Leave Request', and a bottom tab bar for 'HR & Recruitment' and 'Employee Rotation'. Use a clean, professional aesthetic.";
     } else if (templateId === 'store') {
       templatePrompt = "Create a premium E-commerce Storefront template with a product grid, search, filters, a product details screen, and a shopping cart logic.";
     } else if (templateId === 'admin') {
@@ -382,7 +361,6 @@ const styles = StyleSheet.create({
 
   const handleEmulatorError = useCallback((err: string) => {
     setTerminalLogs(prev => {
-      // Avoid duplicate identical errors to prevent log bloat
       if (prev[prev.length - 1] === `METRO ERROR: ${err}`) return prev;
       return [...prev, `METRO ERROR: ${err}`];
     });
