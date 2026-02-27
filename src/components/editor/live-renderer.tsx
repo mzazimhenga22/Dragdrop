@@ -101,8 +101,8 @@ const createResilientModule = (name: string): any => {
     },
     // If called as a function (React calling the component), return the render result
     apply: (target, thisArg, argumentsList) => {
-      // We must return the result of calling the component function, not the function itself
-      return Component(argumentsList[0] || {});
+      // Return the result of calling the component function
+      return target(argumentsList[0] || {});
     }
   });
 
@@ -149,8 +149,8 @@ const DEFAULT_THEME = {
 
 const STUBS: Record<string, any> = {
   '@react-navigation/native': {
-    NavigationContainer: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
-    ThemeProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
+    NavigationContainer: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
+    ThemeProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
     useTheme: () => DEFAULT_THEME,
     useNavigation: () => {
       const { push, pop, setRoute } = useContext(NavigationContext);
@@ -173,7 +173,8 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        const activeScreen: any = childrenArray.find((child: any) => (child as any).props.name === currentRoute) || childrenArray[0];
+        // Safely access props.name with optional chaining to prevent "Cannot read properties of undefined (reading 'name')"
+        const activeScreen: any = childrenArray.find((child: any) => child?.props?.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
@@ -200,7 +201,8 @@ const STUBS: Record<string, any> = {
       Navigator: ({ children }: any) => {
         const { currentRoute } = useContext(NavigationContext);
         const childrenArray = React.Children.toArray(children);
-        const activeScreen: any = childrenArray.find((child: any) => (child as any).props.name === currentRoute) || childrenArray[0];
+        // Safely access props.name with optional chaining to prevent "Cannot read properties of undefined (reading 'name')"
+        const activeScreen: any = childrenArray.find((child: any) => child?.props?.name === currentRoute) || childrenArray[0];
         return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
       },
       Screen: ({ component: Component, children, name }: any) => {
@@ -223,7 +225,10 @@ const STUBS: Record<string, any> = {
     }),
   },
   '@expo/vector-icons': new Proxy({}, {
-    get: (t, p) => createResilientModule(`@expo/vector-icons.${String(p)}`)
+    get: (t, p) => {
+      if (p === '$$typeof') return undefined;
+      return createResilientModule(`@expo/vector-icons.${String(p)}`);
+    }
   })
 };
 
@@ -253,7 +258,7 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [code, files, onError]);
+  }, [code, files]);
 
   const runRenderer = async () => {
     setIsLoading(true);
@@ -284,8 +289,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
         if (moduleName === 'react') return React;
         if (moduleName === 'react-native' || moduleName === 'react-native-web') return { ...RNW, StatusBar: () => null };
         if (moduleName === 'react-native-safe-area-context') return {
-          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1 }}>{children}</div>,
-          SafeAreaView: ({ children, style }: any) => <div style={{ flex: 1, ...style }}>{children}</div>,
+          SafeAreaProvider: ({ children }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>,
+          SafeAreaView: ({ children, style }: any) => <div style={{ flex: 1, display: 'flex', flexDirection: 'column', ...style }}>{children}</div>,
           useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
         };
         if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
