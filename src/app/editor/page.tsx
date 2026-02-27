@@ -78,17 +78,21 @@ export default function EditorPage() {
       type: 'json',
       content: JSON.stringify({
         expo: {
-          name: "Forge Mobile",
-          slug: "forge-mobile",
+          name: "My New App",
+          slug: "my-new-app",
           version: "1.0.0",
           orientation: "portrait",
           icon: "./assets/icon.png",
-          userInterfaceStyle: "dark",
+          userInterfaceStyle: "light",
           splash: {
             image: "./assets/splash.png",
             resizeMode: "contain",
-            backgroundColor: "#050505"
-          }
+            backgroundColor: "#ffffff"
+          },
+          assetBundlePatterns: ["**/*"],
+          ios: { supportsTablet: true },
+          android: { adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#ffffff" } },
+          web: { favicon: "./assets/favicon.png" }
         }
       }, null, 2)
     },
@@ -106,33 +110,42 @@ export default function EditorPage() {
       type: 'config',
       content: "const { getDefaultConfig } = require('expo/metro-config');\nconst config = getDefaultConfig(__dirname);\nmodule.exports = config;"
     },
+    {
+      id: 'gitignore',
+      name: '.gitignore',
+      path: '.gitignore',
+      type: 'config',
+      content: "node_modules/\n.expo/\ndist/\nnpm-debug.*\nyarn-debug.*\nyarn-error.*\n"
+    },
     { 
       id: 'app-tsx', 
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
       content: `import React from 'react';
-import { View, Text, StyleSheet, StatusBar } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Sparkles, Cpu } from 'lucide-react-native';
+import { Smartphone } from 'lucide-react-native';
 
 export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" />
         <View style={styles.content}>
-          <View style={styles.iconContainer}>
-            <Sparkles size={48} color="#D54AF7" />
+          <View style={styles.logoContainer}>
+            <Smartphone size={48} color="#000000" />
           </View>
-          <Text style={styles.text}>FORGE STUDIO</Text>
-          <Text style={styles.subtext}>SDK 55 ARCHITECTURE LOADED</Text>
+          <Text style={styles.title}>Welcome to your Expo App</Text>
+          <Text style={styles.subtitle}>
+            Open up <Text style={styles.code}>App.tsx</Text> to start working on your app!
+          </Text>
           
-          <View style={styles.badge}>
-            <Cpu size={12} color="#D54AF7" />
-            <Text style={styles.badgeText}>READY FOR SYNTHESIS</Text>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>FORGE STUDIO SDK 55 ACTIVE</Text>
           </View>
         </View>
+        <StatusBar style="auto" />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -141,53 +154,60 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#050505',
+    backgroundColor: '#ffffff',
   },
   content: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 40,
+    padding: 24,
   },
-  iconContainer: {
-    marginBottom: 24,
-    padding: 20,
-    backgroundColor: 'rgba(213, 74, 247, 0.1)',
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: 'rgba(213, 74, 247, 0.2)',
-  },
-  text: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: '900',
-    letterSpacing: -1,
-  },
-  subtext: {
-    color: 'rgba(255,255,255,0.4)',
-    fontSize: 10,
-    marginTop: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 3,
-    fontWeight: 'bold'
-  },
-  badge: {
-    flexDirection: 'row',
+  logoContainer: {
+    marginBottom: 32,
+    width: 96,
+    height: 96,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 24,
     alignItems: 'center',
-    marginTop: 40,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 100,
-    gap: 6,
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: '#e5e7eb',
   },
-  badgeText: {
-    color: '#D54AF7',
-    fontSize: 8,
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  code: {
+    fontWeight: 'bold',
+    color: '#000000',
+    fontFamily: 'monospace',
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 4,
+    borderRadius: 4,
+  },
+  footer: {
+    marginTop: 64,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#f3f4f6',
+  },
+  footerText: {
+    fontSize: 10,
+    color: '#9ca3af',
     fontWeight: '900',
-    letterSpacing: 1,
+    letterSpacing: 1.5,
   }
 });` 
     }
@@ -375,6 +395,9 @@ const styles = StyleSheet.create({
           if (confirm("Reset current project? This will wipe your virtual file system.")) {
             setFiles(INITIAL_FILES);
             setProjectName("New Mobile Project");
+            setActiveFileId('app-tsx');
+            setPreviewFileId('app-tsx');
+            setOpenEditors(['app-tsx']);
           }
         }}
       />
