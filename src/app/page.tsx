@@ -170,9 +170,9 @@ export default function LandingPage() {
 
   return (
     <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1200vh]")}>
-      <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
+      <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.6)_100%)]" />
       
-      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/20 backdrop-blur-2xl border-b border-white/5">
+      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/5 backdrop-blur-3xl">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
             <Zap className="text-white w-6 h-6 fill-white" />
@@ -288,7 +288,8 @@ export default function LandingPage() {
       </div>
 
       {/* MARQUEE SECTION (NATIVE STACK RIBBON) */}
-      <section ref={marqueeRef} className="relative z-[60] py-24 bg-black overflow-hidden border-y border-white/5 perspective-1000">
+      <section ref={marqueeRef} className="relative z-[60] py-24 bg-black overflow-hidden perspective-1000">
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent z-10" />
         <motion.div 
           style={{ scale: marqueeScale, rotateX: marqueeRotateX, opacity: marqueeOpacity }}
           className="relative flex flex-col gap-12"
@@ -315,6 +316,7 @@ export default function LandingPage() {
             ))}
           </div>
         </motion.div>
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
       {/* WORKFLOW SECTION */}
@@ -463,6 +465,7 @@ export default function LandingPage() {
 
       {/* EDITOR SHOWCASE SECTION */}
       <section ref={editorRef} className="relative z-[60] bg-[#020202] py-40 px-8 overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
           <svg className="w-full h-full opacity-20">
             <defs>
@@ -525,10 +528,11 @@ export default function LandingPage() {
             <EditorMockup progress={editorSmooth} />
           </div>
         </div>
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
       {/* ATOMS SHOWCASE SECTION */}
-      <section className="relative z-[60] bg-[#020202] py-40 px-8 border-b border-white/5">
+      <section className="relative z-[60] bg-[#020202] py-40 px-8">
         <div className="max-w-7xl mx-auto space-y-24">
           <div className="flex flex-col md:flex-row justify-between items-end gap-12">
             <div className="space-y-6">
@@ -546,7 +550,8 @@ export default function LandingPage() {
       </section>
 
       {/* NATIVE BRIDGE SECTION (THE CONVERGENCE) */}
-      <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 border-b border-white/5 overflow-hidden">
+      <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#020202] to-transparent z-10" />
         {/* BRIDGE ENERGY FLOWS */}
         <motion.div 
           style={{ opacity: bridgeFlowOpacity }}
@@ -650,6 +655,7 @@ export default function LandingPage() {
              </motion.div>
           </div>
         </div>
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
       </section>
 
       {/* CLOUD CONNECTIVITY SECTION */}
@@ -704,6 +710,7 @@ export default function LandingPage() {
 
       {/* FINAL CTA SECTION */}
       <section className="py-80 text-center px-6 relative overflow-hidden bg-black z-[70]">
+        <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="relative z-10 space-y-16">
            <div className="space-y-4">
              <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8] text-white">
@@ -721,7 +728,8 @@ export default function LandingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl aspect-square bg-primary/20 blur-[200px] pointer-events-none rounded-full" />
       </section>
 
-      <footer className="py-24 border-t border-white/5 bg-[#050505] px-12 relative z-[70]">
+      <footer className="py-24 bg-[#050505] px-12 relative z-[70]">
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-24">
             <div className="col-span-1 md:col-span-1 space-y-6">
