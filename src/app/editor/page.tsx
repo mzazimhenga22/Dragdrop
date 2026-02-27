@@ -21,7 +21,7 @@ import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Settings2, FolderOpen, Sparkles, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -127,6 +127,25 @@ const styles = StyleSheet.create({
   const [isLandscape, setIsLandscape] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+
+  // Global Keyboard Shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Toggle Terminal: Ctrl + ` or Cmd + `
+      if ((e.ctrlKey || e.metaKey) && e.key === '`') {
+        e.preventDefault();
+        setShowTerminal(prev => !prev);
+      }
+      // Open Command Palette: Ctrl + K or Cmd + K
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Persistence
   useEffect(() => {
@@ -384,6 +403,7 @@ const styles = StyleSheet.create({
         projectName={projectName} 
         lineCount={activeFile?.content.split('\n').length || 0}
         activeFile={activeFile}
+        onToggleTerminal={() => setShowTerminal(prev => !prev)}
       />
       
       <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} onAction={(action) => handleGenerate(action, false, 'refine')} />

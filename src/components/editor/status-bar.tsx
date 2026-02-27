@@ -2,16 +2,17 @@
 "use client";
 
 import { VFile } from '@/app/editor/types';
-import { GitBranch, Wifi, Cpu, CheckCircle2, ChevronUp, Bell, AlertTriangle } from 'lucide-react';
+import { GitBranch, Wifi, Cpu, CheckCircle2, ChevronUp, Bell, AlertTriangle, Terminal as TerminalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface StatusBarProps {
   projectName: string;
   lineCount: number;
   activeFile?: VFile;
+  onToggleTerminal?: () => void;
 }
 
-export function StatusBar({ projectName, lineCount, activeFile }: StatusBarProps) {
+export function StatusBar({ projectName, lineCount, activeFile, onToggleTerminal }: StatusBarProps) {
   return (
     <footer className="h-6 bg-primary text-primary-foreground flex items-center justify-between px-3 text-[10px] font-medium shrink-0 z-[100] selection:bg-white/30">
       <div className="flex items-center h-full">
@@ -29,6 +30,14 @@ export function StatusBar({ projectName, lineCount, activeFile }: StatusBarProps
           <Wifi className="w-3 h-3" />
           <span className="opacity-80 uppercase tracking-tighter">Expo-Sync: Active</span>
         </div>
+        
+        <button 
+          onClick={onToggleTerminal}
+          className="flex items-center gap-2 px-3 h-full hover:bg-black/10 transition-colors border-l border-white/10"
+        >
+          <TerminalIcon className="w-3 h-3" />
+          <span className="uppercase tracking-widest font-bold">Terminal</span>
+        </button>
       </div>
 
       <div className="flex items-center h-full">
