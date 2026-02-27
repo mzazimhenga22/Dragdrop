@@ -20,19 +20,31 @@ import { InspectorPanel } from '@/components/editor/inspector-panel';
 import { Terminal } from '@/components/editor/terminal';
 import { StatusBar } from '@/components/editor/status-bar';
 import { ActivityBar } from '@/components/editor/activity-bar';
+import { SidebarState } from '@/components/editor/sidebar-state';
 import { projectArchitect } from '@/ai/flows/project-architect';
 import { formatCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-const ATOM_SNIPPETS: Record<string, string> = {
-  'Header': `<View style={{ height: 80, width: '100%', backgroundColor: 'rgba(0,0,0,0.8)', borderBottomWidth: 1, borderBottomColor: '#333', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20 }}>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 16 }}>\n    {/* Header Actions Placeholder */}\n  </View>\n</View>`,
-  'Card': `<View style={{ padding: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>Card Title</Text>\n  <Text style={{ color: '#aaa', fontSize: 14, marginTop: 8 }}>Generic card description content goes here...</Text>\n</View>`,
-  'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 14, paddingHorizontal: 28, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>\n  <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Action Button</Text>\n</TouchableOpacity>`,
-  'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
-  'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
-  'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
-  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
+const ATOM_SNIPPETS: Record<string, string | ((...args: any[]) => string)> = {
+  'Header': `<View style={{ height: 60, width: '100%', backgroundColor: 'transparent', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Page Title</Text>\n  <View style={{ flexDirection: 'row', gap: 12 }}>\n    {/* Actions */}\n  </View>\n</View>`,
+  'AppBar': `<View style={{ height: 56, width: '100%', backgroundColor: '#D54AF7', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }}>\n  <TouchableOpacity><Icon name="ArrowLeft" size={24} color="#fff" /></TouchableOpacity>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', marginLeft: 16, flex: 1 }}>Title</Text>\n  <TouchableOpacity><Icon name="Search" size={24} color="#fff" /></TouchableOpacity>\n</View>`,
+  'Card': `<View style={{ padding: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>\n  <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>Card Title</Text>\n  <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>Card content goes here...</Text>\n</View>`,
+  'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 8 }}>\n  <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>Button</Text>\n</TouchableOpacity>`,
+  'IconButton': `<TouchableOpacity style={{ padding: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' }}>\n  <Icon name="Settings" size={20} color="#fff" />\n</TouchableOpacity>`,
+  'FAB': `<TouchableOpacity style={{ position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: '#D54AF7', alignItems: 'center', justifyContent: 'center', shadowColor: '#D54AF7', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5, zIndex: 50 }}>\n  <Icon name="Plus" size={24} color="#fff" />\n</TouchableOpacity>`,
+  'Text': `<Text style={{ color: '#fff', fontSize: 16, marginVertical: 4 }}>Text Content</Text>`,
+  'Image': `<Image source={{ uri: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop' }} style={{ width: '100%', height: 200, borderRadius: 12, marginVertical: 8 }} resizeMode="cover" />`,
+  'Container': `<View style={{ padding: 16, backgroundColor: 'transparent', borderRadius: 0 }}>\n  {/* Nested Content */}\n</View>`,
+  'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 8 }}>\n  {/* Horizontal Items */}\n</View>`,
+  'Column': `<View style={{ flexDirection: 'column', gap: 12, marginVertical: 8 }}>\n  {/* Vertical Items */}\n</View>`,
+  'Stack': `<View style={{ position: 'relative', width: '100%', height: 200, marginVertical: 8, overflow: 'hidden', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)' }}>\n  {/* Absolute Positioned Items */}\n</View>`,
+  'ListView': `<ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ padding: 16, gap: 12 }}>\n  {/* List Items */}\n</ScrollView>`,
+  'Spacer': `<View style={{ flex: 1 }} />`,
+  'Divider': `<View style={{ height: 1, width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 16 }} />`,
+  'TextField': `<TextInput style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#fff', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginVertical: 8, fontSize: 16 }} placeholder="Enter text..." placeholderTextColor="rgba(255,255,255,0.4)" />`,
+  'Switch': `<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8, paddingVertical: 8 }}><Text style={{ color: '#fff', fontSize: 16 }}>Setting</Text><Switch value={true} trackColor={{ false: 'rgba(255,255,255,0.1)', true: '#D54AF7' }} /></View>`,
+  'BottomNavBar': `<View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', height: 80, backgroundColor: '#121212', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingBottom: 20, position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 100 }}>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Home" size={24} color="#D54AF7" /><Text style={{ color: '#D54AF7', fontSize: 10, marginTop: 4 }}>Home</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Search" size={24} color="rgba(255,255,255,0.5)" /><Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4 }}>Search</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="User" size={24} color="rgba(255,255,255,0.5)" /><Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4 }}>Profile</Text></TouchableOpacity>\n</View>`,
   'Icon': (name: string) => `<Icon name="${name}" size={24} color="#D54AF7" />`,
 };
 
@@ -82,10 +94,13 @@ export default function EditorPage() {
       type: 'screen', 
       content: `import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
+import { useTheme } from '@react-navigation/native';
 
 export default function App() {
+  const { colors } = useTheme();
+  
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <SafeAreaView style={styles.content}>
         <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
       </SafeAreaView>
@@ -97,7 +112,6 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent', // Let the canvas background show through
   },
   content: {
     flex: 1,
@@ -129,11 +143,13 @@ const styles = StyleSheet.create({
   });
 
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview' | 'split'>('design');
-  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons'>('explorer');
+  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons' | 'state'>('explorer');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
+  const [isMultiView, setIsMultiView] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [selectedComponentName, setSelectedComponentName] = useState<string | undefined>(undefined);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
 
@@ -195,7 +211,7 @@ const styles = StyleSheet.create({
     }
 
     saveToHistory();
-    addLog(`FORGE: Injecting ${atom} locally...`);
+    addLog(`FORGE: Injecting ${atom} locally ${spatialHint || ''}...`);
     
     let snippet = '';
     if (atom === 'Icon' && iconName) {
@@ -205,25 +221,79 @@ const styles = StyleSheet.create({
     }
     
     let content = currentFile.content;
-    const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
-    let lastIndex = -1;
+    const isTopElement = atom.toLowerCase().includes('header') || atom.toLowerCase().includes('appbar');
+    const isBottomElement = atom.toLowerCase().includes('bottomnavbar') || atom.toLowerCase().includes('fab');
+    const dropAtTop = isTopElement || (spatialHint && spatialHint.includes('top'));
+    const dropAtBottom = isBottomElement || (spatialHint && spatialHint.includes('bottom'));
 
-    for (const tag of containers) {
-      const idx = content.lastIndexOf(tag);
-      if (idx > lastIndex) lastIndex = idx;
-    }
+    if (dropAtTop) {
+      // Find the first opening container tag and insert after it
+      const containerOpenTags = [
+        /<SafeAreaProvider[^>]*>/,
+        /<SafeAreaView[^>]*>/,
+        /<ScrollView[^>]*>/,
+        /<View[^>]*>/
+      ];
+      
+      let earliestMatch: { index: number, length: number } | null = null;
+      
+      for (const pattern of containerOpenTags) {
+        const match = content.match(pattern);
+        if (match && match.index !== undefined) {
+          if (earliestMatch === null || match.index < earliestMatch.index) {
+            earliestMatch = { index: match.index, length: match[0].length };
+          }
+        }
+      }
 
-    if (lastIndex !== -1) {
-      const before = content.substring(0, lastIndex);
-      const after = content.substring(lastIndex);
-      content = `${before}\n      ${snippet}\n    ${after}`;
+      if (earliestMatch) {
+        const insertPos = earliestMatch.index + earliestMatch.length;
+        const before = content.substring(0, insertPos);
+        const after = content.substring(insertPos);
+        content = `${before}\n      ${snippet}${after}`;
+      } else {
+        // Fallback to end if no container found
+        content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+      }
+    } else if (dropAtBottom) {
+      // Insert before the last closing container tag
+      const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
+      let lastIndex = -1;
+
+      for (const tag of containers) {
+        const idx = content.lastIndexOf(tag);
+        if (idx > lastIndex) lastIndex = idx;
+      }
+
+      if (lastIndex !== -1) {
+        const before = content.substring(0, lastIndex);
+        const after = content.substring(lastIndex);
+        content = `${before}\n      ${snippet}\n    ${after}`;
+      } else {
+        content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+      }
     } else {
-      content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+      // Standard middle insertion logic - insert before the first closing tag found from the bottom
+      const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
+      let lastIndex = -1;
+
+      for (const tag of containers) {
+        const idx = content.lastIndexOf(tag);
+        if (idx > lastIndex) lastIndex = idx;
+      }
+
+      if (lastIndex !== -1) {
+        const before = content.substring(0, lastIndex);
+        const after = content.substring(lastIndex);
+        content = `${before}\n      ${snippet}\n    ${after}`;
+      } else {
+        content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+      }
     }
 
     const formatted = await formatCode(content);
     setFiles(prev => prev.map(f => f.id === currentFile.id ? { ...f, content: formatted } : f));
-    toast({ title: "Component Added", description: `Injected high-fidelity ${atom} into current screen.` });
+    toast({ title: "Component Added", description: `Injected high-fidelity ${atom} ${dropAtTop ? 'at the top' : 'at the bottom'} of the screen.` });
   };
 
   const handleGenerate = async (customPrompt?: string, isClone = false, intent: 'create' | 'refine' = 'create', imageBase64?: string, imagesBase64?: string[]) => {
@@ -326,11 +396,20 @@ const styles = StyleSheet.create({
             <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
             <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
               {activeActivity === 'explorer' && <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={handleFileSelect} previewFileId={previewFileId} setPreviewFileId={setPreviewFileId} openEditors={openEditors} setOpenEditors={setOpenEditors} />}
-              {activeActivity === 'schematic' && <SidebarSchematic activeFile={activeFile} onSelectComponent={(name) => setActiveActivity('explorer')} />}
+              {activeActivity === 'schematic' && (
+                <SidebarSchematic 
+                  activeFile={activeFile} 
+                  onSelectComponent={(name) => setSelectedComponentName(name)} 
+                  onDeleteComponent={(name) => handleGenerate(`Remove the component ${name} from the active screen.`, false, 'refine')}
+                  onDuplicateComponent={(name) => handleGenerate(`Duplicate the component ${name} in the active screen.`, false, 'refine')}
+                  onRenameComponent={(oldName, newName) => handleGenerate(`Rename the component ${oldName} to ${newName} in the active screen.`, false, 'refine')}
+                />
+              )}
               {activeActivity === 'icons' && <SidebarIcons />}
-              {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
-              {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} />}
+              {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity as any} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
+              {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} onQuickForge={(instruction) => handleGenerate(instruction, false, 'refine')} />}
               {activeActivity === 'templates' && <SidebarTemplates onSelectTemplate={(id) => handleGenerate(`Synthesize ${id} template logic.`, false, 'create')} isGenerating={isGenerating} />}
+              {activeActivity === 'state' && <SidebarState />}
             </aside>
           </div>
         )}
@@ -339,6 +418,7 @@ const styles = StyleSheet.create({
           <DeviceControls 
             selectedDeviceId={selectedDeviceId} setSelectedDeviceId={setSelectedDeviceId}
             isLandscape={isLandscape} setIsLandscape={setIsLandscape}
+            isMultiView={isMultiView} setIsMultiView={setIsMultiView}
             currentDevice={currentDevice} zoom={zoom} setZoom={setZoom}
           />
 
@@ -349,14 +429,16 @@ const styles = StyleSheet.create({
                 activeFile={previewFile} 
                 isGenerating={isGenerating} 
                 currentDevice={currentDevice} 
+                isMultiView={isMultiView}
                 zoom={zoom} 
                 onDrop={handleDrop}
                 onSelectComponent={(name) => {
-                  // Element selected
+                  setSelectedComponentName(name);
                 }}
                 onRefine={(instruction) => handleGenerate(instruction, false, 'refine')}
                 onDelete={() => handleGenerate("Remove the selected component and its associated styles from the active screen. Ensure the layout remains valid.", false, 'refine')}
                 theme={theme}
+                selectedComponentName={selectedComponentName}
               />
             )}
             {viewTab === 'code' && (

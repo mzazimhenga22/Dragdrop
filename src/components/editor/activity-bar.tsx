@@ -1,19 +1,20 @@
 
 "use client";
 
-import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Layers, Network, LayoutTemplate, Braces, Zap } from 'lucide-react';
+import { Files, Search, Sparkles, MessageSquare, Palette, Settings, Layers, Network, LayoutTemplate, Braces, Zap, Database } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ActivityBarProps {
-  active: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons';
-  onSelect: (a: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons') => void;
+  active: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons' | 'state';
+  onSelect: (a: 'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons' | 'state') => void;
 }
 
 export function ActivityBar({ active, onSelect }: ActivityBarProps) {
   const items = [
     { id: 'explorer', icon: Files, label: 'Explorer & Logic' },
-    { id: 'schematic', icon: Network, label: 'Blueprint Schematic' },
+    { id: 'schematic', icon: Network, label: 'Widget Tree' },
+    { id: 'state', icon: Database, label: 'App State' },
     { id: 'icons', icon: Sparkles, label: 'Icon Forge' },
     { id: 'search', icon: Search, label: 'Global Search' },
     { id: 'forge', icon: Zap, label: 'AI Architect' },

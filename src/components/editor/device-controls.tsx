@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { RotateCw, ZoomIn } from 'lucide-react';
+import { RotateCw, ZoomIn, MonitorSmartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DEVICE_PRESETS, DevicePreset } from '@/app/editor/types';
 import { Slider } from '@/components/ui/slider';
@@ -13,12 +13,14 @@ interface DeviceControlsProps {
   setSelectedDeviceId: (id: string) => void;
   isLandscape: boolean;
   setIsLandscape: (l: boolean) => void;
+  isMultiView?: boolean;
+  setIsMultiView?: (m: boolean) => void;
   currentDevice: DevicePreset;
   zoom: number;
   setZoom: (z: number) => void;
 }
 
-export function DeviceControls({ selectedDeviceId, setSelectedDeviceId, isLandscape, setIsLandscape, currentDevice, zoom, setZoom }: DeviceControlsProps) {
+export function DeviceControls({ selectedDeviceId, setSelectedDeviceId, isLandscape, setIsLandscape, isMultiView, setIsMultiView, currentDevice, zoom, setZoom }: DeviceControlsProps) {
   return (
     <div className="h-12 border-b bg-card/50 backdrop-blur-md flex items-center px-4 justify-between shrink-0">
       <div className="flex items-center gap-2">
@@ -35,9 +37,15 @@ export function DeviceControls({ selectedDeviceId, setSelectedDeviceId, isLandsc
         ))}
         <Separator orientation="vertical" className="h-4 mx-2" />
         
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setIsLandscape(!isLandscape)}>
+        <Button variant="ghost" size="sm" className={cn("h-7 w-7 p-0", isLandscape && "bg-card text-primary")} onClick={() => setIsLandscape(!isLandscape)}>
           <RotateCw className={cn("w-3 h-3 transition-transform", isLandscape && "rotate-90")} />
         </Button>
+
+        {setIsMultiView && (
+          <Button variant="ghost" size="sm" className={cn("h-7 w-7 p-0", isMultiView && "bg-card text-primary")} onClick={() => setIsMultiView(!isMultiView)}>
+            <MonitorSmartphone className="w-3.5 h-3.5" />
+          </Button>
+        )}
 
         <Separator orientation="vertical" className="h-4 mx-2" />
         

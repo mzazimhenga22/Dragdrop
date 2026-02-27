@@ -13,7 +13,7 @@ import {
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
   MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
   Package, Tags, CreditCard as PaymentIcon, Calculator, Brain, TrendingUp, BarChart4, ClipboardList,
-  Heart, UserPlus, MessageCircleMore, Rows2, Columns2
+  Heart, UserPlus, MessageCircleMore, Rows2, Columns2, Minus
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -32,13 +32,33 @@ interface SidebarAIProps {
 }
 
 const LAYOUT_ATOMS = [
-  { name: 'Header', icon: <Layout className="w-4 h-4" />, desc: 'Page header with title & actions' },
-  { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Themed surface with elevation' },
   { name: 'Container', icon: <Box className="w-4 h-4" />, desc: 'Safe area wrapper with padding' },
   { name: 'Row', icon: <Rows2 className="w-4 h-4" />, desc: 'Horizontal flex container' },
   { name: 'Column', icon: <Columns2 className="w-4 h-4" />, desc: 'Vertical flex container' },
-  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive touchable action' },
+  { name: 'Stack', icon: <Layers className="w-4 h-4" />, desc: 'Absolute positioning wrapper' },
+  { name: 'ListView', icon: <List className="w-4 h-4" />, desc: 'Scrollable list container' },
+  { name: 'Spacer', icon: <Box className="w-4 h-4 opacity-50" />, desc: 'Flexible empty space' },
+  { name: 'Divider', icon: <Minus className="w-4 h-4" />, desc: 'Horizontal separator line' },
+];
+
+const BASE_ATOMS = [
   { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography & content node' },
+  { name: 'Image', icon: <ImageIcon className="w-4 h-4" />, desc: 'Network or local picture' },
+  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive touchable action' },
+  { name: 'IconButton', icon: <Menu className="w-4 h-4" />, desc: 'Clickable icon element' },
+  { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Themed surface with elevation' },
+];
+
+const PAGE_ATOMS = [
+  { name: 'Header', icon: <Layout className="w-4 h-4" />, desc: 'Page header with title & actions' },
+  { name: 'AppBar', icon: <Navigation className="w-4 h-4" />, desc: 'Material design app bar' },
+  { name: 'BottomNavBar', icon: <LayoutTemplate className="w-4 h-4" />, desc: 'Bottom tab navigation' },
+  { name: 'FAB', icon: <Plus className="w-4 h-4" />, desc: 'Floating action button' },
+];
+
+const FORM_ATOMS = [
+  { name: 'TextField', icon: <Type className="w-4 h-4" />, desc: 'Text input field' },
+  { name: 'Switch', icon: <Zap className="w-4 h-4" />, desc: 'Toggle switch input' },
 ];
 
 const SOCIAL_ATOMS = [
@@ -86,6 +106,9 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
   }, [chatHistory, isGenerating]);
 
   const filteredLayoutAtoms = LAYOUT_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredBaseAtoms = BASE_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredPageAtoms = PAGE_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredFormAtoms = FORM_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const filteredSocialAtoms = SOCIAL_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const filteredAdminAtoms = ADMIN_ATOMS.filter(a => a.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
@@ -114,14 +137,14 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
               />
             </div>
 
-            {/* Layout Essentials - The new core atoms */}
-            {(filteredLayoutAtoms.length > 0) && (
+            {/* Page Elements */}
+            {(filteredPageAtoms.length > 0) && (
               <div className="space-y-3">
                 <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                  <Layout className="w-3 h-3 text-primary" /> Essentials
+                  <LayoutTemplate className="w-3 h-3 text-primary" /> Page Elements
                 </label>
                 <div className="grid grid-cols-4 gap-2">
-                  {filteredLayoutAtoms.map(item => (
+                  {filteredPageAtoms.map(item => (
                     <div 
                       key={item.name}
                       draggable={true}
@@ -135,6 +158,87 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
                         {item.icon}
                       </div>
                       <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-primary transition-colors text-center truncate w-full">{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Layout Essentials */}
+            {(filteredLayoutAtoms.length > 0) && (
+              <div className="space-y-3 pt-4 border-t border-white/5">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <Layout className="w-3 h-3 text-sky-400" /> Layout Elements
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {filteredLayoutAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-sky-400/[0.08] hover:border-sky-400/20 cursor-grab transition-all aspect-square group"
+                      title={item.desc}
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-400 transition-colors group-hover:bg-sky-400/10">
+                        {item.icon}
+                      </div>
+                      <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-sky-400 transition-colors text-center truncate w-full">{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Base Elements */}
+            {(filteredBaseAtoms.length > 0) && (
+              <div className="space-y-3 pt-4 border-t border-white/5">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <Box className="w-3 h-3 text-indigo-400" /> Base Elements
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {filteredBaseAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-indigo-400/[0.08] hover:border-indigo-400/20 cursor-grab transition-all aspect-square group"
+                      title={item.desc}
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-indigo-400 transition-colors group-hover:bg-indigo-400/10">
+                        {item.icon}
+                      </div>
+                      <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-indigo-400 transition-colors text-center truncate w-full">{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Form Elements */}
+            {(filteredFormAtoms.length > 0) && (
+              <div className="space-y-3 pt-4 border-t border-white/5">
+                <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                  <Type className="w-3 h-3 text-emerald-400" /> Form Elements
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {filteredFormAtoms.map(item => (
+                    <div 
+                      key={item.name}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('atom', item.name);
+                      }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-emerald-400/[0.08] hover:border-emerald-400/20 cursor-grab transition-all aspect-square group"
+                      title={item.desc}
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-emerald-400 transition-colors group-hover:bg-emerald-400/10">
+                        {item.icon}
+                      </div>
+                      <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-emerald-400 transition-colors text-center truncate w-full">{item.name}</span>
                     </div>
                   ))}
                 </div>
@@ -170,7 +274,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
             {filteredAdminAtoms.length > 0 && (
               <div className="space-y-3 pt-4 border-t border-white/5">
                 <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                  <TrendingUp className="w-3 h-3 text-sky-400" /> Admin & Dashboards
+                  <TrendingUp className="w-3 h-3 text-orange-400" /> Admin & Dashboards
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   {filteredAdminAtoms.map(item => (
@@ -180,16 +284,16 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, isGenerating
                       onDragStart={(e) => {
                         e.dataTransfer.setData('atom', item.name);
                       }}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-sky-500/[0.08] hover:border-sky-500/20 cursor-grab transition-all group"
+                      className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-orange-500/[0.08] hover:border-orange-500/20 cursor-grab transition-all group"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-400 transition-colors group-hover:bg-sky-400/10">
+                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-orange-400 transition-colors group-hover:bg-orange-400/10">
                         {item.icon}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
                         <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
                       </div>
-                      <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-sky-400/40" />
+                      <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-orange-400/40" />
                     </div>
                   ))}
                 </div>

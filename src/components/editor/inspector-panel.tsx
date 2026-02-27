@@ -11,7 +11,7 @@ import {
   Smartphone, Type, Palette, Layout, MousePointer2, Box, Sparkles, Cpu, 
   Zap, Code, Database, Link, ArrowRight, AlignLeft, AlignCenter, 
   AlignRight, MoveHorizontal, Droplets, Trash2, PlayCircle, 
-  Navigation, Globe, Bell, History, Info
+  Navigation, Globe, Bell, History, Info, Maximize, CornerDownRight, AlignVerticalJustifyCenter, AlignHorizontalJustifyCenter, Grid3X3, Plus
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -30,6 +30,11 @@ export function InspectorPanel({ activeFile, theme, onRefine, onDelete, dataSour
   const [contentUpdate, setContentUpdate] = useState("");
   const [selectedSourceId, setSelectedSourceId] = useState("");
   const [bgColor, setBgColor] = useState("#000000");
+  
+  // Visual styling states
+  const [padding, setPadding] = useState(16);
+  const [borderRadius, setBorderRadius] = useState(8);
+  const [actionChain, setActionChain] = useState<{id: string, type: string}[]>([{id: '1', type: 'Navigate'}]);
 
   if (!activeFile || (activeFile.type !== 'screen' && activeFile.type !== 'native')) {
     return (
@@ -63,7 +68,7 @@ export function InspectorPanel({ activeFile, theme, onRefine, onDelete, dataSour
           <TabsList className="w-full grid grid-cols-4 bg-white/5 border border-white/5 p-1 rounded-xl h-10">
             <TabsTrigger value="props" className="text-[8px] font-black uppercase rounded-lg">Props</TabsTrigger>
             <TabsTrigger value="styles" className="text-[8px] font-black uppercase rounded-lg">Style</TabsTrigger>
-            <TabsTrigger value="actions" className="text-[8px] font-black uppercase rounded-lg">Actions</TabsTrigger>
+            <TabsTrigger value="actions" className="text-[8px] font-black uppercase rounded-lg">Logic</TabsTrigger>
             <TabsTrigger value="data" className="text-[8px] font-black uppercase rounded-lg">Data</TabsTrigger>
           </TabsList>
           
@@ -96,58 +101,99 @@ export function InspectorPanel({ activeFile, theme, onRefine, onDelete, dataSour
 
             <div className="space-y-5 pt-8 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
-                <Layout className="w-3.5 h-3.5" /> Alignment & Layout
+                <Grid3X3 className="w-3.5 h-3.5" /> Flex Alignment
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" size="sm" className="h-8 p-0 border-white/5" onClick={() => onRefine("Align left.")}>
-                  <AlignLeft className="w-3.5 h-3.5" />
-                </Button>
-                <Button variant="outline" size="sm" className="h-8 p-0 border-white/5" onClick={() => onRefine("Center horizontally.")}>
-                  <AlignCenter className="w-3.5 h-3.5" />
-                </Button>
-                <Button variant="outline" size="sm" className="h-8 p-0 border-white/5" onClick={() => onRefine("Align right.")}>
-                  <AlignRight className="w-3.5 h-3.5" />
-                </Button>
+              <div className="grid grid-cols-3 gap-2 p-2 bg-black/40 rounded-xl border border-white/5">
+                {[
+                  { icon: <AlignLeft className="w-4 h-4" />, align: 'flex-start' },
+                  { icon: <AlignCenter className="w-4 h-4" />, align: 'center' },
+                  { icon: <AlignRight className="w-4 h-4" />, align: 'flex-end' },
+                  { icon: <AlignVerticalJustifyCenter className="w-4 h-4 rotate-90" />, align: 'space-between' },
+                  { icon: <AlignHorizontalJustifyCenter className="w-4 h-4" />, align: 'space-evenly' },
+                  { icon: <Maximize className="w-4 h-4" />, align: 'stretch' }
+                ].map((item, i) => (
+                  <Button 
+                    key={i} 
+                    variant="ghost" 
+                    className="h-10 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg"
+                    onClick={() => onRefine(`Set flex alignment to ${item.align}`)}
+                  >
+                    {item.icon}
+                  </Button>
+                ))}
               </div>
             </div>
           </TabsContent>
 
           <TabsContent value="actions" className="pt-6 space-y-6">
-            <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 space-y-4">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <label className="text-[9px] font-black uppercase text-primary">On Tap Action</label>
-                <Zap className="w-3 h-3 text-primary animate-pulse" />
+                <label className="text-[9px] font-black uppercase text-primary tracking-[0.2em]">Action Flow</label>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[9px] text-white/60 hover:text-white" onClick={() => setActionChain([...actionChain, {id: Math.random().toString(), type: 'API Request'}])}>
+                  <Plus className="w-3 h-3 mr-1" /> Add Step
+                </Button>
               </div>
-              
-              <div className="grid grid-cols-1 gap-2">
-                {[
-                  { label: 'Navigate to Screen', icon: <Navigation className="w-3 h-3" />, prompt: "Add navigation logic to this component to go to a movie details screen." },
-                  { label: 'Open Bottom Sheet', icon: <Box className="w-3 h-3" />, prompt: "Add a bottom sheet action to this component." },
-                  { label: 'Show Alert', icon: <Bell className="w-3 h-3" />, prompt: "Add an Alert notification when this is pressed." },
-                  { label: 'API Request', icon: <Globe className="w-3 h-3" />, prompt: "Trigger an API fetch action when this is pressed." },
-                ].map((action) => (
-                  <Button 
-                    key={action.label}
-                    variant="outline" 
-                    className="h-10 justify-start border-white/5 hover:bg-primary/5 text-[9px] font-bold uppercase text-white/60"
-                    onClick={() => onRefine(action.prompt)}
-                  >
-                    <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center mr-3">{action.icon}</div>
-                    {action.label}
-                  </Button>
+
+              <div className="space-y-3 relative before:absolute before:inset-0 before:ml-[15px] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-white/10 before:to-transparent">
+                {actionChain.map((step, idx) => (
+                  <div key={step.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full border-2 border-white/10 bg-[#080808] text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                      <span className="text-[10px] font-mono">{idx + 1}</span>
+                    </div>
+                    <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-3 rounded-xl border border-white/10 bg-white/[0.02] shadow">
+                      <select 
+                        className="w-full bg-transparent text-[10px] font-bold text-white uppercase tracking-wider outline-none"
+                        value={step.type}
+                        onChange={(e) => {
+                          const newChain = [...actionChain];
+                          newChain[idx].type = e.target.value;
+                          setActionChain(newChain);
+                        }}
+                      >
+                        <option>Navigate</option>
+                        <option>API Request</option>
+                        <option>Update State</option>
+                        <option>Show Alert</option>
+                        <option>Condition</option>
+                      </select>
+                    </div>
+                  </div>
                 ))}
               </div>
+
+              <Button 
+                className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-widest mt-4"
+                onClick={() => onRefine(`Bind this action flow to the selected component's onPress event: ${actionChain.map(s => s.type).join(' -> ')}.`)}
+              >
+                <Cpu className="w-4 h-4 mr-2" /> Forge Logic Chain
+              </Button>
             </div>
-            
-            <p className="text-[8px] text-muted-foreground italic text-center px-4">
-              Action logic is synthesized directly into your TypeScript event handlers.
-            </p>
           </TabsContent>
 
           <TabsContent value="styles" className="pt-6 space-y-8">
             <div className="space-y-5">
               <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
-                <Droplets className="w-3.5 h-3.5" /> Background Color
+                <Box className="w-3.5 h-3.5" /> Spacing & Sizing
+              </label>
+              
+              <div className="space-y-4 bg-white/[0.02] p-4 rounded-xl border border-white/5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-white/60">Padding</span>
+                  <span className="text-[10px] font-mono text-primary">{padding}px</span>
+                </div>
+                <Slider value={[padding]} min={0} max={64} step={4} onValueChange={([v]) => setPadding(v)} onValueCommit={([v]) => onRefine(`Set padding to ${v}px`)} className="h-1" />
+                
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-[10px] text-white/60">Border Radius</span>
+                  <span className="text-[10px] font-mono text-primary">{borderRadius}px</span>
+                </div>
+                <Slider value={[borderRadius]} min={0} max={100} step={2} onValueChange={([v]) => setBorderRadius(v)} onValueCommit={([v]) => onRefine(`Set border radius to ${v}px`)} className="h-1" />
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              <label className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] flex items-center gap-2">
+                <Droplets className="w-3.5 h-3.5" /> Color Palette
               </label>
               <div className="flex gap-3">
                 <div 
@@ -163,15 +209,15 @@ export function InspectorPanel({ activeFile, theme, onRefine, onDelete, dataSour
 
             <div className="space-y-4">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 flex items-center gap-2">
-                <Code className="w-3.5 h-3.5 text-primary" /> Raw StyleSheet
+                <Code className="w-3.5 h-3.5 text-primary" /> Custom CSS
               </label>
               <textarea 
-                className="w-full min-h-[100px] font-mono text-[10px] bg-black/40 border border-white/5 rounded-xl p-3 resize-none text-white/80"
+                className="w-full min-h-[80px] font-mono text-[10px] bg-black/40 border border-white/5 rounded-xl p-3 resize-none text-white/80"
                 placeholder="flex: 1, backgroundColor: '#000'..."
                 value={rawStyle}
                 onChange={(e) => setRawStyle(e.target.value)}
               />
-              <Button size="sm" className="w-full bg-primary/10 text-primary" onClick={() => onRefine(`Update style: ${rawStyle}`)}>Apply Custom CSS</Button>
+              <Button size="sm" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold text-[9px] uppercase tracking-widest" onClick={() => onRefine(`Update style: ${rawStyle}`)}>Inject Styles</Button>
             </div>
           </TabsContent>
 
@@ -189,8 +235,8 @@ export function InspectorPanel({ activeFile, theme, onRefine, onDelete, dataSour
                 {dataSources.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
               {activeSource && (
-                <Button size="sm" className="w-full h-10 bg-primary/20 text-primary border border-primary/30 text-[9px] font-black uppercase rounded-xl" onClick={() => onRefine(`Fetch data from ${activeSource.endpoint}`)}>
-                  <Zap className="w-3.5 h-3.5 mr-2 fill-primary" /> Architect Binding
+                <Button size="sm" className="w-full h-10 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 text-[9px] font-black uppercase rounded-xl transition-all" onClick={() => onRefine(`Fetch data from ${activeSource.endpoint} and map it to this list/component.`)}>
+                  <Zap className="w-3.5 h-3.5 mr-2 fill-primary" /> Bind Connector
                 </Button>
               )}
             </div>
