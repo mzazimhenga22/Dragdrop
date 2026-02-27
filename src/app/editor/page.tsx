@@ -10,6 +10,7 @@ import { SidebarFiles } from '@/components/editor/sidebar-files';
 import { SidebarTheme } from '@/components/editor/sidebar-theme';
 import { SidebarTemplates } from '@/components/editor/sidebar-templates';
 import { SidebarSchematic } from '@/components/editor/sidebar-schematic';
+import { SidebarIcons } from '@/components/editor/sidebar-icons';
 import { DeviceControls } from '@/components/editor/device-controls';
 import { CanvasDesign } from '@/components/editor/canvas-design';
 import { CanvasCode } from '@/components/editor/canvas-code';
@@ -32,6 +33,7 @@ const ATOM_SNIPPETS: Record<string, string> = {
   'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
   'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
   'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
+  'Icon': (name: string) => `<Icon name="${name}" size={24} color="#D54AF7" />`,
 };
 
 export default function EditorPage() {
@@ -127,7 +129,7 @@ const styles = StyleSheet.create({
   });
 
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview' | 'split'>('design');
-  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic'>('explorer');
+  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic' | 'icons'>('explorer');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
@@ -183,17 +185,24 @@ const styles = StyleSheet.create({
 
   const handleDrop = async (e: React.DragEvent, spatialHint?: string) => {
     const atom = e.dataTransfer.getData('atom');
-    if (!atom || !ATOM_SNIPPETS[atom]) return;
+    const iconName = e.dataTransfer.getData('iconName');
+    if (!atom || (!ATOM_SNIPPETS[atom] && atom !== 'Icon')) return;
 
     const currentFile = files.find(f => f.id === activeFileId);
-    if (!currentFile || currentFile.type !== 'screen') {
+    if (!currentFile || (currentFile.type !== 'screen' && currentFile.name !== 'App.tsx')) {
       toast({ variant: 'destructive', title: "Target Error", description: "Select a screen file to drop components." });
       return;
     }
 
     saveToHistory();
     addLog(`FORGE: Injecting ${atom} locally...`);
-    const snippet = ATOM_SNIPPETS[atom];
+    
+    let snippet = '';
+    if (atom === 'Icon' && iconName) {
+      snippet = (ATOM_SNIPPETS['Icon'] as any)(iconName);
+    } else {
+      snippet = ATOM_SNIPPETS[atom] as string;
+    }
     
     let content = currentFile.content;
     const containers = ['</View>', '</ScrollView>', '</SafeAreaView>', '</SafeAreaProvider>'];
@@ -210,6 +219,11 @@ const styles = StyleSheet.create({
       content = `${before}\n      ${snippet}\n    ${after}`;
     } else {
       content = content.replace(/\);\s*$/, `\n      ${snippet}\n    );`);
+    }
+
+    // Ensure Icon import if needed
+    if (atom === 'Icon' && !content.includes('import { Icon }')) {
+       // Note: In our simulator Icon is a global or provided by stub, but for real code we'd need lucide
     }
 
     const formatted = await formatCode(content);
@@ -318,6 +332,7 @@ const styles = StyleSheet.create({
             <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
               {activeActivity === 'explorer' && <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={handleFileSelect} previewFileId={previewFileId} setPreviewFileId={setPreviewFileId} openEditors={openEditors} setOpenEditors={setOpenEditors} />}
               {activeActivity === 'schematic' && <SidebarSchematic activeFile={activeFile} onSelectComponent={(name) => setActiveActivity('explorer')} />}
+              {activeActivity === 'icons' && <SidebarIcons />}
               {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
               {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} />}
               {activeActivity === 'templates' && <SidebarTemplates onSelectTemplate={(id) => handleGenerate(`Synthesize ${id} template logic.`, false, 'create')} isGenerating={isGenerating} />}

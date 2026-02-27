@@ -9,7 +9,12 @@ import {
   Circle, AlertTriangle, ShoppingCart, CreditCard, Plus, Minus, Star,
   Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight, Package, 
   Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn, ClipboardList, 
-  TrendingUp, BarChart4, MessageCircle, UserPlus, MessageSquare, Share2, MoreHorizontal
+  TrendingUp, BarChart4, MessageCircle, UserPlus, MessageSquare, Share2, 
+  MoreHorizontal, Download, Pause, Shield, Lock, Unlock, Phone, Mail, 
+  Globe, Briefcase, ShoppingBag, Tag, Filter, SortAsc, History, Maximize, 
+  Minimize, ExternalLink, RefreshCw, Eye, EyeOff, Send, Zap, Menu, Camera, 
+  Video, Image as ImageIcon, Database, Cloud, Wifi, Battery, Clock, Calendar, 
+  Check, X, HelpCircle, Trash2, Edit3, LogOut, Facebook, Github, Chrome, Twitter
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VFile } from '@/app/editor/types';
@@ -149,6 +154,19 @@ const STUBS: Record<string, any> = {
   })
 };
 
+const BASE_ICONS: Record<string, any> = { 
+  Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, Info: InfoIcon, 
+  ShoppingCart, CreditCard, Plus, Minus, Star, Settings, Grid, List, 
+  ChevronRight, ChevronLeft, ArrowRight, Package, Tags, Activity, BarChart, 
+  LineChart, PieChart, Users, LogIn, ClipboardList, TrendingUp, BarChart4, 
+  MessageCircle, UserPlus, MessageSquare, Share2, MoreHorizontal, Download, 
+  Pause, Shield, Lock, Unlock, Phone, Mail, Globe, Briefcase, ShoppingBag, 
+  Tag, Filter, Sort: SortAsc, History, Maximize, Minimize, ExternalLink, 
+  RefreshCw, Eye, EyeOff, Send, Zap, Menu, Camera, Video, Image: ImageIcon, 
+  Database, Cloud, Wifi, Battery, Clock, Calendar, Check, X, Help: HelpCircle, 
+  Trash: Trash2, Edit: Edit3, LogOut, Facebook, Github, Chrome, Twitter
+};
+
 export function LiveRenderer({ code, files = [], onError, onElementClick }: LiveRendererProps) {
   const [RenderedComponent, setRenderedComponent] = useState<React.ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -176,8 +194,7 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
         };
         if (STUBS[moduleName]) return STUBS[moduleName];
         if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
-           const baseIcons: any = { Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star, Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight, Package, Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn, ClipboardList, TrendingUp, BarChart4, MessageCircle, UserPlus, MessageSquare, Share2, MoreHorizontal };
-           return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
+           return new Proxy(BASE_ICONS, { get: (t, p) => (p in t ? t[p as string] : Circle) });
         }
         return createResilientModule(moduleName);
       };
@@ -230,6 +247,12 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
 
   if (isLoading) return null;
 
+  // Provide a global Icon component stub for local-first injection
+  const Icon = ({ name, size = 24, color = "#000" }: { name: string, size?: number, color?: string }) => {
+    const LucideIcon = BASE_ICONS[name] || Circle;
+    return <LucideIcon size={size} color={color} />;
+  };
+
   return (
     <div 
       ref={renderContainerRef}
@@ -239,7 +262,7 @@ export function LiveRenderer({ code, files = [], onError, onElementClick }: Live
     >
       <NavigationProvider>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', width: '100%' }}>
-          {RenderedComponent && <RenderedComponent />}
+          {RenderedComponent && <RenderedComponent Icon={Icon} />}
         </div>
       </NavigationProvider>
     </div>
