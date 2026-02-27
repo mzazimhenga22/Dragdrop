@@ -9,6 +9,7 @@ import { SidebarAI } from '@/components/editor/sidebar-ai';
 import { SidebarFiles } from '@/components/editor/sidebar-files';
 import { SidebarTheme } from '@/components/editor/sidebar-theme';
 import { SidebarTemplates } from '@/components/editor/sidebar-templates';
+import { SidebarSchematic } from '@/components/editor/sidebar-schematic';
 import { DeviceControls } from '@/components/editor/device-controls';
 import { CanvasDesign } from '@/components/editor/canvas-design';
 import { CanvasCode } from '@/components/editor/canvas-code';
@@ -30,7 +31,7 @@ const ATOM_SNIPPETS: Record<string, string> = {
   'Text': `<Text style={{ color: '#fff', fontSize: 16, lineHeight: 24 }}>New high-fidelity text block...</Text>`,
   'Container': `<View style={{ flex: 1, padding: 20, backgroundColor: 'transparent' }}>\n  {/* Nested Content */}\n</View>`,
   'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  {/* Horizontal Items */}\n</View>`,
-  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</View>`,
+  'Column': `<View style={{ flexDirection: 'column', gap: 12 }}>\n  {/* Vertical Items */}\n</olumn>`,
 };
 
 export default function EditorPage() {
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   });
 
   const [viewTab, setViewTab] = useState<'design' | 'code' | 'overview' | 'split'>('design');
-  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates'>('explorer');
+  const [activeActivity, setActiveActivity] = useState<'explorer' | 'search' | 'forge' | 'chat' | 'theme' | 'templates' | 'schematic'>('explorer');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('iphone-15');
   const [isLandscape, setIsLandscape] = useState(false);
   const [zoom, setZoom] = useState(isMobile ? 0.6 : 0.85);
@@ -316,6 +317,7 @@ const styles = StyleSheet.create({
             <ActivityBar active={activeActivity} onSelect={setActiveActivity} />
             <aside className="w-[260px] bg-card/50 flex flex-col overflow-hidden">
               {activeActivity === 'explorer' && <SidebarFiles files={files} activeFileId={activeFileId} setActiveFileId={handleFileSelect} previewFileId={previewFileId} setPreviewFileId={setPreviewFileId} openEditors={openEditors} setOpenEditors={setOpenEditors} />}
+              {activeActivity === 'schematic' && <SidebarSchematic activeFile={activeFile} onSelectComponent={(name) => handleGenerate(`Select and focus the ${name} component in the active screen for property editing.`, false, 'refine')} />}
               {(activeActivity === 'forge' || activeActivity === 'chat') && <SidebarAI activeTab={activeActivity} prompt={prompt} setPrompt={setPrompt} isGenerating={isGenerating} onGenerate={handleGenerate} logs={forgeLogs} chatHistory={chatHistory} dataSources={dataSources} onAddDataSource={(ds) => setDataSources(prev => [...prev, ds])} />}
               {activeActivity === 'theme' && <SidebarTheme theme={theme} setTheme={setTheme} onApply={() => handleGenerate(`Apply background color ${theme.background} to the main container style in the active screen.`, false, 'refine')} />}
               {activeActivity === 'templates' && <SidebarTemplates onSelectTemplate={(id) => handleGenerate(`Synthesize ${id} template logic.`, false, 'create')} isGenerating={isGenerating} />}
