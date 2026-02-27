@@ -20,7 +20,14 @@ import {
   Globe,
   Database,
   Shield,
-  Search
+  Search,
+  ShoppingCart,
+  CreditCard,
+  Package,
+  Tags,
+  Plus,
+  Navigation,
+  ImageIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -31,10 +38,24 @@ interface CommandPaletteProps {
 }
 
 const COMMANDS = [
+  // AI Forge Logic
   { id: 'gen-auth', name: 'Generate Auth Flow', icon: <Shield className="w-4 h-4" />, category: 'AI Forge' },
   { id: 'gen-mock', name: 'Generate Mock Data API', icon: <Database className="w-4 h-4" />, category: 'AI Forge' },
-  { id: 'clear-all', name: 'Wipe Project Files', icon: <Trash2 className="w-4 h-4" />, category: 'Project' },
   { id: 'view-logic', name: 'Analyze Business Logic', icon: <Code2 className="w-4 h-4" />, category: 'Development' },
+  
+  // E-commerce Atoms (Requested)
+  { id: 'atom-prod-card', name: 'Add Product Card', icon: <Package className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-prod-grid', name: 'Add Product Grid', icon: <Layout className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-banner', name: 'Add Banner Hero', icon: <ImageIcon className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-search', name: 'Add Search Bar', icon: <Search className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-chips', name: 'Add Category Chips', icon: <Tags className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-cart-btn', name: 'Add "Add to Cart" Button', icon: <ShoppingCart className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-qty', name: 'Add Quantity Selector', icon: <Plus className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-checkout', name: 'Add Checkout Form', icon: <CreditCard className="w-4 h-4" />, category: 'E-commerce' },
+  { id: 'atom-tabs', name: 'Add Bottom Tab Navigation', icon: <Navigation className="w-4 h-4" />, category: 'E-commerce' },
+  
+  // Project Actions
+  { id: 'clear-all', name: 'Wipe Project Files', icon: <Trash2 className="w-4 h-4" />, category: 'Project' },
   { id: 'test-native', name: 'Run Native Audit', icon: <Zap className="w-4 h-4" />, category: 'Testing' },
   { id: 'expo-publish', name: 'Publish to Expo Go', icon: <Globe className="w-4 h-4" />, category: 'Deployment' },
   { id: 'grid-toggle', name: 'Toggle Design Grid', icon: <Layout className="w-4 h-4" />, category: 'Design' },
@@ -79,7 +100,6 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filtered, selectedIndex, onAction, setIsOpen]);
 
-  // Ensure selected item is visible
   useEffect(() => {
     const activeItem = scrollContainerRef.current?.children[selectedIndex] as HTMLElement;
     if (activeItem) {
@@ -92,7 +112,7 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
       <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black/95 border-white/10 backdrop-blur-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] border-t-primary/20">
         <DialogHeader className="sr-only">
           <DialogTitle>Command Palette</DialogTitle>
-          <DialogDescription>Search for commands and actions to perform in the IDE.</DialogDescription>
+          <DialogDescription>Search for components, blueprints, and project actions.</DialogDescription>
         </DialogHeader>
         
         <div className="p-4 border-b border-white/10 flex items-center gap-4 bg-white/[0.02]">
@@ -100,8 +120,8 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
             <CommandIcon className="w-4 h-4 text-primary animate-pulse" />
           </div>
           <Input 
-            placeholder="Type a command or search project..." 
-            className="flex-1 border-none bg-transparent focus-visible:ring-0 text-lg placeholder:text-muted-foreground/30 font-medium"
+            placeholder="Search E-commerce components or IDE commands..." 
+            className="flex-1 border-none bg-transparent focus-visible:ring-0 text-lg placeholder:text-muted-foreground/30 font-medium text-white"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
@@ -157,7 +177,7 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
 
               {index === selectedIndex ? (
                 <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded text-[9px] font-bold text-white uppercase tracking-widest animate-in fade-in slide-in-from-right-2">
-                  RUN <Zap className="w-2.5 h-2.5 fill-white" />
+                  EXECUTE <Zap className="w-2.5 h-2.5 fill-white" />
                 </div>
               ) : (
                 <Zap className="w-4 h-4 text-primary opacity-0 group-hover:opacity-40 transition-opacity" />
@@ -170,8 +190,8 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
               <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 border border-white/5">
                 <Search className="w-8 h-8 text-muted-foreground/20" />
               </div>
-              <p className="text-sm font-bold text-white/40">No commands matching "{search}"</p>
-              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try searching for 'Forge' or 'Design'</p>
+              <p className="text-sm font-bold text-white/40">No atoms matching "{search}"</p>
+              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try 'Product' or 'Checkout'</p>
             </div>
           )}
         </div>
@@ -181,17 +201,17 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
              <div className="flex items-center gap-1.5">
                <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↑</div>
                <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↓</div>
-               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Navigate</span>
+               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1 text-white/40">Navigate</span>
              </div>
              <div className="flex items-center gap-1.5">
                <div className="px-1.5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[9px] font-bold">ENTER</div>
-               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Execute</span>
+               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1 text-white/40">Architect</span>
              </div>
            </div>
            
            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
              <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-             <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">Studio Mode</span>
+             <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">Studio Live</span>
            </div>
         </div>
       </DialogContent>

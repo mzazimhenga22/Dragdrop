@@ -14,19 +14,29 @@ import {
   Info as InfoIcon, 
   ArrowLeft,
   Circle,
-  AlertTriangle
+  AlertTriangle,
+  ShoppingCart,
+  CreditCard,
+  Plus,
+  Minus,
+  Star,
+  Settings,
+  Grid,
+  List,
+  ChevronRight,
+  ChevronLeft,
+  ArrowRight,
+  Package,
+  Tags
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VFile } from '@/app/editor/types';
-import { get, set } from 'idb-keyval';
 
 interface LiveRendererProps {
   code: string;
   files?: VFile[];
   onError?: (error: string) => void;
 }
-
-const moduleCache: Record<string, any> = {};
 
 const createResilientModule = (name: string): any => {
   const target = function resilientStub() { return createResilientModule(`${name}()`); };
@@ -132,11 +142,15 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
           }
 
           if (moduleName === 'lucide-react-native' || moduleName === 'lucide-react') {
-             const baseIcons: any = { Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, Info: InfoIcon };
+             const baseIcons: any = { 
+               Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, 
+               Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star,
+               Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight,
+               Package, Tags
+             };
              return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
           }
           
-          if (moduleCache[moduleName]) return moduleCache[moduleName];
           return createResilientModule(moduleName);
         };
 

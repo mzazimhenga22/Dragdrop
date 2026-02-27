@@ -6,12 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { 
   Github, Sparkles, Cpu, Plus, Zap, Box, Video, Camera, Info, Terminal, 
-  Layout, Layers, List, Image as ImageIcon, Search, Shield, Database, 
+  Layout, Layers, List, Image as ImageIcon, Search as SearchIcon, Shield, Database, 
   LayoutTemplate, MessageSquare, CreditCard, Map, BarChart3, X, Smile, 
   Square, Type, Send, User as UserIcon, Bot, Film, Menu, Play, Link, 
   Navigation, BellRing, Share2, Eye, MousePointerClick, Wand2, Loader2, Star,
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
-  MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight
+  MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
+  Package, Tags, CreditCard as PaymentIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -37,19 +38,26 @@ const CLOUD_SERVICES = [
   { name: 'FirebaseStorage', icon: <Cloud className="w-4 h-4 text-orange-500" />, desc: 'Media & File Hosting' },
 ];
 
+const ECOMMERCE_ATOMS = [
+  { name: 'Product Card', icon: <Package className="w-4 h-4" />, desc: 'Visual product display' },
+  { name: 'Product Grid', icon: <Layout className="w-4 h-4" />, desc: 'Responsive list/grid' },
+  { name: 'Banner Hero', icon: <ImageIcon className="w-4 h-4" />, desc: 'Promo hero section' },
+  { name: 'Search Bar', icon: <SearchIcon className="w-4 h-4" />, desc: 'E-com search' },
+  { name: 'Category Chips', icon: <Tags className="w-4 h-4" />, desc: 'Filter navigation' },
+  { name: 'Add to Cart', icon: <ShoppingCart className="w-4 h-4" />, desc: 'Checkout CTA' },
+  { name: 'Quantity Picker', icon: <Plus className="w-4 h-4" />, desc: 'Amount control' },
+  { name: 'Checkout Form', icon: <PaymentIcon className="w-4 h-4" />, desc: 'Payment & shipping' },
+];
+
 const PROJECT_ATOMS = [
-  { name: 'Header', icon: <LayoutTemplate className="w-4 h-4" />, desc: 'Screen Top Navigation' },
-  { name: 'Row', icon: <Layout className="w-4 h-4" />, desc: 'Generic Horizontal Row' },
-  { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Styled Container Card' },
-  { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography & labeling' },
-  { name: 'Image', icon: <ImageIcon className="w-4 h-4" />, desc: 'Asset display' },
-  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive Button' },
-  { name: 'Input', icon: <Type className="w-4 h-4" />, desc: 'Form Input field' },
-  { name: 'List', icon: <List className="w-4 h-4" />, desc: 'Vertical Data List' },
-  { name: 'Avatar', icon: <UserIcon className="w-4 h-4" />, desc: 'User profile image' },
-  { name: 'Badge', icon: <Star className="w-4 h-4" />, desc: 'Small status indicator' },
-  { name: 'Tabs', icon: <Navigation className="w-4 h-4" />, desc: 'Bottom Tab Navigator' },
-  { name: 'Chart', icon: <BarChart className="w-4 h-4" />, desc: 'Data Visualization' },
+  { name: 'Header', icon: <LayoutTemplate className="w-4 h-4" />, desc: 'Screen Top Nav' },
+  { name: 'Row', icon: <Layout className="w-4 h-4" />, desc: 'Horizontal Row' },
+  { name: 'Card', icon: <Square className="w-4 h-4" />, desc: 'Styled Container' },
+  { name: 'Text', icon: <Type className="w-4 h-4" />, desc: 'Typography' },
+  { name: 'Button', icon: <MousePointerClick className="w-4 h-4" />, desc: 'Interactive' },
+  { name: 'Avatar', icon: <UserIcon className="w-4 h-4" />, desc: 'Profile Image' },
+  { name: 'Badge', icon: <Star className="w-4 h-4" />, desc: 'Status Indicator' },
+  { name: 'Tabs', icon: <Navigation className="w-4 h-4" />, desc: 'App Navigator' },
 ];
 
 export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, setGithubUrl, isGenerating, onGenerate, logs, chatHistory = [], dataSources = [], onAddDataSource }: SidebarAIProps) {
@@ -59,20 +67,6 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = e.target.files;
-    if (selectedFiles) {
-      const fileArray = Array.from(selectedFiles);
-      fileArray.forEach(file => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagesBase64(prev => [...prev, reader.result as string]);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-  };
 
   const handleAddAPI = () => {
     if (newApi.name && newApi.endpoint && onAddDataSource) {
@@ -86,11 +80,6 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
       setNewApi({ name: '', endpoint: '' });
       setIsAddingAPI(false);
     }
-  };
-
-  const removeImage = (index: number) => {
-    setImagesBase64(prev => prev.filter((_, i) => i !== index));
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   useEffect(() => {
@@ -112,8 +101,33 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </p>
             </div>
 
-            {/* API Connectors System */}
+            {/* E-commerce Atoms Section */}
             <div className="space-y-3">
+              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                <ShoppingCart className="w-3 h-3 text-primary" /> E-commerce Essentials
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {ECOMMERCE_ATOMS.map(item => (
+                  <div 
+                    key={item.name}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('atom', item.name);
+                    }}
+                    className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-white/5 bg-white/[0.01] hover:bg-primary/[0.08] hover:border-primary/20 cursor-grab transition-all aspect-square active:cursor-grabbing hover:scale-[1.02] group"
+                    title={item.desc}
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors group-hover:bg-primary/10">
+                      {item.icon}
+                    </div>
+                    <span className="text-[7px] font-black uppercase tracking-tighter text-muted-foreground/60 group-hover:text-primary transition-colors text-center truncate w-full">{item.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* API Connectors System */}
+            <div className="space-y-3 pt-4 border-t border-white/5">
               <div className="flex items-center justify-between px-1">
                 <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2">
                   <Database className="w-3 h-3 text-sky-500" /> API Connectors
@@ -198,7 +212,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
             {/* General Atoms */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Plus className="w-3 h-3 text-primary" /> UI Layout Atoms
+                <Plus className="w-3 h-3 text-primary" /> General UI Atoms
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {PROJECT_ATOMS.map(item => (
