@@ -11,7 +11,7 @@ import {
   Navigation, BellRing, Share2, Eye, MousePointerClick, Wand2, Loader2, Star,
   Activity as ActivityIcon, BarChart, LineChart as LineChartIcon, PieChart as PieChartIcon,
   MessageCircle, Users, LogIn, Cloud, Globe, Lock, ShoppingCart, MessageSquareMore, ChevronRight,
-  Package, Tags, CreditCard as PaymentIcon, Calculator, Brain
+  Package, Tags, CreditCard as PaymentIcon, Calculator, Brain, TrendingUp, BarChart4, ClipboardList
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -35,6 +35,13 @@ const CLOUD_SERVICES = [
   { name: 'FirebaseFirestore', icon: <Database className="w-4 h-4 text-orange-500" />, desc: 'Realtime NoSQL' },
   { name: 'FirebaseAuth', icon: <Lock className="w-4 h-4 text-orange-500" />, desc: 'User Authentication' },
   { name: 'FirebaseStorage', icon: <Cloud className="w-4 h-4 text-orange-500" />, desc: 'Media & File Hosting' },
+];
+
+const ADMIN_ATOMS = [
+  { name: 'Sales Chart', icon: <BarChart4 className="w-4 h-4" />, desc: 'Revenue analytics visualizer' },
+  { name: 'Product Manager', icon: <Package className="w-4 h-4" />, desc: 'CRUD interface for store items' },
+  { name: 'Order Tracker', icon: <ClipboardList className="w-4 h-4" />, desc: 'Fulfillment and status manager' },
+  { name: 'Growth Stats', icon: <TrendingUp className="w-4 h-4" />, desc: 'KPI and traffic dashboards' },
 ];
 
 const ECOMMERCE_LOGIC = [
@@ -102,12 +109,40 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
               <Brain className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10 font-medium">
-                Drag <span className="text-primary font-bold">Cart Brain</span> onto your mockup to automatically architect a persistent state engine with total calculations.
+                Drag <span className="text-primary font-bold">Admin Brain</span> into your mockup to architect full product management, order fulfillment, and analytics dashboards.
               </p>
             </div>
 
-            {/* E-commerce Logic Section (The Brain) */}
+            {/* Admin & Management Section */}
             <div className="space-y-3">
+              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
+                <TrendingUp className="w-3 h-3 text-sky-400" /> Store Management
+              </label>
+              <div className="grid grid-cols-1 gap-2">
+                {ADMIN_ATOMS.map(item => (
+                  <div 
+                    key={item.name}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('atom', item.name);
+                    }}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-sky-500/[0.08] hover:border-sky-500/20 cursor-grab transition-all group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-sky-400 transition-colors group-hover:bg-sky-400/10">
+                      {item.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-bold text-white/90 truncate">{item.name}</p>
+                      <p className="text-[8px] text-muted-foreground truncate">{item.desc}</p>
+                    </div>
+                    <ChevronRight className="w-3 h-3 text-muted-foreground/20 group-hover:text-sky-400/40" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* E-commerce Logic Section */}
+            <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
                 <Brain className="w-3 h-3 text-primary" /> E-commerce Brain
               </label>
@@ -159,7 +194,7 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
-            {/* API Connectors System */}
+            {/* API Connectors */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <div className="flex items-center justify-between px-1">
                 <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2">
@@ -214,34 +249,6 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </div>
             </div>
 
-            {/* Google Cloud & Firebase */}
-            <div className="space-y-3 pt-4 border-t border-white/5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
-                <Cloud className="w-3 h-3 text-orange-500" /> Cloud & Backend
-              </label>
-              <div className="grid grid-cols-1 gap-2">
-                {CLOUD_SERVICES.map(service => (
-                  <div 
-                    key={service.name}
-                    draggable={true}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('cloudService', service.name);
-                    }}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-orange-500/[0.08] hover:border-orange-500/20 cursor-grab transition-all group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-orange-500 transition-colors">
-                      {service.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-bold text-white/90 truncate">{service.name}</p>
-                      <p className="text-[8px] text-muted-foreground truncate">{service.desc}</p>
-                    </div>
-                    <Zap className="w-3 h-3 text-muted-foreground/20 group-hover:text-orange-500/40" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {/* General Atoms */}
             <div className="space-y-3 pt-4 border-t border-white/5">
               <label className="text-[9px] font-black uppercase text-muted-foreground/60 tracking-[0.2em] flex items-center gap-2 px-1">
@@ -274,9 +281,9 @@ export function SidebarAI({ activeTab = 'forge', prompt, setPrompt, githubUrl, s
               </label>
               <div className="grid grid-cols-1 gap-2">
                 {[
-                  { id: 'ecommerce', label: 'E-commerce Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement a robust Cart Brain (CartContext) with persistent storage and total calculations.' },
+                  { id: 'admin', label: 'Admin Dashboard Blueprint', icon: <TrendingUp className="w-4 h-4" />, prompt: 'Architect a comprehensive Store Admin Dashboard. Include a Product Inventory Manager with full edit/add forms, an Order Fulfillment screen with status updates, and a Sales Analytics dashboard with charts. Implement the Admin Brain logic for CRUD operations.' },
+                  { id: 'ecommerce', label: 'E-commerce Store Blueprint', icon: <ShoppingCart className="w-4 h-4" />, prompt: 'Generate a full high-fidelity e-commerce app with a Home product feed, Category browsing, and a detailed Product View screen using Expo SDK 55. Implement a robust Cart Brain (CartContext) with persistent storage and total calculations.' },
                   { id: 'chat', label: 'Chat Engine Blueprint', icon: <MessageSquareMore className="w-4 h-4" />, prompt: 'Generate a real-time chat application with a Conversations list, an active Chat screen with message bubbles, and user profiles. Wire up local mock state for messages.' },
-                  { id: 'auth', label: 'Auth Flow Suite', icon: <Lock className="w-4 h-4" />, prompt: 'Generate a professional authentication flow with Login, Signup, and Password Recovery. Use Firebase Auth patterns.' },
                 ].map(action => (
                   <button 
                     key={action.id}

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
@@ -27,7 +26,16 @@ import {
   ChevronLeft,
   ArrowRight,
   Package,
-  Tags
+  Tags,
+  Activity,
+  BarChart,
+  LineChart,
+  PieChart,
+  Users,
+  LogIn,
+  ClipboardList,
+  TrendingUp,
+  BarChart4
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VFile } from '@/app/editor/types';
@@ -146,7 +154,8 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
                Search, Bell, Home, Heart, User, Play, ArrowLeft, Circle, 
                Info: InfoIcon, ShoppingCart, CreditCard, Plus, Minus, Star,
                Settings, Grid, List, ChevronRight, ChevronLeft, ArrowRight,
-               Package, Tags
+               Package, Tags, Activity, BarChart, LineChart, PieChart, Users, LogIn,
+               ClipboardList, TrendingUp, BarChart4
              };
              return new Proxy(baseIcons, { get: (t, p) => (p in t ? t[p as string] : Circle) });
           }

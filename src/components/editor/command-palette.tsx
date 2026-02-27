@@ -29,7 +29,14 @@ import {
   ImageIcon,
   Calculator,
   Save,
-  Trash
+  Trash,
+  TrendingUp,
+  BarChart4,
+  ClipboardList,
+  PlusCircle,
+  BarChart,
+  UserCheck,
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -40,32 +47,30 @@ interface CommandPaletteProps {
 }
 
 const COMMANDS = [
+  // Admin & Dashboard Atoms
+  { id: 'admin-dash', name: 'Architect Admin Dashboard', icon: <Layout className="w-4 h-4" />, category: 'Admin' },
+  { id: 'admin-orders', name: 'Add Order Fulfillment List', icon: <ClipboardList className="w-4 h-4" />, category: 'Admin' },
+  { id: 'admin-products', name: 'Add Product CRUD Manager', icon: <Package className="w-4 h-4" />, category: 'Admin' },
+  { id: 'admin-analytics', name: 'Add Sales Analytics Chart', icon: <BarChart4 className="w-4 h-4" />, category: 'Admin' },
+  { id: 'admin-users', name: 'Add User Management Table', icon: <UserCheck className="w-4 h-4" />, category: 'Admin' },
+  { id: 'admin-settings', name: 'Add Store Settings Panel', icon: <Settings className="w-4 h-4" />, category: 'Admin' },
+
   // AI Forge Logic
   { id: 'gen-auth', name: 'Generate Auth Flow', icon: <Shield className="w-4 h-4" />, category: 'AI Forge' },
   { id: 'gen-mock', name: 'Generate Mock Data API', icon: <Database className="w-4 h-4" />, category: 'AI Forge' },
-  { id: 'view-logic', name: 'Analyze Business Logic', icon: <Code2 className="w-4 h-4" />, category: 'Development' },
   
-  // E-commerce Brain Logic (New)
+  // E-commerce Brain Logic
   { id: 'logic-cart', name: 'Architect Cart Brain', icon: <Calculator className="w-4 h-4" />, category: 'E-commerce Logic' },
-  { id: 'logic-persist', name: 'Add Persistent Storage', icon: <Save className="w-4 h-4" />, category: 'E-commerce Logic' },
   { id: 'logic-total', name: 'Implement Tax/Total Engine', icon: <Zap className="w-4 h-4" />, category: 'E-commerce Logic' },
   
   // E-commerce Atoms
   { id: 'atom-prod-card', name: 'Add Product Card', icon: <Package className="w-4 h-4" />, category: 'E-commerce UI' },
   { id: 'atom-prod-grid', name: 'Add Product Grid', icon: <Layout className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-banner', name: 'Add Banner Hero', icon: <ImageIcon className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-search', name: 'Add Search Bar', icon: <Search className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-chips', name: 'Add Category Chips', icon: <Tags className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-cart-btn', name: 'Add "Add to Cart" Button', icon: <ShoppingCart className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-qty', name: 'Add Quantity Selector', icon: <Plus className="w-4 h-4" />, category: 'E-commerce UI' },
   { id: 'atom-checkout', name: 'Add Checkout Form', icon: <CreditCard className="w-4 h-4" />, category: 'E-commerce UI' },
-  { id: 'atom-tabs', name: 'Add Bottom Tab Navigation', icon: <Navigation className="w-4 h-4" />, category: 'E-commerce UI' },
   
   // Project Actions
   { id: 'clear-all', name: 'Wipe Project Files', icon: <Trash2 className="w-4 h-4" />, category: 'Project' },
-  { id: 'test-native', name: 'Run Native Audit', icon: <Zap className="w-4 h-4" />, category: 'Testing' },
   { id: 'expo-publish', name: 'Publish to Expo Go', icon: <Globe className="w-4 h-4" />, category: 'Deployment' },
-  { id: 'grid-toggle', name: 'Toggle Design Grid', icon: <Layout className="w-4 h-4" />, category: 'Design' },
 ];
 
 export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPaletteProps) {
@@ -127,7 +132,7 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
             <CommandIcon className="w-4 h-4 text-primary animate-pulse" />
           </div>
           <Input 
-            placeholder="Search atoms, cart logic, or IDE commands..." 
+            placeholder="Search atoms, admin dashboards, or cart logic..." 
             className="flex-1 border-none bg-transparent focus-visible:ring-0 text-lg placeholder:text-muted-foreground/30 font-medium text-white"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -198,28 +203,9 @@ export function CommandPalette({ isOpen, setIsOpen, onAction }: CommandPalettePr
                 <Search className="w-8 h-8 text-muted-foreground/20" />
               </div>
               <p className="text-sm font-bold text-white/40">No atoms matching "{search}"</p>
-              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try 'Cart Brain' or 'Checkout'</p>
+              <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/20 mt-2">Try 'Admin Dashboard' or 'Product Manager'</p>
             </div>
           )}
-        </div>
-        
-        <div className="p-4 bg-white/[0.02] border-t border-white/5 flex items-center justify-between">
-           <div className="flex gap-4">
-             <div className="flex items-center gap-1.5">
-               <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↑</div>
-               <div className="w-5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[10px] font-bold">↓</div>
-               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1 text-white/40">Navigate</span>
-             </div>
-             <div className="flex items-center gap-1.5">
-               <div className="px-1.5 h-5 rounded border border-white/10 bg-white/5 flex items-center justify-center text-[9px] font-bold">ENTER</div>
-               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1 text-white/40">Architect</span>
-             </div>
-           </div>
-           
-           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-             <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-             <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">Studio Live</span>
-           </div>
         </div>
       </DialogContent>
     </Dialog>

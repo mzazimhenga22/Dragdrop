@@ -74,8 +74,13 @@ STRICT STANDARDS:
    - **Cart Logic**: Add item, Remove item, and Clear cart functions.
    - **Quantity Engine**: Logic to increase/decrease quantity of specific items with boundary checks (min 1).
    - **Financials**: Real-time derived state for subtotal, tax, and grand total calculations.
-   - **Persistence**: Use '@react-native-async-storage/async-storage' to persist the cart state across app restarts.
-   - **Custom Hook**: Export a 'useCart' hook for clean, type-safe access throughout the app.
+   - **Persistence**: Use '@react-native-async-storage/async-storage' to persist the cart state.
+
+8. **Admin Dashboard Brain (CRITICAL)**: If the user request involves management or dashboards, you MUST implement:
+   - **Product CRUD Logic**: Functions to add, edit, and delete products from a central store.
+   - **Order Fulfillment Engine**: Logic to track order status (Pending, Shipped, Delivered) and update them in real-time.
+   - **Analytics Aggregator**: A mock data engine that calculates daily sales, user growth, and traffic trends for chart visualization.
+   - **Image Management Stubs**: Logic for simulating image uploads and mapping them to product objects.
 
 {{#if imageBase64}}
 IMAGE ANALYSIS:
