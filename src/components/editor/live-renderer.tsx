@@ -53,24 +53,38 @@ interface LiveRendererProps {
 }
 
 const createResilientModule = (name: string): any => {
-  const target = function resilientStub() { return createResilientModule(`${name}()`); };
-  const Stub: React.FC<any> = (props) => (
-    <div className="p-2 border border-dashed border-white/20 text-[8px] text-white/40 uppercase">
-      {name} (Stub)
-    </div>
-  );
-  Object.assign(target, { default: Stub, __esModule: true, displayName: `Resilient(${name})`, results: [], items: [], data: [] });
-  return new Proxy(target, {
+  const StubComponent = (props: any) => {
+    return React.createElement('div', {
+      style: {
+        padding: '8px',
+        border: '1px dashed rgba(255,255,255,0.1)',
+        fontSize: '8px',
+        color: 'rgba(255,255,255,0.3)',
+        textTransform: 'uppercase',
+        borderRadius: '4px',
+        margin: '2px'
+      }
+    }, `${name} (Stub)`);
+  };
+
+  Object.assign(StubComponent, {
+    displayName: `Resilient(${name})`,
+    __esModule: true,
+    default: StubComponent
+  });
+
+  const proxy: any = new Proxy(StubComponent, {
     get: (t: any, p) => {
       if (p in t) return t[p];
-      if (typeof p === 'string') {
-        if (['prototype', '$$typeof', 'displayName', 'childContextTypes', 'contextTypes', 'defaultProps', 'propTypes', 'isReactComponent'].includes(p)) return undefined;
-        if (p === 'then') return undefined;
-        return createResilientModule(`${name}.${p}`);
-      }
-      return t[p];
-    }
+      if (typeof p === 'symbol') return undefined;
+      if (['$$typeof', 'prototype', 'displayName', 'defaultProps', '__esModule'].includes(p)) return t[p];
+      if (p === 'then') return undefined;
+      return createResilientModule(`${name}.${p}`);
+    },
+    apply: () => StubComponent
   });
+
+  return proxy;
 };
 
 const NavigationContext = createContext<{ 
@@ -158,6 +172,33 @@ const STUBS: Record<string, any> = {
         return children || null;
       },
     }),
+  },
+  '@react-navigation/bottom-tabs': {
+    createBottomTabNavigator: () => ({
+      Navigator: ({ children }: any) => {
+        const { currentRoute } = useContext(NavigationContext);
+        const childrenArray = React.Children.toArray(children);
+        const activeScreen: any = childrenArray.find((child: any) => child.props.name === currentRoute) || childrenArray[0];
+        return <div className="flex-1 flex flex-col h-full w-full">{activeScreen}</div>;
+      },
+      Screen: ({ component: Component, children, name }: any) => {
+        const { push, pop, setRoute } = useContext(NavigationContext);
+        const navigation = {
+          navigate: push,
+          goBack: pop,
+          reset: (o: any) => setRoute(o.routes?.[0]?.name || 'Home'),
+          dispatch: () => {},
+          setOptions: () => {},
+          addListener: () => () => {},
+          removeListener: () => {},
+        };
+        const route = { name, params: {} };
+
+        if (Component) return <Component navigation={navigation} route={route} />;
+        if (typeof children === 'function') return children({ navigation, route });
+        return children || null;
+      },
+    }),
   }
 };
 
@@ -180,14 +221,10 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
 
   useEffect(() => {
     if (!code) return;
-
-    // Debounce to prevent hanging during rapid typing
     if (debounceRef.current) clearTimeout(debounceRef.current);
-
     debounceRef.current = setTimeout(() => {
       runRenderer();
     }, 300);
-
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
@@ -200,13 +237,12 @@ export function LiveRenderer({ code, files = [], onError }: LiveRendererProps) {
       const newModules: Record<string, any> = { ...externalModules };
       
       await Promise.all(deps.map(async (dep) => {
-        if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', 'lucide-react-native'].includes(dep)) return;
+        if (['react', 'react-native', 'react-native-web', 'react-native-safe-area-context', 'expo-status-bar', '@react-navigation/native', '@react-navigation/stack', '@react-navigation/bottom-tabs', 'lucide-react-native'].includes(dep)) return;
         if (!newModules[dep]) {
           try {
             const mod = await import(`https://esm.sh/${dep}?external=react,react-native-web`);
             newModules[dep] = mod;
           } catch (e) {
-            console.warn(`Failed to load ${dep} from esm.sh, using stub.`);
             newModules[dep] = createResilientModule(dep);
           }
         }
