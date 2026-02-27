@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -63,15 +64,22 @@ CURRENT PROJECT STATE:
 {{/each}}
 
 STRICT STANDARDS:
-1. **Vertical Arrangement**: Code MUST be vertically arranged with 2-space indentation. NEVER generate single-line exports or concatenated JSX.
-2. **Syntax Safety (CRITICAL)**: 
+1. **Full Scaffold**: If intent is 'create', you MUST generate a full Expo SDK 55 structure:
+   - 'App.tsx' (Main entry)
+   - 'package.json' (Dependencies)
+   - 'app.json' (Expo config)
+   - 'babel.config.js'
+   - 'metro.config.js'
+   - '.gitignore'
+   - Multi-screen structure in 'src/screens/'
+2. **Vertical Arrangement**: Code MUST be vertically arranged with 2-space indentation. NEVER generate single-line exports or concatenated JSX.
+3. **Syntax Safety (CRITICAL)**: 
    - ALWAYS use template literals (backticks \`) for multi-line strings or mock text to avoid "Unterminated string constant" errors.
    - Ensure all quotes are balanced.
    - Use standard TypeScript syntax.
-3. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list with unread badges, a "Chat" screen with distinct message bubbles, and a "Profile" screen with status indicators.
-4. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define clear routes in 'src/navigation/AppNavigator.tsx'.
-5. **Mock Data**: Populate arrays with realistic content (e.g., actual chat messages, timestamps, and professional user names).
-6. **Entry Point**: 'App.tsx' MUST be the clean root entry point that wraps the app in 'SafeAreaProvider' and 'NavigationContainer'.
+4. **High-Fidelity UI**: Screens MUST have deep UI. If a "Chat App" is requested, generate a rich "Conversations" list with unread badges, a "Chat" screen with distinct message bubbles, and a "Profile" screen with status indicators.
+5. **Modular Navigation**: Use '@react-navigation/native' and '@react-navigation/stack'. Define clear routes in 'src/navigation/AppNavigator.tsx'.
+6. **Mock Data**: Populate arrays with realistic content (e.g., actual chat messages, timestamps, and professional user names).
 7. **SDK 55 Compatibility**: Use functional components with proper hooks and 'StyleSheet.create'.
 
 {{#if imageBase64}}

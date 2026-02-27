@@ -33,7 +33,7 @@ export default function EditorPage() {
   const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [forgeLogs, setForgeLogs] = useState<string[]>([]);
-  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "DATA ENGINE: Ready for linking..."]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>(["Welcome to Forge Studio Terminal", "READY: Metro Bundler listening on port 8081", "SYNC: Project scaffold initialized."]);
   const [showTerminal, setShowTerminal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -43,7 +43,7 @@ export default function EditorPage() {
   ]);
   const [bindings, setBindings] = useState<DataBinding[]>([]);
 
-  const [files, setFiles] = useState<VFile[]>([
+  const INITIAL_FILES: VFile[] = [
     { 
       id: 'pkg', 
       name: 'package.json', 
@@ -52,9 +52,16 @@ export default function EditorPage() {
       content: JSON.stringify({
         name: "new-expo-app",
         version: "1.0.0",
+        main: "node_modules/expo/AppEntry.js",
+        scripts: {
+          "start": "expo start",
+          "android": "expo start --android",
+          "ios": "expo start --ios",
+          "web": "expo start --web"
+        },
         dependencies: {
           "expo": "~55.0.0",
-          "react": "18.3.1",
+          "react": "19.0.0",
           "react-native": "0.76.1",
           "react-native-safe-area-context": "4.12.0",
           "expo-status-bar": "~2.0.0",
@@ -65,22 +72,83 @@ export default function EditorPage() {
         }
       }, null, 2) 
     },
+    {
+      id: 'app-json',
+      name: 'app.json',
+      path: 'app.json',
+      type: 'json',
+      content: JSON.stringify({
+        expo: {
+          name: "Forge Mobile",
+          slug: "forge-mobile",
+          version: "1.0.0",
+          orientation: "portrait",
+          icon: "./assets/icon.png",
+          userInterfaceStyle: "dark",
+          splash: {
+            image: "./assets/splash.png",
+            resizeMode: "contain",
+            backgroundColor: "#050505"
+          },
+          ios: { supportsTablet: true },
+          android: {
+            adaptiveIcon: {
+              foregroundImage: "./assets/adaptive-icon.png",
+              backgroundColor: "#050505"
+            }
+          }
+        }
+      }, null, 2)
+    },
+    {
+      id: 'babel-config',
+      name: 'babel.config.js',
+      path: 'babel.config.js',
+      type: 'config',
+      content: "module.exports = function(api) {\n  api.cache(true);\n  return {\n    presets: ['babel-preset-expo'],\n  };\n};"
+    },
+    {
+      id: 'metro-config',
+      name: 'metro.config.js',
+      path: 'metro.config.js',
+      type: 'config',
+      content: "const { getDefaultConfig } = require('expo/metro-config');\n\nconst config = getDefaultConfig(__dirname);\n\nmodule.exports = config;"
+    },
+    {
+      id: 'gitignore',
+      name: '.gitignore',
+      path: '.gitignore',
+      type: 'config',
+      content: "node_modules/\n.expo/\ndist/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n\n# macOS\n.DS_Store"
+    },
     { 
       id: 'app-tsx', 
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
       content: `import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View, Text, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Sparkles, Cpu } from 'lucide-react-native';
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <View style={styles.container}>
-        <Text style={styles.text}>Forge Studio READY.</Text>
-        <Text style={styles.subtext}>Start architecting your vision below.</Text>
-      </View>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" />
+        <View style={styles.content}>
+          <View style={styles.iconContainer}>
+            <Sparkles size={48} color="#D54AF7" />
+          </motion.div>
+          <Text style={styles.text}>FORGE STUDIO</Text>
+          <Text style={styles.subtext}>SDK 55 ARCHITECTURE LOADED</Text>
+          
+          <View style={styles.badge}>
+            <Cpu size={12} color="#D54AF7" />
+            <Text style={styles.badgeText}>READY FOR SYNTHESIS</Text>
+          </View>
+        </View>
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
@@ -88,28 +156,59 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#050505', 
+    backgroundColor: '#050505',
+  },
+  content: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 40,
+  },
+  iconContainer: {
+    marginBottom: 24,
+    padding: 20,
+    backgroundColor: 'rgba(213, 74, 247, 0.1)',
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: 'rgba(213, 74, 247, 0.2)',
   },
   text: {
     color: '#fff',
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '900',
-    letterSpacing: -0.5,
+    letterSpacing: -1,
   },
   subtext: {
     color: 'rgba(255,255,255,0.4)',
-    fontSize: 12,
+    fontSize: 10,
     marginTop: 8,
     textTransform: 'uppercase',
-    letterSpacing: 2,
+    letterSpacing: 3,
     fontWeight: 'bold'
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 40,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 100,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  badgeText: {
+    color: '#D54AF7',
+    fontSize: 8,
+    fontWeight: '900',
+    letterSpacing: 1,
   }
 });` 
     }
-  ]);
+  ];
 
+  const [files, setFiles] = useState<VFile[]>(INITIAL_FILES);
   const [activeFileId, setActiveFileId] = useState<string | null>('app-tsx');
   const [previewFileId, setPreviewFileId] = useState<string | null>('app-tsx');
   const [openEditors, setOpenEditors] = useState<string[]>(['app-tsx']);
@@ -149,20 +248,22 @@ const styles = StyleSheet.create({
 
   // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('forge-project-v4');
+    const saved = localStorage.getItem('forge-project-v5');
     if (saved) {
       try {
         const data = JSON.parse(saved);
-        setFiles(data.files);
-        setProjectName(data.projectName);
-        setTheme(data.theme);
-        if (data.dataSources) setDataSources(data.dataSources);
+        if (data.files && data.files.length > 0) {
+          setFiles(data.files);
+          setProjectName(data.projectName);
+          setTheme(data.theme);
+          if (data.dataSources) setDataSources(data.dataSources);
+        }
       } catch (e) {}
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('forge-project-v4', JSON.stringify({ files, projectName, theme, dataSources }));
+    localStorage.setItem('forge-project-v5', JSON.stringify({ files, projectName, theme, dataSources }));
   }, [files, projectName, theme, dataSources]);
 
   const addLog = (msg: string) => setForgeLogs(prev => [...prev.slice(-14), `[${new Date().toLocaleTimeString()}] ${msg}`]);
@@ -181,7 +282,7 @@ const styles = StyleSheet.create({
     setChatHistory(prev => [...prev, { role: 'user', content: activePrompt || "[Media Input]" }]);
     setPrompt('');
     setIsGenerating(true);
-    addLog(intent === 'create' ? "GENKIT: Architecting Project..." : "GENKIT: Refining Logic...");
+    addLog(intent === 'create' ? "FORGE: Scaffolding SDK 55 Project..." : "FORGE: Refining Modules...");
     
     try {
       const result = await projectArchitect({ 
@@ -196,7 +297,7 @@ const styles = StyleSheet.create({
       let nextFiles: VFile[] = [];
       const formattedIncoming = await Promise.all(result.files.map(async f => ({
         ...f,
-        content: f.path.endsWith('.json') ? f.content : await formatCode(f.content)
+        content: (f.path.endsWith('.json') || f.path.endsWith('.js')) ? f.content : await formatCode(f.content)
       })));
 
       if (intent === 'create') {
@@ -205,7 +306,7 @@ const styles = StyleSheet.create({
           name: f.path.split('/').pop() || f.path,
           path: f.path,
           content: f.content,
-          type: f.path.includes('/screens/') ? 'screen' : f.path.endsWith('.json') ? 'json' : 'logic'
+          type: f.path.includes('/screens/') ? 'screen' : (f.path.endsWith('.json') ? 'json' : (f.path.endsWith('.js') ? 'config' : 'logic'))
         }));
         const root = nextFiles.find(f => f.path === 'App.tsx');
         if (root) setPreviewFileId(root.id);
@@ -222,7 +323,7 @@ const styles = StyleSheet.create({
       setFiles(nextFiles);
       setProjectName(result.projectName);
       setChatHistory(prev => [...prev, { role: 'assistant', content: result.explanation }]);
-      addLog("GENKIT: Sync Complete.");
+      addLog("FORGE: Project Synced.");
     } catch (err: any) {
       addLog(`ERROR: ${err.message}`);
       toast({ variant: 'destructive', title: "Forge Error", description: err.message });
@@ -271,7 +372,7 @@ const styles = StyleSheet.create({
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <div className="px-2 text-[10px] opacity-20 italic">No matches found in src/</div>
+            <div className="px-2 text-[10px] opacity-20 italic">Searching source and node_modules...</div>
           </div>
         );
       case 'forge':
@@ -310,7 +411,14 @@ const styles = StyleSheet.create({
         }}
         onBuild={() => {
           setShowTerminal(true);
-          setTerminalLogs(prev => [...prev, "Checking SDK 55 dependencies...", "Bundling Javascript...", "SUCCESS: App built."]);
+          setTerminalLogs(prev => [...prev, "Checking Expo SDK 55 dependencies...", "Bundling Metro Javascript...", "READY: Build complete."]);
+        }}
+        onNewProject={() => {
+          if (confirm("Reset current project? This will wipe your virtual file system.")) {
+            setFiles(INITIAL_FILES);
+            setProjectName("New Mobile Project");
+            localStorage.removeItem('forge-project-v5');
+          }
         }}
       />
 

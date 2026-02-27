@@ -3,7 +3,7 @@
 
 import { VFile } from '@/app/editor/types';
 import { cn } from '@/lib/utils';
-import { FileType, FileJson, FileCode, FilePlus, ChevronRight, ChevronDown, Folder, Eye, Trash2, X } from 'lucide-react';
+import { FileType, FileJson, FileCode, FilePlus, ChevronRight, ChevronDown, Folder, Eye, Trash2, X, Cog, Hash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo } from 'react';
 
@@ -21,10 +21,13 @@ interface SidebarFilesProps {
 export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFileId, setPreviewFileId, openEditors, setOpenEditors, onDeleteFile }: SidebarFilesProps) {
   const [isExplorerOpen, setIsExplorerOpen] = useState(true);
   const [isOpenEditorsOpen, setIsOpenEditorsOpen] = useState(true);
+  const [isModulesOpen, setIsModulesOpen] = useState(false);
 
   const getFileIcon = (file: VFile) => {
+    if (file.name === 'App.tsx') return <FileType className="w-3.5 h-3.5 text-primary" />;
     if (file.type === 'screen') return <FileType className="w-3.5 h-3.5 text-sky-400" />;
     if (file.type === 'json') return <FileJson className="w-3.5 h-3.5 text-yellow-500" />;
+    if (file.type === 'config') return <Cog className="w-3.5 h-3.5 text-muted-foreground/60" />;
     if (file.type === 'native') return <FileCode className="w-3.5 h-3.5 text-orange-500" />;
     return <FileCode className="w-3.5 h-3.5 text-blue-400" />;
   };
@@ -84,7 +87,14 @@ export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFile
           Forge-Project
         </button>
         {isExplorerOpen && (
-          <div className="pb-8">
+          <div className="pb-4">
+            {/* Mock Folders */}
+            <div className="px-4 py-1.5 flex items-center gap-2 text-xs text-muted-foreground/40 italic cursor-default">
+              <Folder className="w-3.5 h-3.5" />
+              <span>assets/</span>
+            </div>
+            
+            {/* Real Files */}
             {files.map(file => (
               <div 
                 key={file.id}
@@ -122,6 +132,31 @@ export function SidebarFiles({ files, activeFileId, setActiveFileId, previewFile
             ))}
           </div>
         )}
+
+        {/* Mock node_modules Section */}
+        <div className="border-t border-white/5">
+          <button 
+            onClick={() => setIsModulesOpen(!isModulesOpen)}
+            className="flex items-center gap-1 w-full p-2 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest text-muted-foreground/40"
+          >
+            {isModulesOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+            node_modules
+          </button>
+          {isModulesOpen && (
+            <div className="pb-8">
+               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
+                  <Folder className="w-3 h-3" /> expo
+               </div>
+               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
+                  <Folder className="w-3 h-3" /> react-native
+               </div>
+               <div className="px-4 py-1 flex items-center gap-2 text-[10px] text-muted-foreground/20">
+                  <Folder className="w-3 h-3" /> lucide-react-native
+               </div>
+               <div className="px-6 py-0.5 text-[8px] text-muted-foreground/10 uppercase font-black">...and 452 others</div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
