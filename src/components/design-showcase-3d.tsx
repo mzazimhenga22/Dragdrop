@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Environment, PresentationControls, ContactShadows, MeshDistortMaterial, MeshWobbleMaterial } from '@react-three/drei';
+import { Float, Environment, PresentationControls, ContactShadows, PerspectiveCamera } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Download, Code2, Box, Sparkles, Cpu, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -101,7 +101,6 @@ function ShowcaseModel({ index }: { index: number }) {
 
 export default function DesignShowcase3D() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isInteracting, setIsInteracting] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -116,35 +115,32 @@ export default function DesignShowcase3D() {
   return (
     <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)]">
       
-      {/* Stable Atmospheric Layer (Black base to prevent white flashes) */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 blur-[150px] rounded-full animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
+      {/* Cinematic Background Atmosphere - Wrapped to ensure solid base */}
+      <div className="absolute inset-0 pointer-events-none z-0 bg-black">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 blur-[150px] rounded-full animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* 3D Canvas Area */}
-      <div 
-        className="relative flex-1 h-[350px] md:h-full cursor-grab active:cursor-grabbing z-10"
-        onMouseDown={() => setIsInteracting(true)}
-        onMouseUp={() => setIsInteracting(false)}
-      >
-        <Canvas camera={{ position: [0, 0, 6], fov: 40 }} shadows gl={{ alpha: false, antialias: true }}>
-          {/* Explicitly attach a solid black background to the renderer */}
+      <div className="relative flex-1 h-[350px] md:h-full cursor-grab active:cursor-grabbing z-10 bg-black">
+        <Canvas shadows dpr={[1, 2]} gl={{ alpha: false, antialias: true }}>
+          {/* CRITICAL: Solid black clear color for the 3D renderer */}
           <color attach="background" args={['#020202']} />
           
+          <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={40} />
           <ambientLight intensity={0.4} />
           
-          {/* Stabilized Cinematic Spotlights (Reduced intensity to avoid washout) */}
+          {/* Balanced Cinematic Spotlights */}
           <spotLight 
             position={[10, 10, 10]} 
             angle={0.15} 
             penumbra={1} 
-            intensity={1.5} 
+            intensity={1.2} 
             color="#ffffff" 
             castShadow 
           />
-          <pointLight position={[-10, -5, -5]} intensity={1} color="#D54AF7" />
-          <pointLight position={[5, -5, 5]} intensity={0.8} color="#5538E0" />
+          <pointLight position={[-10, -5, -5]} intensity={0.8} color="#D54AF7" />
+          <pointLight position={[5, -5, 5]} intensity={0.6} color="#5538E0" />
           
           <PresentationControls
             global
@@ -159,7 +155,7 @@ export default function DesignShowcase3D() {
 
           <ContactShadows 
             position={[0, -2.5, 0]} 
-            opacity={0.3} 
+            opacity={0.4} 
             scale={10} 
             blur={2.5} 
             far={4} 
@@ -173,13 +169,13 @@ export default function DesignShowcase3D() {
           <Button 
             size="icon" 
             variant="ghost" 
-            className="rounded-2xl h-14 w-14 bg-black/40 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto" 
+            className="rounded-2xl h-14 w-14 bg-black/60 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto shadow-2xl" 
             onClick={prevDesign}
           >
             <ChevronLeft className="w-6 h-6" />
           </Button>
           
-          <div className="flex gap-3 px-6 py-3 rounded-full bg-black/60 backdrop-blur-3xl border border-white/10 pointer-events-auto">
+          <div className="flex gap-3 px-6 py-3 rounded-full bg-black/60 backdrop-blur-3xl border border-white/10 pointer-events-auto shadow-2xl">
             {designs.map((_, i) => (
               <button 
                 key={i} 
@@ -195,7 +191,7 @@ export default function DesignShowcase3D() {
           <Button 
             size="icon" 
             variant="ghost" 
-            className="rounded-2xl h-14 w-14 bg-black/40 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto" 
+            className="rounded-2xl h-14 w-14 bg-black/60 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-90 pointer-events-auto shadow-2xl" 
             onClick={nextDesign}
           >
             <ChevronRight className="w-6 h-6" />
@@ -206,14 +202,14 @@ export default function DesignShowcase3D() {
         <motion.div 
           animate={{ y: [0, -5, 0] }}
           transition={{ duration: 4, repeat: Infinity }}
-          className="absolute top-10 left-10 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-black/40 backdrop-blur-3xl border border-white/10 text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] pointer-events-none"
+          className="absolute top-10 left-10 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-black/40 backdrop-blur-3xl border border-white/10 text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] pointer-events-none shadow-xl"
         >
           <Box className="w-4 h-4 text-primary" /> Drag to Rotate
         </motion.div>
       </div>
 
-      {/* Info Panel (Lock background to solid black/80 to prevent leaks) */}
-      <div className="w-full md:w-[450px] bg-black/90 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-20 backdrop-blur-[30px]">
+      {/* Info Panel - Solid background and deep blur */}
+      <div className="w-full md:w-[450px] bg-black/95 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-20 backdrop-blur-[40px]">
         <AnimatePresence mode="wait">
           <motion.div 
             key={currentIndex}
@@ -240,11 +236,11 @@ export default function DesignShowcase3D() {
             </p>
             
             <div className="grid grid-cols-2 gap-4">
-               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2 hover:bg-white/[0.05] transition-colors">
                   <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">Type</div>
                   <div className="text-xs font-bold text-white uppercase">React Native</div>
                </div>
-               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2 hover:bg-white/[0.05] transition-colors">
                   <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">ID</div>
                   <div className="text-xs font-bold text-primary uppercase">FORGE_{designs[currentIndex].id}</div>
                </div>
