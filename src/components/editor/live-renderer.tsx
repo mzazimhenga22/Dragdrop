@@ -117,12 +117,13 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
   const customRequire = (moduleName: string): any => {
     if (moduleName === 'react') return React;
     if (moduleName === 'react-native' || moduleName === 'react-native-web') {
-      return { 
+      const rn = { 
         ...RNW, 
         StatusBar: () => null,
         View: React.forwardRef((props: any, ref) => <RNW.View {...props} ref={ref} data-component="View" />),
         Text: React.forwardRef((props: any, ref) => <RNW.Text {...props} ref={ref} data-component="Text" />),
         Image: React.forwardRef((props: any, ref) => <RNW.Image {...props} ref={ref} data-component="Image" />),
+        ImageBackground: React.forwardRef((props: any, ref) => <RNW.View {...props} ref={ref} data-component="ImageBackground"><RNW.Image source={props.source} style={[RNW.StyleSheet.absoluteFill, props.imageStyle]} resizeMode={props.resizeMode} />{props.children}</RNW.View>),
         ScrollView: React.forwardRef((props: any, ref) => <RNW.ScrollView {...props} ref={ref} data-component="ScrollView" />),
         TouchableOpacity: React.forwardRef((props: any, ref) => <RNW.TouchableOpacity {...props} ref={ref} data-component="TouchableOpacity" />),
         Pressable: React.forwardRef((props: any, ref) => <RNW.Pressable {...props} ref={ref} data-component="Pressable" />),
@@ -130,6 +131,7 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
         Switch: React.forwardRef((props: any, ref) => <RNW.Switch {...props} ref={ref} data-component="Switch" />),
         FlatList: React.forwardRef((props: any, ref) => <RNW.FlatList {...props} ref={ref} data-component="FlatList" />),
       };
+      return rn;
     }
     if (moduleName === 'expo-status-bar') return { StatusBar: () => null };
     if (moduleName === 'react-native-safe-area-context') return {
@@ -217,7 +219,6 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
       const commonNames = Object.keys(rn);
       const commonValues = Object.values(rn);
 
-      // Inject React Native components into the global function scope so snippets work without explicit imports
       const fn = new Function('React', 'require', 'exports', 'module', 'Icon', ...commonNames, transpiled!);
       fn(React, customRequire, exports, module, Icon, ...commonValues);
 
@@ -239,7 +240,6 @@ export function LiveRenderer({ code, files = [], onError, onElementClick, theme 
     if (!onElementClick) return;
     let target = e.target as HTMLElement;
     
-    // Find the nearest component name from the hierarchy
     let componentName = "View";
     let current: HTMLElement | null = target;
     while (current && current !== renderContainerRef.current) {

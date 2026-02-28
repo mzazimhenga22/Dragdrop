@@ -3,7 +3,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
   Sparkles, 
@@ -35,7 +35,17 @@ import {
   Cpu as CpuNode,
   Code,
   FileCode,
-  CheckCircle2
+  CheckCircle2,
+  Palette,
+  MousePointer,
+  Wand2,
+  TerminalSquare,
+  Microchip,
+  Waves,
+  Eye,
+  Fingerprint,
+  Radio,
+  Twitter
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
@@ -60,6 +70,75 @@ const CloudNeuralScene = dynamic(() => import('@/components/cloud-neural-scene')
   loading: () => <div className="absolute inset-0 bg-black" />
 });
 
+const TextReveal = ({ text, className, variant = "slide-up" }: { text: string, className?: string, variant?: "slide-up" | "blur" | "scale" | "drift" }) => {
+  const words = text.split(" ");
+  
+  const getVariant = (i: number) => {
+    const variants = {
+      "slide-up": {
+        initial: { y: "100%", opacity: 0 },
+        animate: { y: 0, opacity: 1 },
+        transition: { duration: 0.8, delay: i * 0.05, ease: [0.215, 0.61, 0.355, 1] }
+      },
+      "blur": {
+        initial: { filter: "blur(10px)", opacity: 0, scale: 0.9 },
+        animate: { filter: "blur(0px)", opacity: 1, scale: 1 },
+        transition: { duration: 1, delay: i * 0.1, ease: "easeOut" }
+      },
+      "scale": {
+        initial: { scale: 0, opacity: 0, rotate: -5 },
+        animate: { scale: 1, opacity: 1, rotate: 0 },
+        transition: { type: "spring", stiffness: 100, damping: 15, delay: i * 0.08 }
+      },
+      "drift": {
+        initial: { x: i % 2 === 0 ? -20 : 20, opacity: 0 },
+        animate: { x: 0, opacity: 1 },
+        transition: { duration: 0.8, delay: i * 0.05, ease: "circOut" }
+      }
+    };
+    return variants[variant];
+  };
+
+  return (
+    <span className={cn("inline-block", className)}>
+      {words.map((word, i) => {
+        const selected = getVariant(i);
+        return (
+          <span key={i} className="inline-block overflow-hidden mr-[0.2em] py-[0.1em] -my-[0.1em]">
+            <motion.span
+              initial={selected.initial}
+              whileInView={selected.animate}
+              transition={selected.transition}
+              viewport={{ once: true }}
+              className="inline-block"
+            >
+              {word}
+            </motion.span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
+const FloatingElement = ({ children, delay = 0, duration = 5, yOffset = 20, xOffset = 10 }: { children: React.ReactNode, delay?: number, duration?: number, yOffset?: number, xOffset?: number }) => (
+  <motion.div
+    animate={{ 
+      y: [0, -yOffset, 0],
+      x: [0, xOffset, 0],
+      rotate: [0, 5, -5, 0]
+    }}
+    transition={{ 
+      duration, 
+      repeat: Infinity, 
+      delay, 
+      ease: "easeInOut" 
+    }}
+  >
+    {children}
+  </motion.div>
+);
+
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const workflowRef = useRef<HTMLDivElement>(null);
@@ -68,10 +147,16 @@ export default function LandingPage() {
   const stackRef = useRef<HTMLDivElement>(null);
   const cloudRef = useRef<HTMLDivElement>(null);
   const marqueeRef = useRef<HTMLDivElement>(null);
+  const horizontalRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
+  const { scrollYProgress: horizontalProgress } = useScroll({
+    target: horizontalRef,
     offset: ["start start", "end end"]
   });
 
@@ -149,6 +234,9 @@ export default function LandingPage() {
   // EDITOR RISE
   const editorGlowOpacity = useTransform(editorSmooth, [0.1, 0.4, 0.8], [0, 0.6, 0]);
 
+  // HORIZONTAL SCROLL GALLERY
+  const xTranslate = useTransform(horizontalProgress, [0, 1], ["0%", "-66%"]);
+
   // STACK (NATIVE BRIDGE) CONVERGENCE
   const bridgeProgress = useTransform(stackSmooth, [0.1, 0.5], [0, 1]);
   const bridgeOpacity = useTransform(stackSmooth, [0.1, 0.3], [0, 1]);
@@ -160,6 +248,18 @@ export default function LandingPage() {
   const bridgeSubtitleOpacity = useTransform(stackSmooth, [0.3, 0.45], [0, 1]);
 
   const bridgeFlowOpacity = useTransform(stackSmooth, [0.4, 0.6], [0, 1]);
+
+  // FORGE SCAN LINE
+  const scanLineY = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
+
+  // Floating elements parallax
+  const floatY1 = useTransform(smoothProgress, [0, 1], [0, -500]);
+  const floatY2 = useTransform(smoothProgress, [0, 1], [0, -800]);
+  const floatY3 = useTransform(smoothProgress, [0, 1], [0, -300]);
+
+  // Editor section background shards
+  const editorShardY1 = useTransform(editorSmooth, [0, 1], [100, -100]);
+  const editorShardY2 = useTransform(editorSmooth, [0, 1], [-100, 100]);
 
   if (!mounted) return <div className="bg-black min-h-screen" />;
 
@@ -175,25 +275,55 @@ export default function LandingPage() {
   ];
 
   return (
-    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden", "min-h-[600vh] lg:min-h-[1400vh]")}>
+    <div ref={containerRef} className={cn("relative bg-[#020202] text-foreground selection:bg-primary/30 overflow-x-hidden font-sans", "min-h-[600vh] lg:min-h-[1600vh]")}>
       <div className="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_50%_50%,transparent_0%,rgba(0,0,0,0.6)_100%)]" />
       
+      {/* FORGE SCAN LINE */}
+      <motion.div 
+        style={{ top: scanLineY }}
+        className="fixed left-0 right-0 h-px bg-primary/30 shadow-[0_0_20px_rgba(213,74,247,0.5)] z-[90] pointer-events-none"
+      />
+
+      {/* MOUSE GLOW BACKGROUND */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <motion.div 
+          className="absolute w-[800px] h-[800px] rounded-full bg-primary/10 blur-[150px]"
+          animate={{
+            x: mouseX.get() - 400,
+            y: mouseY.get() - 400,
+          }}
+          transition={{ type: "spring", stiffness: 50, damping: 30 }}
+        />
+      </div>
+
       {/* SEAMLESS NAVIGATION */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/5 backdrop-blur-3xl">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-8 py-6 bg-background/5 backdrop-blur-3xl border-b border-white/5">
+        <div className="flex items-center gap-3 group cursor-pointer">
+          <motion.div 
+            whileHover={{ scale: 1.1, rotate: 90 }}
+            className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20"
+          >
             <Zap className="text-white w-6 h-6 fill-white" />
-          </div>
-          <span className="text-xl font-black tracking-tighter uppercase text-white">Forge AI</span>
+          </motion.div>
+          <span className="text-xl font-black tracking-tighter uppercase text-white group-hover:text-primary transition-colors">Forge Studio</span>
         </div>
         <div className="hidden md:flex items-center gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
           <Link href="#workflow" className="hover:text-primary transition-colors">Workflow</Link>
+          <Link href="#gallery" className="hover:text-primary transition-colors">Infinite Canvas</Link>
           <Link href="#stack" className="hover:text-primary transition-colors">Native Stack</Link>
           <Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
         </div>
         <div className="flex items-center gap-4">
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 rounded-full shadow-2xl shadow-primary/20 h-11">
-            <Link href="/editor">Open Studio <ArrowRight className="ml-2 w-4 h-4" /></Link>
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 rounded-full shadow-2xl shadow-primary/20 h-11 group overflow-hidden">
+            <Link href="/editor" className="flex items-center relative z-10">
+              Open Studio 
+              <motion.div
+                animate={{ x: [0, 5, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </motion.div>
+            </Link>
           </Button>
         </div>
       </nav>
@@ -208,54 +338,100 @@ export default function LandingPage() {
         >
           <div className="space-y-4">
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 100 }}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em] backdrop-blur-md"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-4 h-4 animate-pulse" />
               The World's First AI Native Expo IDE
             </motion.div>
-            <h1 className="text-7xl md:text-[10rem] font-black tracking-tighter leading-[0.8] uppercase text-white">
-              DRAG. DROP. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">CODE AI.</span>
+            <h1 className="text-7xl md:text-[11rem] font-black tracking-tighter leading-[0.75] uppercase text-white">
+              <TextReveal text="DRAG. DROP." variant="scale" className="block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-gradient-x">
+                <TextReveal text="CODE AI." variant="scale" />
+              </span>
             </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1, duration: 1 }}
+              className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed"
+            >
               Synthesize production-ready React Native apps with visual drag-and-drop and the reasoning power of Gemini.
-            </p>
+            </motion.p>
           </div>
 
           <div className="relative max-w-2xl mx-auto">
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5 }}
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ delay: 1.2, type: "spring" }}
               className="relative group mt-12"
               onMouseMove={handleMouseMove}
               ref={promptRef}
             >
               <motion.div 
-                className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{ background: backgroundGlow }}
+                className="absolute -inset-1 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 blur-xl rounded-3xl"
               />
               
-              <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden">
+              <div className="relative bg-white/5 backdrop-blur-3xl border border-white/10 rounded-2xl p-2 flex items-center gap-3 shadow-2xl overflow-hidden group-focus-within:border-primary/50 transition-colors">
                 <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                  <Command className="w-5 h-5 text-muted-foreground" />
+                  <Command className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <input 
                   type="text"
                   placeholder="Describe your mobile vision..."
-                  className="bg-transparent border-0 focus:ring-0 text-lg w-full placeholder:text-muted-foreground/50 text-white"
+                  className="bg-transparent border-0 focus:ring-0 text-lg w-full placeholder:text-muted-foreground/50 text-white font-medium"
                   value={promptValue}
                   onChange={(e) => setPromptValue(e.target.value)}
                 />
-                <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
+                <Button asChild size="icon" className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 transition-all active:scale-90 hover:shadow-[0_0_20px_rgba(213,74,247,0.5)]">
                   <Link href="/editor"><Send className="w-4 h-4 text-white" /></Link>
                 </Button>
               </div>
             </motion.div>
           </div>
         </motion.div>
+
+        {/* Floating UI Elements Parallax */}
+        <div className="absolute inset-0 pointer-events-none z-20">
+           <motion.div 
+             style={{ y: floatY1, opacity: heroOpacity }}
+             className="absolute top-[20%] left-[10%]"
+           >
+             <FloatingElement delay={0} duration={6}>
+                <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl flex items-center gap-3">
+                   <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400"><Code2 className="w-4 h-4" /></div>
+                   <div className="text-[10px] font-black uppercase text-white tracking-widest">TSX Generation</div>
+                </div>
+             </FloatingElement>
+           </motion.div>
+
+           <motion.div 
+             style={{ y: floatY2, opacity: heroOpacity }}
+             className="absolute top-[60%] right-[15%]"
+           >
+             <FloatingElement delay={1} duration={7} yOffset={30}>
+                <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl flex items-center gap-3">
+                   <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400"><Layers className="w-4 h-4" /></div>
+                   <div className="text-[10px] font-black uppercase text-white tracking-widest">Widget Tree</div>
+                </div>
+             </FloatingElement>
+           </motion.div>
+
+           <motion.div 
+             style={{ y: floatY3, opacity: heroOpacity }}
+             className="absolute bottom-[20%] left-[20%]"
+           >
+             <FloatingElement delay={2} duration={8} xOffset={20}>
+                <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl flex items-center gap-3">
+                   <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400"><Zap className="w-4 h-4" /></div>
+                   <div className="text-[10px] font-black uppercase text-white tracking-widest">Instant Preview</div>
+                </div>
+             </FloatingElement>
+           </motion.div>
+        </div>
 
         {/* DUAL DEVICE SHOWCASE LAYER */}
         <motion.div 
@@ -264,7 +440,7 @@ export default function LandingPage() {
         >
           <div className="w-full h-full flex flex-col items-center justify-center px-8">
             <div className="text-center space-y-4 mb-20">
-               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">One Prompt. <br /><span className="text-primary">Two Worlds.</span></h2>
+               <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter text-white">One Prompt. <br /><span className="text-primary">Two Worlds.</span></h2>
                <p className="text-muted-foreground uppercase tracking-[0.5em] text-[10px] font-black">Synthesize Cross-Platform Native Excellence</p>
             </div>
             <DualDeviceShowcase progress={smoothProgress} />
@@ -324,7 +500,8 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-white leading-[0.9]"
                 >
-                  From Prompt to <br /><span className="text-primary">Production.</span>
+                  <TextReveal text="From Prompt to" variant="slide-up" className="block" />
+                  <span className="text-primary"><TextReveal text="Production." variant="slide-up" /></span>
                 </motion.h2>
               </div>
               
@@ -375,7 +552,7 @@ export default function LandingPage() {
             >
               <div className="absolute inset-0 bg-primary/20 blur-[120px] rounded-full animate-pulse" />
               
-              <div className="relative aspect-square rounded-[3.5rem] border border-white/10 bg-[#050505]/80 backdrop-blur-xl overflow-hidden p-1">
+              <div className="relative aspect-square rounded-[3.5rem] border border-white/10 bg-[#050505]/80 backdrop-blur-xl overflow-hidden p-1 shadow-[0_0_50px_rgba(213,74,247,0.2)]">
                 <div className="h-full w-full rounded-[3.2rem] bg-black/40 overflow-hidden flex flex-col">
                   
                   <div className="h-10 border-b border-white/5 flex items-center px-6 gap-2 bg-white/[0.02]">
@@ -387,7 +564,7 @@ export default function LandingPage() {
                     <div className="ml-auto text-[8px] font-black text-primary/40 tracking-widest uppercase">Synthesizing Logic...</div>
                   </div>
 
-                  <div className="flex-1 p-8 space-y-6">
+                  <div className="flex-1 p-8 space-y-6 relative overflow-hidden">
                     <div className="space-y-3 font-mono text-[11px]">
                       <motion.div 
                         initial={{ opacity: 0 }}
@@ -448,6 +625,87 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* INFINITE HORIZONTAL GALLERY CHAPTER */}
+      <section id="gallery" ref={horizontalRef} className="relative z-[60] h-[600vh] bg-black">
+        <div className="sticky top-0 h-screen overflow-hidden flex items-center">
+          <motion.div 
+            style={{ x: xTranslate }}
+            className="flex gap-16 px-[10vw]"
+          >
+            <div className="shrink-0 w-[85vw] h-[75vh] rounded-[4rem] bg-gradient-to-br from-primary/20 via-primary/5 to-transparent border border-white/10 backdrop-blur-3xl p-16 flex flex-col justify-center relative overflow-hidden group shadow-2xl">
+               <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 blur-[150px] -mr-40 -mt-40 rounded-full" />
+               <div className="relative z-10 space-y-10">
+                  <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 rounded-[2.5rem] bg-primary/20 border border-primary/30 flex items-center justify-center text-primary shadow-[0_0_30px_rgba(213,74,247,0.3)]"><Layout className="w-10 h-10" /></div>
+                    <div className="h-px w-24 bg-gradient-to-r from-primary/50 to-transparent" />
+                  </div>
+                  <h3 className="text-7xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.75]">
+                    <TextReveal text="Infinite" variant="blur" className="block" />
+                    <span className="text-primary"><TextReveal text="Canvas." variant="blur" /></span>
+                  </h3>
+                  <p className="text-2xl text-muted-foreground max-w-2xl font-medium leading-relaxed">Drag elements directly onto the canvas. Forge Studio intelligently generates the underlying React Native layout logic instantly with pixel-perfect precision.</p>
+                  <div className="flex gap-6 pt-4">
+                     {['Pixel Perfect', 'SDK 55 Ready', 'Real-time Preview'].map((feat, i) => (
+                       <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest text-white/60">{feat}</div>
+                     ))}
+                  </div>
+               </div>
+               <div className="absolute bottom-12 right-12 text-[15rem] font-black text-white/[0.02] tracking-tighter uppercase select-none group-hover:text-primary/[0.05] transition-colors duration-1000">Vision</div>
+            </div>
+
+            <div className="shrink-0 w-[85vw] h-[75vh] rounded-[4rem] bg-gradient-to-br from-secondary/20 via-secondary/5 to-transparent border border-white/10 backdrop-blur-3xl p-16 flex flex-col justify-center relative overflow-hidden group shadow-2xl">
+               <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-secondary/10 blur-[150px] -ml-40 -mb-40 rounded-full" />
+               <div className="relative z-10 space-y-10">
+                  <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 rounded-[2.5rem] bg-secondary/20 border border-secondary/30 flex items-center justify-center text-secondary shadow-[0_0_30px_rgba(85,56,224,0.3)]"><Fingerprint className="w-10 h-10" /></div>
+                    <div className="h-px w-24 bg-gradient-to-r from-secondary/50 to-transparent" />
+                  </div>
+                  <h3 className="text-7xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.75]">
+                    <TextReveal text="Logic" variant="blur" className="block" />
+                    <span className="text-secondary"><TextReveal text="Engine." variant="blur" /></span>
+                  </h3>
+                  <p className="text-2xl text-muted-foreground max-w-2xl font-medium leading-relaxed">Our AI doesn't just write code; it reasons about state management, API integration, and complex navigation architecture for production-grade mobile applications.</p>
+                  <div className="grid grid-cols-2 gap-4 max-w-md pt-4">
+                     {[
+                       { icon: <Database className="w-4 h-4" />, text: 'Global State Forge' },
+                       { icon: <Network className="w-4 h-4" />, text: 'API Logic Mapper' },
+                       { icon: <Lock className="w-4 h-4" />, text: 'Auth Flow Synth' },
+                       { icon: <Radio className="w-4 h-4" />, text: 'Real-time Sync' },
+                     ].map((item, i) => (
+                       <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                          <div className="text-secondary">{item.icon}</div>
+                          <span className="text-[10px] font-black uppercase tracking-tight text-white/80">{item.text}</span>
+                       </div>
+                     ))}
+                  </div>
+               </div>
+               <div className="absolute bottom-12 right-12 text-[15rem] font-black text-white/[0.02] tracking-tighter uppercase select-none group-hover:text-secondary/[0.05] transition-colors duration-1000">Logic</div>
+            </div>
+
+            <div className="shrink-0 w-[85vw] h-[75vh] rounded-[4rem] bg-gradient-to-br from-emerald-500/20 via-emerald-500/5 to-transparent border border-white/10 backdrop-blur-3xl p-16 flex flex-col justify-center relative overflow-hidden group shadow-2xl">
+               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-emerald-500/5 blur-[200px] rounded-full" />
+               <div className="relative z-10 space-y-10 text-center items-center flex flex-col">
+                  <div className="w-24 h-24 rounded-[3rem] bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.3)] mb-4"><Waves className="w-12 h-12" /></div>
+                  <h3 className="text-7xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.75]">
+                    <TextReveal text="Native" variant="blur" className="block" />
+                    <span className="text-emerald-400"><TextReveal text="Power." variant="blur" /></span>
+                  </h3>
+                  <p className="text-2xl text-muted-foreground max-w-3xl font-medium leading-relaxed">Every app forged is a high-performance Expo project. We utilize Hermes and the JSI bridge to ensure your vision runs at 120fps natively on iOS and Android.</p>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Button asChild size="lg" className="mt-12 bg-emerald-500 hover:bg-emerald-600 rounded-full h-20 px-16 font-black uppercase tracking-[0.2em] text-xl shadow-[0_20px_50px_rgba(16,185,129,0.3)]">
+                      <Link href="/editor" className="flex items-center gap-4">Start Building <ArrowRight className="w-8 h-8" /></Link>
+                    </Button>
+                  </motion.div>
+               </div>
+               <div className="absolute bottom-12 right-12 text-[15rem] font-black text-white/[0.02] tracking-tighter uppercase select-none group-hover:text-emerald-400/[0.05] transition-colors duration-1000">Native</div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* EDITOR STORY CHAPTER (THE REVEAL) */}
       <section ref={editorRef} className="relative z-[60] bg-[#020202] py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent z-10" />
@@ -477,35 +735,64 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-7xl mx-auto space-y-24 flex flex-col items-center relative z-10">
-          <div className="text-center space-y-6 max-w-3xl relative">
+          <div className="text-center space-y-8 max-w-4xl relative">
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6 }}
+              initial={{ opacity: 0, y: -20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               className="inline-flex items-center gap-3 text-primary font-black uppercase tracking-[0.5em] text-[11px] mb-4 bg-primary/5 px-6 py-2 rounded-full border border-primary/20 backdrop-blur-md"
             >
               <Braces className="w-4 h-4" /> The Forge Interface
             </motion.div>
             
             <h2 className="text-6xl md:text-9xl font-black uppercase tracking-tighter text-white leading-[0.8] drop-shadow-2xl">
-              The Most Powerful <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-pulse">Visual IDE.</span>
+              <TextReveal text="The Most" variant="blur" className="block text-white/40" />
+              <TextReveal text="Powerful" variant="blur" className="block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-pulse">
+                <TextReveal text="Visual IDE." variant="blur" />
+              </span>
             </h2>
             
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center justify-center gap-4 flex-wrap"
-            >
-              {['Design visually', 'architect logically', 'build natively'].map((text, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <div className="w-1 h-1 rounded-full bg-primary/40" />
-                  <span className="text-muted-foreground text-sm uppercase tracking-[0.3em] font-black">{text}</span>
-                  {i < 2 && <div className="w-8 h-px bg-white/5 mx-2" />}
-                </div>
+            <div className="flex items-center justify-center gap-8 flex-wrap pt-8">
+              {[
+                { text: 'Design visually', icon: <Palette className="w-4 h-4" />, color: 'text-blue-400' },
+                { text: 'architect logically', icon: <CpuNode className="w-4 h-4" />, color: 'text-purple-400' },
+                { text: 'build natively', icon: <Microchip className="w-4 h-4" />, color: 'text-emerald-400' }
+              ].map((item, i) => (
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.5 + (i * 0.1), type: "spring" }}
+                  className="flex items-center gap-3 group cursor-default"
+                >
+                  <div className={cn("p-2 rounded-lg bg-white/5 border border-white/10 group-hover:border-primary/50 transition-all duration-500", item.color)}>
+                    {item.icon}
+                  </div>
+                  <span className="text-muted-foreground text-sm uppercase tracking-[0.3em] font-black group-hover:text-white transition-colors duration-500">{item.text}</span>
+                </motion.div>
               ))}
-            </motion.div>
+            </div>
+          </div>
+
+          {/* Floating Background Shards for this section */}
+          <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
+             <motion.div 
+               style={{ y: editorShardY1, rotate: 15 }}
+               className="absolute top-1/4 left-[5%] w-32 h-32 rounded-3xl bg-primary/5 border border-primary/10 backdrop-blur-3xl p-4"
+             >
+                <div className="w-full h-2 bg-primary/20 rounded-full mb-2" />
+                <div className="w-2/3 h-2 bg-primary/10 rounded-full" />
+             </motion.div>
+             <motion.div 
+               style={{ y: editorShardY2, rotate: -15 }}
+               className="absolute bottom-1/4 right-[5%] w-40 h-40 rounded-3xl bg-secondary/5 border border-secondary/10 backdrop-blur-3xl p-6"
+             >
+                <div className="flex gap-2 mb-4">
+                   <div className="w-3 h-3 rounded-full bg-secondary/20" />
+                   <div className="w-3 h-3 rounded-full bg-secondary/20" />
+                </div>
+                <div className="w-full h-20 bg-secondary/10 rounded-xl" />
+             </motion.div>
           </div>
 
           <div className="relative group w-full">
@@ -537,11 +824,17 @@ export default function LandingPage() {
       {/* NATIVE BRIDGE STORY CHAPTER (THE CONVERGENCE) */}
       <section id="stack" ref={stackRef} className="relative z-[60] bg-black py-40 px-8 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#020202] to-transparent z-10" />
-        <motion.div 
-          style={{ opacity: bridgeFlowOpacity }}
-          className="absolute inset-0 pointer-events-none"
-        >
+        
+        {/* Animated Neural Circuit Background */}
+        <div className="absolute inset-0 opacity-20 pointer-events-none">
           <svg className="w-full h-full">
+            <pattern id="circuit-grid" width="100" height="100" patternUnits="userSpaceOnUse">
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="white" strokeWidth="0.5" strokeOpacity="0.1" />
+              <circle cx="0" cy="0" r="1" fill="white" fillOpacity="0.2" />
+            </pattern>
+            <rect width="100%" height="100%" fill="url(#circuit-grid)" />
+            
+            {/* Flowing Data Lines */}
             <motion.path 
               d="M 20% 50% Q 50% 10% 80% 50%" 
               stroke="url(#bridgeGradient)" 
@@ -568,20 +861,22 @@ export default function LandingPage() {
               </linearGradient>
             </defs>
           </svg>
-        </motion.div>
+        </div>
 
         <div className="max-w-7xl mx-auto space-y-40 relative z-10">
           <div className="text-center space-y-8 flex flex-col items-center">
             <motion.div 
               style={{ opacity: bridgeOpacity, scale: bridgeScale }}
-              className="inline-flex items-center gap-3 text-secondary font-black uppercase tracking-[0.5em] text-[11px] bg-secondary/5 px-6 py-2 rounded-full border border-secondary/20 backdrop-blur-md"
+              className="inline-flex items-center gap-3 text-secondary font-black uppercase tracking-[0.5em] text-[11px] bg-secondary/5 px-6 py-2 rounded-full border border-secondary/20 backdrop-blur-md shadow-[0_0_30px_rgba(85,56,224,0.2)]"
             >
-              <Network className="w-4 h-4" /> Native Module Intelligence
+              <Microchip className="w-4 h-4 animate-pulse" /> Native Module Intelligence
             </motion.div>
             
-            <motion.h2 className="text-6xl md:text-[9rem] font-black uppercase tracking-tighter text-white leading-[0.8] mb-8">
-              <motion.span style={{ x: bridgeTitleLeftX, display: 'inline-block' }}>Bridge the</motion.span> <br />
-              <motion.span style={{ x: bridgeTitleRightX, display: 'inline-block' }} className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Native Gap.</motion.span>
+            <motion.h2 className="text-6xl md:text-[10rem] font-black uppercase tracking-tighter text-white leading-[0.8] mb-8">
+              <motion.span style={{ x: bridgeTitleLeftX, display: 'inline-block' }} className="opacity-40"><TextReveal text="Bridge the" variant="drift" /></motion.span> <br />
+              <motion.span style={{ x: bridgeTitleRightX, display: 'inline-block' }} className="text-transparent bg-clip-text bg-gradient-to-r from-secondary via-primary to-secondary animate-gradient-x">
+                <TextReveal text="Native Gap." variant="drift" />
+              </motion.span>
             </motion.h2>
 
             <motion.p 
@@ -593,45 +888,70 @@ export default function LandingPage() {
           </div>
 
           <div className="relative h-[600px] w-full flex items-center justify-center">
+             {/* Data Flow Particles (Android to Core) */}
+             <div className="absolute left-[20%] top-1/2 w-[30%] h-px hidden lg:block overflow-hidden">
+                <motion.div 
+                  animate={{ x: ['-100%', '100%'] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  className="w-24 h-full bg-gradient-to-r from-transparent via-orange-500 to-transparent"
+                />
+             </div>
+
+             {/* Data Flow Particles (iOS to Core) */}
+             <div className="absolute right-[20%] top-1/2 w-[30%] h-px hidden lg:block overflow-hidden">
+                <motion.div 
+                  animate={{ x: ['100%', '-100%'] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}
+                  className="w-24 h-full bg-gradient-to-r from-transparent via-blue-500 to-transparent"
+                />
+             </div>
+
              <motion.div 
                style={{ x: bridgeTitleLeftX, opacity: bridgeOpacity }}
-               className="absolute left-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
+               className="absolute left-0 top-1/2 -translate-y-1/2 w-80 p-8 rounded-[3rem] bg-white/[0.02] border border-white/10 backdrop-blur-2xl space-y-6 group shadow-2xl hover:border-orange-500/30 transition-colors duration-500"
              >
                 <div className="flex items-center justify-between">
-                   <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500"><Terminal className="w-5 h-5" /></div>
-                   <div className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-[8px] font-black uppercase tracking-widest border border-orange-500/20">Android JSI</div>
+                   <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.2)]"><TerminalSquare className="w-6 h-6" /></div>
+                   <div className="px-4 py-1.5 rounded-full bg-orange-500/10 text-orange-500 text-[9px] font-black uppercase tracking-widest border border-orange-500/20">Android JSI</div>
                 </div>
-                <div className="space-y-2">
-                   <h3 className="text-xl font-black uppercase text-white">Kotlin Bridge</h3>
-                   <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2, repeat: Infinity }} className="h-full bg-orange-500" />
+                <div className="space-y-3">
+                   <h3 className="text-2xl font-black uppercase text-white tracking-tighter">Kotlin Bridge</h3>
+                   <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2, repeat: Infinity }} className="h-full bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]" />
                    </div>
+                   <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest opacity-40">Synthesizing Bytecode...</p>
                 </div>
              </motion.div>
 
              <motion.div 
               style={{ scale: bridgeScale }}
-              className="z-30 w-56 h-56 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group"
+              className="z-30 w-64 h-64 rounded-full bg-black border-4 border-secondary/40 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(85,56,224,0.4)] relative group cursor-pointer overflow-hidden"
             >
-               <div className="absolute inset-0 bg-secondary/20 rounded-full blur-2xl animate-pulse" />
-               <Braces className="w-14 h-14 text-secondary mb-2" />
-               <span className="text-[10px] font-black uppercase tracking-widest text-white">TS Bridge Core</span>
-               <div className="absolute -bottom-8 whitespace-nowrap text-[9px] font-bold text-secondary tracking-[0.3em] uppercase opacity-40">Synthesizing Module...</div>
+               <div className="absolute inset-0 bg-secondary/10 rounded-full blur-2xl animate-pulse" />
+               <motion.div 
+                 animate={{ rotate: 360 }}
+                 transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                 className="absolute inset-0 border border-dashed border-secondary/20 rounded-full scale-110"
+               />
+               <Braces className="w-16 h-16 text-secondary mb-2 relative z-10 group-hover:scale-110 transition-transform duration-500" />
+               <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white relative z-10">TS Bridge Core</span>
+               <div className="absolute bottom-10 whitespace-nowrap text-[8px] font-black text-secondary tracking-[0.4em] uppercase opacity-40 animate-pulse">Ready for Link</div>
             </motion.div>
 
              <motion.div 
                style={{ x: bridgeTitleRightX, opacity: bridgeOpacity }}
-               className="absolute right-0 top-1/2 -translate-y-1/2 w-72 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/10 backdrop-blur-xl space-y-6 group"
+               className="absolute right-0 top-1/2 -translate-y-1/2 w-80 p-8 rounded-[3rem] bg-white/[0.02] border border-white/10 backdrop-blur-2xl space-y-6 group shadow-2xl hover:border-blue-500/30 transition-colors duration-500"
              >
                 <div className="flex items-center justify-between">
-                   <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500"><Zap className="w-5 h-5" /></div>
-                   <div className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[8px] font-black uppercase tracking-widest border border-blue-500/20">iOS JSI</div>
+                   <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.2)]"><Zap className="w-6 h-6 fill-blue-500" /></div>
+                   <div className="px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-500 text-[9px] font-black uppercase tracking-widest border border-blue-500/20">iOS JSI</div>
                 </div>
-                <div className="space-y-2">
-                   <h3 className="text-xl font-black uppercase text-white">Swift Bridge</h3>
-                   <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.5, repeat: Infinity }} className="h-full bg-blue-500" />
+                <div className="space-y-3">
+                   <h3 className="text-2xl font-black uppercase text-white tracking-tighter">Swift Bridge</h3>
+                   <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                      <motion.div animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.5, repeat: Infinity }} className="h-full bg-blue-500 shadow-[0_0_10 Lpx_rgba(59,130,246,0.8)]" />
                    </div>
+                   <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest opacity-40">Compiling Mach-O...</p>
                 </div>
              </motion.div>
           </div>
@@ -674,7 +994,7 @@ export default function LandingPage() {
                   transition={{ delay: i * 0.1 }}
                   className="space-y-6 p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:bg-white/[0.04] transition-all group"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xl">
                     {item.icon}
                   </div>
                   <h3 className="text-2xl font-black uppercase tracking-tight text-white">{item.title}</h3>
@@ -701,11 +1021,11 @@ export default function LandingPage() {
              <h2 className="text-8xl md:text-[14rem] font-black tracking-tighter uppercase leading-[0.8] text-white">
                BUILD <br /> <span className="text-primary">FASTER.</span>
              </h2>
-             <p className="text-muted-foreground uppercase tracking-[0.5em] text-sm">Join the next generation of mobile architects.</p>
+             <p className="text-muted-foreground uppercase tracking-[0.5em] text-sm font-black">Join the next generation of mobile architects.</p>
            </div>
            <Button asChild size="lg" className="h-24 px-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-full shadow-2xl shadow-primary/30 group text-white">
              <Link href="/editor">
-               Launch Forge IDE
+               Launch Forge Studio
                <ArrowRight className="ml-4 w-8 h-8 group-hover:translate-x-3 transition-transform" />
              </Link>
            </Button>
@@ -713,24 +1033,44 @@ export default function LandingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl aspect-square bg-primary/20 blur-[200px] pointer-events-none rounded-full" />
       </section>
 
-      <footer className="py-24 bg-[#050505] px-12 relative z-[70]">
+      <footer className="py-24 bg-[#050505] px-12 relative z-[70] border-t border-white/5">
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent z-10" />
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-24">
-            <div className="col-span-1 md:col-span-1 space-y-6">
+            <div className="col-span-1 md:col-span-2 space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                   <Zap className="text-white w-5 h-5 fill-white" />
                 </div>
-                <span className="font-black text-lg uppercase tracking-widest text-white">Forge AI</span>
+                <span className="font-black text-lg uppercase tracking-widest text-white">Forge Studio</span>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+              <p className="text-sm text-muted-foreground leading-relaxed font-medium max-w-sm">
                 The world's most advanced AI-native workspace for professional React Native and Expo development. Bridging the gap between vision and production.
               </p>
             </div>
+            <div className="space-y-6">
+               <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Resources</h4>
+               <ul className="space-y-4 text-xs text-muted-foreground font-bold uppercase tracking-tighter">
+                  <li><Link href="#" className="hover:text-primary transition-colors">Documentation</Link></li>
+                  <li><Link href="#" className="hover:text-primary transition-colors">API Reference</Link></li>
+                  <li><Link href="#" className="hover:text-primary transition-colors">Showcase</Link></li>
+               </ul>
+            </div>
+            <div className="space-y-6">
+               <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Company</h4>
+               <ul className="space-y-4 text-xs text-muted-foreground font-bold uppercase tracking-tighter">
+                  <li><Link href="#" className="hover:text-primary transition-colors">About</Link></li>
+                  <li><Link href="#" className="hover:text-primary transition-colors">Careers</Link></li>
+                  <li><Link href="#" className="hover:text-primary transition-colors">Privacy</Link></li>
+               </ul>
+            </div>
           </div>
           <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 text-white">© 2024 Forge AI Studio. All rights reserved.</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 text-white">© 2026 Forge AI Studio. All rights reserved.</p>
+            <div className="flex items-center gap-6 opacity-40 hover:opacity-100 transition-opacity">
+               <Github className="w-5 h-5 cursor-pointer text-white" />
+               <Twitter className="w-5 h-5 cursor-pointer text-white" />
+            </div>
           </div>
         </div>
       </footer>
@@ -742,6 +1082,14 @@ export default function LandingPage() {
         }
         .animate-marquee {
           animation: marquee 40s linear infinite;
+        }
+        @keyframes gradient-x {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        .animate-gradient-x {
+          background-size: 200% 200%;
+          animation: gradient-x 15s ease infinite;
         }
       `}</style>
     </div>

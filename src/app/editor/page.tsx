@@ -27,24 +27,23 @@ import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ATOM_SNIPPETS: Record<string, string | ((...args: any[]) => string)> = {
-  'Header': `<View style={{ height: 60, width: '100%', backgroundColor: 'transparent', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 12 }}>\n    {/* Actions */}\n  </View>\n</View>`,
-  'AppBar': `<View style={{ height: 56, width: '100%', backgroundColor: '#D54AF7', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }}>\n  <TouchableOpacity><Icon name="ArrowLeft" size={24} color="#fff" /></TouchableOpacity>\n  <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', marginLeft: 16, flex: 1 }}>Title</Text>\n  <TouchableOpacity><Icon name="Search" size={24} color="#fff" /></TouchableOpacity>\n</View>`,
-  'Card': `<View style={{ padding: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>\n  <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>Card Title</Text>\n  <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>Card content goes here...</Text>\n</View>`,
-  'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 8 }}>\n  <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>Button</Text>\n</TouchableOpacity>`,
-  'IconButton': `<TouchableOpacity style={{ padding: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' }}>\n  <Icon name="Settings" size={20} color="#fff" />\n</TouchableOpacity>`,
-  'FAB': `<TouchableOpacity style={{ position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: '#D54AF7', alignItems: 'center', justifyContent: 'center', shadowColor: '#D54AF7', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5, zIndex: 50 }}>\n  <Icon name="Plus" size={24} color="#fff" />\n</TouchableOpacity>`,
-  'Text': `<Text style={{ color: '#fff', fontSize: 16, marginVertical: 4 }}>Text Content</Text>`,
+  'Screen': `<View style={{ flex: 1, backgroundColor: 'transparent' }}>\n  {/* Page Content */}\n</View>`,
+  'Column': `<View style={{ flexDirection: 'column', gap: 12, padding: 16 }}>\n  {/* Vertical Items */}\n</View>`,
+  'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>\n  {/* Horizontal Items */}\n</View>`,
+  'Stack': `<View style={{ position: 'relative', width: '100%', minHeight: 200 }}>\n  {/* Base Element */}\n  <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center' }}>\n    <Text style={{ color: '#fff' }}>Overlay Content</Text>\n  </View>\n</View>`,
+  'ScrollView': `<ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>\n  {/* Scrollable Content */}\n</ScrollView>`,
+  'Horizontal List': `<FlatList\n  horizontal\n  showsHorizontalScrollIndicator={false}\n  data={[1, 2, 3, 4, 5]}\n  keyExtractor={(item) => item.toString()}\n  contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}\n  renderItem={({ item }) => (\n    <View style={{ width: 140, height: 200, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12 }} />\n  )}\n/>`,
+  'Header': `<View style={{ height: 60, width: '100%', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>\n  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Header Title</Text>\n  <View style={{ flexDirection: 'row', gap: 12 }}>\n    <TouchableOpacity><Icon name="Search" size={20} color="#fff" /></TouchableOpacity>\n    <TouchableOpacity><Icon name="Bell" size={20} color="#fff" /></TouchableOpacity>\n  </View>\n</View>`,
+  'Card': `<View style={{ padding: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, margin: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 }}>\n  <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>Card Title</Text>\n  <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>Detailed card description text goes here.</Text>\n</View>`,
+  'Button': `<TouchableOpacity style={{ backgroundColor: '#D54AF7', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 8 }}>\n  <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Action Button</Text>\n</TouchableOpacity>`,
+  'IconButton': `<TouchableOpacity style={{ padding: 10, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>\n  <Icon name="Plus" size={20} color="#fff" />\n</TouchableOpacity>`,
+  'Chip': `<TouchableOpacity style={{ paddingVertical: 6, paddingHorizontal: 16, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignSelf: 'flex-start' }}>\n  <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>Category</Text>\n</TouchableOpacity>`,
+  'Text': `<Text style={{ color: '#fff', fontSize: 16, marginVertical: 4 }}>New Content Block</Text>`,
   'Image': `<Image source={{ uri: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop' }} style={{ width: '100%', height: 200, borderRadius: 12, marginVertical: 8 }} resizeMode="cover" />`,
-  'Container': `<View style={{ padding: 16, backgroundColor: 'transparent', borderRadius: 0 }}>\n  {/* Nested Content */}\n</View>`,
-  'Row': `<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 8 }}>\n  {/* Horizontal Items */}\n</View>`,
-  'Column': `<View style={{ flexDirection: 'column', gap: 12, marginVertical: 8 }}>\n  {/* Vertical Items */}\n</View>`,
-  'Stack': `<View style={{ position: 'relative', width: '100%', height: 200, marginVertical: 8, overflow: 'hidden', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)' }}>\n  {/* Absolute Positioned Items */}\n</View>`,
-  'ListView': `<ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ padding: 16, gap: 12 }}>\n  {/* List Items */}\n</ScrollView>`,
-  'Spacer': `<View style={{ flex: 1 }} />`,
-  'Divider': `<View style={{ height: 1, width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 16 }} />`,
-  'TextField': `<TextInput style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#fff', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginVertical: 8, fontSize: 16 }} placeholder="Enter text..." placeholderTextColor="rgba(255,255,255,0.4)" />`,
-  'Switch': `<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8, paddingVertical: 8 }}><Text style={{ color: '#fff', fontSize: 16 }}>Setting</Text><Switch value={true} trackColor={{ false: 'rgba(255,255,255,0.1)', true: '#D54AF7' }} /></View>`,
-  'BottomNavBar': `<View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', height: 80, backgroundColor: '#121212', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingBottom: 20, position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 100 }}>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Home" size={24} color="#D54AF7" /><Text style={{ color: '#D54AF7', fontSize: 10, marginTop: 4 }}>Home</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Search" size={24} color="rgba(255,255,255,0.5)" /><Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4 }}>Search</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="User" size={24} color="rgba(255,255,255,0.5)" /><Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4 }}>Profile</Text></TouchableOpacity>\n</View>`,
+  'BackgroundImage': `<ImageBackground source={{ uri: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop' }} style={{ width: '100%', height: 400, justifyContent: 'flex-end', padding: 20 }} resizeMode="cover">\n  <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' }} />\n  <Text style={{ color: '#fff', fontSize: 32, fontWeight: '900' }}>Hero Title</Text>\n</ImageBackground>`,
+  'Gradient Overlay': `<View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%', backgroundColor: 'transparent', shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 1, shadowRadius: 40, borderBottomWidth: 100, borderBottomColor: '#000' }} />`,
+  'ProgressBar': `<View style={{ height: 4, width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 2, marginVertical: 12, overflow: 'hidden' }}>\n  <View style={{ height: '100%', width: '45%', backgroundColor: '#D54AF7' }} />\n</View>`,
+  'BottomNavBar': `<View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', height: 80, backgroundColor: '#000', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)', paddingBottom: 20 }}>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Home" size={24} color="#D54AF7" /><Text style={{ color: '#D54AF7', fontSize: 10, marginTop: 4 }}>Home</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="Search" size={24} color="#fff" /><Text style={{ color: '#fff', fontSize: 10, marginTop: 4 }}>Search</Text></TouchableOpacity>\n  <TouchableOpacity style={{ alignItems: 'center' }}><Icon name="User" size={24} color="#fff" /><Text style={{ color: '#fff', fontSize: 10, marginTop: 4 }}>Profile</Text></TouchableOpacity>\n</View>`,
   'Icon': (name: string) => `<Icon name="${name}" size={24} color="#D54AF7" />`,
 };
 
@@ -92,8 +91,9 @@ export default function EditorPage() {
       name: 'App.tsx', 
       path: 'App.tsx', 
       type: 'screen', 
-      content: `import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, SafeAreaView, ScrollView, TouchableOpacity, Image, TextInput, Switch } from 'react-native';
+      content: `import React from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, SafeAreaView, ScrollView, TouchableOpacity, Image, TextInput, Switch, FlatList, ImageBackground } from 'react-native';
 import { useTheme } from '@react-navigation/native';
 
 export default function App() {
@@ -102,7 +102,7 @@ export default function App() {
   return (
     <View style={[styles.container, { backgroundColor: 'transparent' }]}>
       <SafeAreaView style={styles.content}>
-        <Text style={styles.text}>Open up App.tsx to start working on your app!</Text>
+        <Text style={styles.text}>Start dragging components onto the canvas to build your app!</Text>
       </SafeAreaView>
       <StatusBar style="auto" />
     </View>

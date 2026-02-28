@@ -113,17 +113,17 @@ export default function DesignShowcase3D() {
   if (!hasMounted) return <div className="w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black rounded-[4rem] animate-pulse" />;
 
   return (
-    <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-black border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)]">
+    <div className="relative w-full max-w-6xl mx-auto h-[700px] md:h-[650px] bg-[#020202] border border-white/5 rounded-[4rem] overflow-hidden flex flex-col md:flex-row shadow-[0_50px_100px_rgba(0,0,0,0.9)]">
       
       {/* Cinematic Background Atmosphere - Wrapped to ensure solid base */}
-      <div className="absolute inset-0 pointer-events-none z-0 bg-black">
+      <div className="absolute inset-0 pointer-events-none z-0 bg-[#020202]">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 blur-[150px] rounded-full animate-pulse" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 blur-[150px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* 3D Canvas Area */}
-      <div className="relative flex-1 h-[350px] md:h-full cursor-grab active:cursor-grabbing z-10 bg-black">
-        <Canvas shadows dpr={[1, 2]} gl={{ alpha: false, antialias: true }}>
+      <div className="relative flex-1 h-[350px] md:h-full cursor-grab active:cursor-grabbing z-10 bg-[#020202]">
+        <Canvas shadows dpr={[1, 2]} gl={{ alpha: false, antialias: true }} style={{ background: '#020202' }}>
           {/* CRITICAL: Solid black clear color for the 3D renderer */}
           <color attach="background" args={['#020202']} />
           
@@ -209,7 +209,7 @@ export default function DesignShowcase3D() {
       </div>
 
       {/* Info Panel - Solid background and deep blur */}
-      <div className="w-full md:w-[450px] bg-black/95 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-20 backdrop-blur-[40px]">
+      <div className="w-full md:w-[450px] bg-[#020202]/95 border-t md:border-t-0 md:border-l border-white/5 p-12 flex flex-col justify-center gap-10 relative z-20 backdrop-blur-[40px]">
         <AnimatePresence mode="wait">
           <motion.div 
             key={currentIndex}
